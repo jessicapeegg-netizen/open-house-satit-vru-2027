@@ -80,30 +80,46 @@
 
     /* ========= HEADER ========= */
     .site-header {
-      background: rgba(255,255,255,0.90);
+      background: rgba(255,255,255,0.94);
       backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255,255,255,0.7);
+      border-bottom: 1px solid rgba(226,232,240,0.85);
       box-shadow: 0 4px 24px rgba(15,23,42,0.07);
-      padding: 20px 24px;
+      padding: 14px 24px 12px;
       position: sticky; top: 0; z-index: 100;
     }
     .header-inner {
       max-width: 1200px; margin: 0 auto;
-      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .header-brand { display: flex; align-items: center; gap: 14px; flex: 1 1 280px; min-width: 0; }
-    .header-logo { height: 60px; width: auto; object-fit: contain; flex-shrink: 0; }
-    .header-titles { min-width: 0; }
-    .header-titles .school { font-size: 0.78rem; color: var(--muted); font-weight: 500; line-height: 1.35; }
-    .header-titles .event { font-size: 1.1rem; font-weight: 700; color: var(--navy); line-height: 1.25; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .header-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .header-brand { display: flex; align-items: center; gap: 14px; flex: 1 1 360px; min-width: 0; }
+    .header-logo {
+      height: 62px; width: 62px; object-fit: contain; flex-shrink: 0;
+      background: #ffffff; border-radius: 50%; padding: 4px;
+      border: 1.5px solid rgba(30,58,138,0.12);
+      box-shadow: 0 4px 12px rgba(30,58,138,0.10);
+    }
+    .header-titles { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+    .header-titles .school { font-size: 0.84rem; color: var(--muted); font-weight: 500; line-height: 1.35; }
+    .header-titles .event {
+      font-size: 1.24rem; font-weight: 700; color: var(--navy); line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .header-actions {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      justify-content: flex-start;
+      padding-top: 10px;
+      border-top: 1px solid rgba(226,232,240,0.75);
+    }
 
     /* Global Search Bar (header) */
-    .search-wrap { position: relative; }
+    .search-wrap { position: relative; flex: 0 0 290px; }
     .search-wrap input {
       border: 1.5px solid var(--border); border-radius: 999px;
-      padding: 8px 16px 8px 40px; font-size: 0.85rem;
-      width: 220px; background: var(--surface);
+      padding: 9px 16px 9px 40px; font-size: 0.85rem;
+      width: 100%; background: var(--surface);
       font-family: inherit; color: var(--text);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
@@ -126,20 +142,19 @@
     .btn-pill.check { background: linear-gradient(135deg, #059669, #047857); color: white; }
     .btn-pill.check:hover { filter: brightness(0.95); }
     @media (max-width: 960px) {
-      .site-header { padding: 14px 16px; }
-      .header-inner { gap: 12px; }
-      .header-actions { width: 100%; justify-content: flex-start; }
-      .search-wrap { flex: 1 1 220px; }
-      .search-wrap input { width: 100%; }
+      .site-header { padding: 14px 16px 12px; }
+      .header-inner { gap: 10px; }
+      .search-wrap { flex: 1 1 100%; }
     }
     @media (max-width: 640px) {
       .site-header { padding: 12px 12px; }
-      .header-brand { width: 100%; gap: 10px; }
-      .header-logo { height: 44px; }
-      .header-titles .school { font-size: 0.72rem; }
-      .header-titles .event { font-size: 0.98rem; }
-      .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-      .search-wrap { grid-column: 1 / -1; min-width: 0; }
+      .header-top-row { gap: 10px; }
+      .header-brand { width: 100%; gap: 10px; flex: 1 1 100%; }
+      .header-logo { height: 48px; width: 48px; }
+      .header-titles .school { font-size: 0.74rem; }
+      .header-titles .event { font-size: 1.02rem; }
+      .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; padding-top: 8px; }
+      .search-wrap { min-width: 0; }
       .search-wrap input { width: 100%; font-size: 16px; padding: 9px 14px 9px 38px; }
       .header-actions .btn-pill { justify-content: center; padding: 9px 10px; font-size: 0.78rem; min-height: 40px; text-align: center; }
       .header-actions .btn-pill.check { grid-column: 1 / -1; }
@@ -725,19 +740,21 @@
 <!-- ============================================================ HEADER -->
 <header class="site-header">
   <div class="header-inner">
-    <div class="header-brand">
-      <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="header-logo" />
-      <div class="header-titles">
-        <div class="school">โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์</div>
-        <div class="event">Open House Satit VRU 2027 🎓</div>
+    <div class="header-top-row">
+      <div class="header-brand">
+        <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="header-logo" />
+        <div class="header-titles">
+          <div class="school">โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์</div>
+          <div class="event">Open House Satit VRU 2027 🎓</div>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
       <div class="search-wrap">
         <i class="fas fa-search search-icon"></i>
         <input type="text" id="globalSearchInput" placeholder="ค้นหาชื่อ / โรงเรียน / รหัส…"
           onkeydown="if(event.key==='Enter')runGlobalSearch()" />
       </div>
+    </div>
+    <div class="header-actions">
       <button class="btn-pill check" onclick="openCheckRegistrationModal()" title="ตรวจสอบสถานะการสมัครแข่งขัน">
         <i class="fas fa-clipboard-check"></i> ตรวจสอบการสมัครแข่งขัน
       </button>

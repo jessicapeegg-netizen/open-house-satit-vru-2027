@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <base target="_top" />
+  <title>ดาวน์โหลดเกียรติบัตรออนไลน์ - Open House Satit VRU 2027</title>
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background: #0b2933;
+      background: -webkit-linear-gradient(to right, #71B280, #134E5E);
+      background: linear-gradient(155deg, #0b2933 0%, #134E5E 48%, #4d9468 100%);
+      isolation: isolate;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: -16%; z-index: -3;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 58% 46% at 22% 88%, rgba(113, 178, 128, 0.62), transparent 68%),
+        radial-gradient(ellipse 55% 48% at 78% 86%, rgba(56, 189, 248, 0.34), transparent 68%),
+        radial-gradient(ellipse 50% 40% at 50% 18%, rgba(113, 178, 128, 0.32), transparent 65%),
+        linear-gradient(to right, #3c7d5c, #134E5E 58%, #0b2933);
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    body::after {
+      content: "";
+      position: fixed; inset: 0; z-index: -2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 95%, rgba(167, 243, 208, 0.14), transparent 60%);
+    }
+    #bgWaveCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    header, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-4%, -2%, 0) scale(1); }
+      50% { transform: translate3d(3%, 2%, 0) scale(1.06); }
+      100% { transform: translate3d(5%, -3%, 0) scale(1.1); }
+    }
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    @media (pointer: coarse) {
+      button, a { min-height: 42px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+  <canvas id="bgWaveCanvas" aria-hidden="true"></canvas>
+
+  <!-- Header -->
+  <header class="bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 py-4 px-4">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="h-12 w-auto object-contain" />
+        <div>
+          <h1 class="font-bold text-[#004d7a] text-lg sm:text-xl leading-tight">ระบบดาวน์โหลดเกียรติบัตรออนไลน์</h1>
+          <p class="text-xs text-slate-500">Open House Satit VRU 2027</p>
+        </div>
+      </div>
+      <a href="#" onclick="goHome(event)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 w-full flex-grow space-y-6">
+
+    <!-- Search Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl mb-3">
+        <i class="fa-solid fa-award"></i>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-800">ค้นหาเกียรติบัตรรายบุคคล</h2>
+      <p class="text-sm text-slate-500 mt-1">กรอกชื่อ-นามสกุล (นักเรียนหรือครูผู้ควบคุมทีม), ชื่อโรงเรียน หรือเลขที่เกียรติบัตร</p>
+
+      <form onsubmit="handleCertSearch(event)" class="max-w-xl mx-auto mt-5 flex flex-col sm:flex-row gap-2">
+        <input type="text" id="certKeyword" required placeholder="เช่น เด็กชายรักเรียน หรือ โรงเรียนสาธิต..."
+          class="flex-grow px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none text-sm" />
+        <button type="submit" id="certSearchBtn"
+          class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-magnifying-glass"></i> ค้นหาเกียรติบัตร
+        </button>
+      </form>
+    </section>
+
+    <!-- Results List -->
+    <section id="certResultsSection" class="hidden space-y-3">
+      <h3 class="font-bold text-white text-sm px-1 drop-shadow-sm">พบข้อมูล <span id="certResultCount" class="bg-white/20 px-2 py-0.5 rounded-full text-white">0</span> รายการ</h3>
+      <div id="certResultsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Preview & Download Modal / Section -->
+    <section id="certPreviewSection" class="hidden bg-white rounded-2xl shadow-lg border border-purple-200 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+        <div>
+          <h3 class="font-bold text-slate-800 text-base">ตัวอย่างเกียรติบัตรของ: <span id="previewOwnerName" class="text-purple-700"></span></h3>
+          <p id="previewCertNo" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+          <button onclick="downloadCertPDF()" class="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-file-pdf"></i> ดาวน์โหลด PDF
+          </button>
+          <button onclick="downloadCertPNG()" class="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-image"></i> ดาวน์โหลดรูปภาพ (PNG)
+          </button>
+          <button onclick="openCertImageForMobile()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-mobile-screen-button"></i> กดค้างบันทึกรูป (มือถือ/LINE)
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 rounded-xl p-3 flex justify-center overflow-auto">
+        <canvas id="certRenderCanvas" class="max-w-full h-auto shadow-md bg-white"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-5 text-center text-xs text-white/90">
+    Open House Satit VRU 2027 | โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์
+  </footer>
+
+  <script>
+    if (typeof google === "undefined") {
+      window.__IS_LOCAL_PREVIEW__ = true;
+      window.google = {
+        script: {
+          run: (function() {
+            const mockLayout = {
+              name: { label: "ชื่อ-สกุล ผู้รับ", show: true, x: 50, y: 45, size: 38, color: "#1e3a8a", bold: true, align: "center" },
+              award: { label: "รางวัล / บทบาท", show: true, x: 50, y: 55, size: 26, color: "#b45309", bold: true, align: "center" },
+              activity: { label: "รายการแข่งขัน", show: true, x: 50, y: 63, size: 24, color: "#1e293b", bold: false, align: "center" },
+              school: { label: "โรงเรียน", show: true, x: 50, y: 70, size: 22, color: "#475569", bold: false, align: "center" },
+              certNo: { label: "เลขที่เกียรติบัตร", show: true, x: 88, y: 8, size: 16, color: "#334155", bold: false, align: "right" }
+            };
+            const createRunner = (onSuccess, onFailure) => ({
+              withSuccessHandler: fn => createRunner(fn, onFailure),
+              withFailureHandler: fn => createRunner(onSuccess, fn),
+              getCertificateTemplateBase64: () => setTimeout(() => onSuccess && onSuccess({ hasTemplate: false, base64: "", config: { layout: mockLayout, certPrefix: "VRU-2027-", certEnabled: true } }), 150),
+              searchPublicCertificates: kw => setTimeout(() => onSuccess && onSuccess({
+                enabled: true,
+                results: [
+                  { certNo: "VRU-2027-0001", name: "เด็กชายรักเรียน เพียรศึกษา", role: "ผู้เข้าแข่งขัน", school: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "ได้รับรางวัลชนะเลิศ เหรียญทอง" },
+                  { certNo: "VRU-2027-0002", name: "ครูสมศรี ใจดี", role: "ครูผู้ควบคุมทีม", school: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "ครูผู้ควบคุมทีมดีเด่น" }
+                ]
+              }), 250),
+              getWebAppUrl: () => setTimeout(() => onSuccess && onSuccess("index.html"), 50)
+            });
+            return createRunner(null, null);
+          })()
+        }
+      };
+    }
+
+    let certConfig = null;
+    let templateImageObj = null;
+    let currentCertRecord = null;
+
+    document.addEventListener("DOMContentLoaded", function() {
+      google.script.run
+        .withSuccessHandler(res => {
+          certConfig = res.config;
+          if (res.hasTemplate && res.base64) {
+            const img = new Image();
+            img.onload = () => { templateImageObj = img; };
+            img.src = res.base64;
+          }
+        })
+        .getCertificateTemplateBase64();
+    });
+
+    let WEB_APP_URL = "";
+    google.script.run.withSuccessHandler(url => { WEB_APP_URL = url || ""; }).getWebAppUrl();
+
+    function goHome(e) {
+      e.preventDefault();
+      if (window.__IS_LOCAL_PREVIEW__) {
+        window.location.href = "index.html";
+        return;
+      }
+      if (WEB_APP_URL) {
+        window.open(WEB_APP_URL, "_top");
+        return;
+      }
+      google.script.run.withSuccessHandler(url => {
+        WEB_APP_URL = url || "";
+        Swal.fire({
+          title: 'กลับหน้าหลัก',
+          html: `<a href="${WEB_APP_URL}" target="_top" style="display:inline-block;padding:10px 20px;background:#f59e0b;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;">คลิกที่นี่เพื่อกลับหน้าหลัก</a>`,
+          showConfirmButton: false
+        });
+      }).getWebAppUrl();
+    }
+
+    function handleCertSearch(e) {
+      e.preventDefault();
+      const kw = document.getElementById("certKeyword").value.trim();
+      if (!kw) return;
+
+      const btn = document.getElementById("certSearchBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> กำลังค้นหา...`;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> ค้นหาเกียรติบัตร`;
+
+          if (!res.enabled) {
+            Swal.fire({ icon: 'info', title: 'ยังไม่เปิดให้ดาวน์โหลด', text: 'ระบบดาวน์โหลดเกียรติบัตรยังไม่เปิดให้บริการในขณะนี้', confirmButtonColor: '#6d28d9' });
+            return;
+          }
+
+          renderSearchResults(res.results || []);
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> ค้นหาเกียรติบัตร`;
+          Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message });
+        })
+        .searchPublicCertificates(kw);
+    }
+
+    function renderSearchResults(results) {
+      const sec = document.getElementById("certResultsSection");
+      const list = document.getElementById("certResultsList");
+      document.getElementById("certResultCount").textContent = results.length;
+      sec.classList.remove("hidden");
+      list.innerHTML = "";
+
+      if (results.length === 0) {
+        list.innerHTML = `<div class="md:col-span-2 bg-white rounded-xl p-8 text-center text-slate-500 border border-slate-200">ไม่พบรายชื่อเกียรติบัตรที่ตรงกับคำค้นหา</div>`;
+        return;
+      }
+
+      results.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-mono bg-purple-50 text-purple-700 px-2 py-0.5 rounded">${escapeHtml(item.certNo)}</span>
+              <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">${escapeHtml(item.award)}</span>
+            </div>
+            <h4 class="font-bold text-slate-800 text-base">${escapeHtml(item.name)}</h4>
+            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-user-tag"></i> ${escapeHtml(item.role)}</p>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-school"></i> ${escapeHtml(item.school)}</p>
+            <p class="text-xs text-blue-700 font-medium mt-1"><i class="fa-solid fa-trophy"></i> ${escapeHtml(item.activity)}</p>
+          </div>
+          <button class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-eye"></i> แสดงตัวอย่างและดาวน์โหลด
+          </button>
+        `;
+        card.querySelector("button").onclick = () => previewCertificate(item);
+        list.appendChild(card);
+      });
+    }
+
+    function previewCertificate(item) {
+      if (document.fonts && document.fonts.status !== 'loaded') {
+        document.fonts.ready.then(() => previewCertificate(item));
+        return;
+      }
+      currentCertRecord = item;
+      document.getElementById("certPreviewSection").classList.remove("hidden");
+      document.getElementById("previewOwnerName").textContent = item.name;
+      document.getElementById("previewCertNo").textContent = `เลขที่ ${item.certNo} | ${item.activity}`;
+
+      const canvas = document.getElementById("certRenderCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = templateImageObj ? templateImageObj.width : 1200;
+      const h = templateImageObj ? templateImageObj.height : 850;
+      canvas.width = w;
+      canvas.height = h;
+
+      if (templateImageObj) {
+        ctx.drawImage(templateImageObj, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#1e3a8a";
+        ctx.lineWidth = 16;
+        ctx.strokeRect(24, 24, w - 48, h - 48);
+        ctx.fillStyle = "#1e3a8a";
+        ctx.font = "bold 36px 'IBM Plex Sans Thai', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("เกียรติบัตร Open House Satit VRU 2027", w / 2, 140);
+      }
+
+      const layout = (certConfig && certConfig.layout) ? certConfig.layout : {};
+      const fieldValues = {
+        name: item.name,
+        award: item.award,
+        activity: item.activity,
+        school: item.school,
+        certNo: "เลขที่ " + item.certNo
+      };
+
+      Object.keys(layout).forEach(key => {
+        const f = layout[key];
+        if (!f || !f.show) return;
+        const val = fieldValues[key] || "";
+        const px = (f.x / 100) * w;
+        const py = (f.y / 100) * h;
+        const fontSize = Math.round(f.size * (w / 1200));
+        drawFittedText(ctx, val, px, py, fontSize, f.bold, f.color, f.align, w * 0.9);
+      });
+
+      document.getElementById("certPreviewSection").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function drawFittedText(ctx, text, x, y, fontSize, bold, color, align, maxWidth) {
+      let size = Math.max(10, fontSize);
+      ctx.fillStyle = color || '#1e293b';
+      ctx.textAlign = align || 'center';
+      ctx.textBaseline = 'middle';
+      do {
+        ctx.font = `${bold ? 'bold ' : ''}${size}px 'IBM Plex Sans Thai', sans-serif`;
+        if (ctx.measureText(text).width <= maxWidth || size <= 10) break;
+        size -= 1;
+      } while (size > 10);
+      ctx.fillText(text, x, y, maxWidth);
+    }
+
+    function downloadCertPNG() {
+      if (!currentCertRecord) return;
+      const canvas = document.getElementById("certRenderCanvas");
+      const link = document.createElement("a");
+      link.download = `Certificate_${currentCertRecord.certNo}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function openCertImageForMobile() {
+      if (!currentCertRecord) return;
+      const canvas = document.getElementById("certRenderCanvas");
+      const dataUrl = canvas.toDataURL("image/png");
+      Swal.fire({
+        title: '<span class="text-base font-bold text-purple-900">กดค้างที่รูปภาพเพื่อบันทึก</span>',
+        html: `<p class="text-xs text-slate-500 mb-2">สำหรับมือถือหรือแอป LINE: แตะค้างที่รูปด้านล่างแล้วเลือก "บันทึกรูปภาพ"</p>
+               <img src="${dataUrl}" alt="Certificate" class="w-full rounded-lg border shadow-sm" />`,
+        width: 'min(94vw, 680px)',
+        confirmButtonText: 'ปิด',
+        confirmButtonColor: '#6d28d9'
+      });
+    }
+
+    function downloadCertPDF() {
+      if (!currentCertRecord) return;
+      const canvas = document.getElementById("certRenderCanvas");
+      const imgData = canvas.toDataURL("image/jpeg", 0.98);
+      const { jsPDF } = window.jspdf;
+      const orientation = canvas.width >= canvas.height ? 'l' : 'p';
+      const pdf = new jsPDF({
+        orientation: orientation,
+        unit: 'mm',
+        format: 'a4',
+        compress: true
+      });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const scale = Math.min(pageW / canvas.width, pageH / canvas.height);
+      const drawW = canvas.width * scale;
+      const drawH = canvas.height * scale;
+      pdf.addImage(imgData, 'JPEG', (pageW - drawW) / 2, (pageH - drawH) / 2, drawW, drawH, undefined, 'FAST');
+      pdf.save(`Certificate_${currentCertRecord.certNo}.pdf`);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    (function initAnimatedWaveBackground() {
+      const canvas = document.getElementById('bgWaveCanvas');
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, dpr = 1, rafId = 0;
+
+      const pointer = {
+        x: -9999, y: -9999,
+        tx: -9999, ty: -9999,
+        vx: 0, vy: 0,
+        active: false,
+        strength: 0
+      };
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = window.innerWidth || document.documentElement.clientWidth || 1280;
+        height = window.innerHeight || document.documentElement.clientHeight || 720;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function onPointerMove(clientX, clientY) {
+        if (!pointer.active) {
+          pointer.x = clientX;
+          pointer.y = clientY;
+        }
+        pointer.tx = clientX;
+        pointer.ty = clientY;
+        pointer.active = true;
+      }
+
+      window.addEventListener('pointermove', e => onPointerMove(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener('mouseleave', () => { pointer.active = false; });
+
+      function renderFrame(timeMs) {
+        const t = (timeMs || 0) * 0.0018;
+        ctx.clearRect(0, 0, width, height);
+
+        const prevX = pointer.x, prevY = pointer.y;
+        pointer.x += (pointer.tx - pointer.x) * 0.16;
+        pointer.y += (pointer.ty - pointer.y) * 0.16;
+        pointer.vx = pointer.x - prevX;
+        pointer.vy = pointer.y - prevY;
+        pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.08;
+
+        if (pointer.strength > 0.01) {
+          const glowRadius = 270;
+          const grad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, glowRadius);
+          grad.addColorStop(0, `rgba(167, 243, 208, ${(0.22 * pointer.strength).toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(56, 189, 248, ${(0.10 * pointer.strength).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(19, 78, 94, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(pointer.x - glowRadius, pointer.y - glowRadius, glowRadius * 2, glowRadius * 2);
+        }
+
+        const bands = [0.16, 0.38, 0.62, 0.84];
+        ctx.lineWidth = 1.2;
+        for (let b = 0; b < bands.length; b++) {
+          const baseBandY = height * bands[b];
+          for (let s = 0; s < 3; s++) {
+            ctx.beginPath();
+            const alphaLine = 0.075 + s * 0.035;
+            ctx.strokeStyle = `rgba(220, 252, 242, ${alphaLine.toFixed(3)})`;
+            for (let lx = 0; lx <= width; lx += 28) {
+              const nx = lx / Math.max(width, 1);
+              let ly = baseBandY
+                + Math.sin(nx * 4.2 + t * (0.75 + b * 0.09) + s * 0.35 + b * 1.4) * (32 + s * 8)
+                + Math.cos(nx * 2.5 - t * 0.55 - b * 0.9) * 20;
+              if (pointer.strength > 0.01) {
+                const dxl = lx - pointer.x;
+                const dyl = ly - pointer.y;
+                const dlSq = dxl * dxl + dyl * dyl;
+                if (dlSq < 62500) {
+                  const fl = (1 - dlSq / 62500) * pointer.strength;
+                  ly += Math.sin(Math.sqrt(dlSq) * 0.04 - t * 5.0) * 22 * fl + pointer.vy * 1.1 * fl;
+                }
+              }
+              if (lx === 0) ctx.moveTo(lx, ly);
+              else ctx.lineTo(lx, ly);
+            }
+            ctx.stroke();
+          }
+        }
+
+        const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const lowCore = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+        const step = (width < 640 || isCoarsePointer) ? (lowCore ? 36 : 31) : (width >= 1440 ? 28 : 26);
+        const interactionR = 240;
+        const interactionRSq = interactionR * interactionR;
+
+        for (let gy = step * 0.5; gy < height + step; gy += step) {
+          for (let gx = step * 0.5; gx < width + step; gx += step) {
+            const wave1 = Math.sin(gx * 0.0065 + gy * 0.0045 + t * 1.25);
+            const wave2 = Math.cos(gx * 0.0048 - gy * 0.0072 + t * 0.95);
+            const ambientWave = (wave1 + wave2) * 0.5;
+
+            let ox = ambientWave * 12;
+            let oy = Math.sin(gy * 0.006 - gx * 0.003 + t * 1.1) * 11;
+            let boost = 0;
+
+            if (pointer.strength > 0.01) {
+              const dx = gx - pointer.x;
+              const dy = gy - pointer.y;
+              const distSq = dx * dx + dy * dy;
+              if (distSq < interactionRSq) {
+                const dist = Math.sqrt(distSq) || 1;
+                let falloff = 1 - dist / interactionR;
+                falloff = falloff * falloff * pointer.strength;
+                const ripple = Math.sin(dist * 0.052 - t * 5.6);
+                const push = (22 + ripple * 12) * falloff;
+                ox += (dx / dist) * push + pointer.vx * 0.55 * falloff;
+                oy += (dy / dist) * push + pointer.vy * 0.55 * falloff;
+                boost = falloff;
+              }
+            }
+
+            const crest = (ambientWave + 1) * 0.5;
+            const alpha = Math.min(0.92, 0.16 + crest * 0.30 + boost * 0.50);
+            const size = 1.5 + crest * 1.4 + boost * 2.1;
+
+            ctx.fillStyle = boost > 0.08
+              ? `rgba(186, 255, 238, ${alpha.toFixed(3)})`
+              : `rgba(218, 250, 244, ${alpha.toFixed(3)})`;
+            ctx.fillRect(gx + ox - size * 0.5, gy + oy - size * 0.5, size, size);
+          }
+        }
+
+        if (!document.hidden) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      });
+
+      rafId = requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>

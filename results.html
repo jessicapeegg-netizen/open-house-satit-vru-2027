@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ประกาศผลการแข่งขัน - Open House Satit VRU 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Kanit', 'Sarabun', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <header class="bg-gradient-to-r from-indigo-950 via-purple-900 to-indigo-800 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="h-12 w-12 rounded-full bg-white p-1 object-contain shadow">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">ประกาศผลการแข่งขัน (Live Scoreboard)</h1>
+          <p class="text-xs sm:text-sm text-purple-100">Open House Satit VRU 2027 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="downloadResultsPdf()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-file-pdf"></i> พิมพ์ / ดาวน์โหลด PDF
+        </button>
+        <a id="backHomeBtn" href="index.html" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium backdrop-blur transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-grow space-y-5">
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+      <div class="relative flex-grow min-w-[220px]">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+        <input id="searchInput" type="text" oninput="renderResults()" placeholder="ค้นหาโรงเรียน, ชื่อทีม, รางวัล หรือรายการแข่งขัน..."
+          class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none">
+      </div>
+      <select id="activityFilter" onchange="renderResults()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-purple-500">
+        <option value="ALL">ทุกรายการแข่งขัน</option>
+      </select>
+      <button onclick="loadResults()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium flex items-center gap-1.5">
+        <i class="fa-solid fa-rotate"></i> รีเฟรช
+      </button>
+      <span id="countLabel" class="text-xs sm:text-sm text-slate-500 font-medium ml-auto">กำลังโหลด...</span>
+    </section>
+
+    <section id="resultsContainer" class="space-y-5"></section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Open House Satit VRU 2027 • ประกาศผลคะแนนและรางวัลอัปเดตตรงจากระบบตัดสิน
+  </footer>
+
+  <script>
+    let allResults = [];
+    let allActivityNames = [];
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function initHomeLink() {
+      const hasGas = typeof google !== "undefined" && google.script && google.script.run;
+      if (!hasGas) return;
+      google.script.run.withSuccessHandler(url => {
+        if (url) document.getElementById("backHomeBtn").href = url;
+      }).getWebAppUrl();
+    }
+
+    function loadResults() {
+      const box = document.getElementById("resultsContainer");
+      box.innerHTML = '<div class="bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">กำลังโหลดผลการแข่งขัน...</div>';
+
+      const hasGas = typeof google !== "undefined" && google.script && google.script.run;
+      if (!hasGas) {
+        allActivityNames = ["การแข่งขันตอบปัญหาวิทยาศาสตร์", "การแข่งขันคิดเลขเร็ว"];
+        allResults = [
+          { rank: 1, activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", team: "วิทย์พิชิตฝัน", score: "95", award: "รางวัลชนะเลิศ เหรียญทอง" },
+          { rank: 2, activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", school: "โรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม", team: "สายฟ้าวิทย์", score: "86", award: "รางวัลรองชนะเลิศอันดับ 1 เหรียญทอง" }
+        ];
+        populateFilter();
+        renderResults();
+        return;
+      }
+
+      Promise.all([
+        new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getPublicActivityResults("ALL");
+        }),
+        new Promise(resolve => {
+          google.script.run.withSuccessHandler(list => resolve(Array.isArray(list) ? list : [])).withFailureHandler(() => resolve([])).getActivities();
+        })
+      ]).then(([res, acts]) => {
+        allResults = (res && res.results) || [];
+        allActivityNames = acts.map(a => String(a["ชื่อกิจกรรม"] || "").trim()).filter(Boolean);
+        populateFilter();
+        renderResults();
+      }).catch(err => {
+        box.innerHTML = `<div class="bg-red-50 text-red-700 rounded-2xl p-6 text-center border border-red-200">โหลดข้อมูลไม่สำเร็จ: ${escapeHtml((err && err.message) || err)}</div>`;
+      });
+    }
+
+    function populateFilter() {
+      const sel = document.getElementById("activityFilter");
+      const current = sel.value;
+      const acts = [...new Set([...allActivityNames, ...allResults.map(r => r.activity).filter(Boolean)])];
+      sel.innerHTML = '<option value="ALL">ทุกรายการแข่งขัน</option>' + acts.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+      if (acts.includes(current)) sel.value = current;
+    }
+
+    function renderResults() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const act = document.getElementById("activityFilter").value;
+      const filtered = allResults.filter(r => {
+        if (act !== "ALL" && r.activity !== act) return false;
+        if (!q) return true;
+        return [r.activity, r.school, r.team, r.award, r.score].join(" ").toLowerCase().includes(q);
+      });
+
+      const groups = {};
+      filtered.forEach(r => {
+        const key = r.activity || "ทั่วไป";
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(r);
+      });
+
+      const candidateActs = act !== "ALL"
+        ? [act]
+        : [...new Set([...Object.keys(groups), ...allActivityNames])].filter(name => !q || name.toLowerCase().includes(q) || !!groups[name]);
+
+      document.getElementById("countLabel").textContent = `พบ ${filtered.length} ทีม (${candidateActs.length} รายการ)`;
+      const box = document.getElementById("resultsContainer");
+      if (!candidateActs.length) {
+        box.innerHTML = '<div class="bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">ไม่พบรายการแข่งขันที่ตรงกับเงื่อนไข</div>';
+        return;
+      }
+
+      box.innerHTML = candidateActs.map(actName => {
+        const list = groups[actName] || [];
+        if (!list.length) {
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-5 py-3.5 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
+                <h2 class="font-bold text-amber-900 text-sm sm:text-base"><i class="fa-solid fa-hourglass-half text-amber-500 mr-1.5"></i> ${escapeHtml(actName)}</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">กำลังรวมคะแนนและตัดสิน</span>
+              </div>
+              <div class="px-5 py-4 text-xs text-slate-500">รอคณะกรรมการบันทึกผลคะแนนและรางวัลเข้าสู่ระบบ</div>
+            </div>`;
+        }
+        const rows = list.map(r => {
+          const medalColor = r.rank === 1 ? "bg-amber-100 text-amber-800" : (r.rank === 2 ? "bg-slate-200 text-slate-800" : (r.rank === 3 ? "bg-orange-100 text-orange-800" : "bg-slate-50 text-slate-600"));
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="px-4 py-3 text-center"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${medalColor}">${r.rank}</span></td>
+              <td class="px-4 py-3">
+                <div class="font-semibold text-slate-800">${escapeHtml(r.school || "-")}</div>
+                ${r.team ? `<div class="text-xs text-slate-500">ทีม: ${escapeHtml(r.team)}</div>` : ""}
+              </td>
+              <td class="px-4 py-3 text-center font-bold text-indigo-800">${escapeHtml(r.score !== "" ? r.score : "-")}</td>
+              <td class="px-4 py-3 text-xs font-semibold text-teal-700">${escapeHtml(r.award || "-")}</td>
+            </tr>`;
+        }).join("");
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-purple-50 border-b border-purple-100 flex items-center justify-between">
+              <h2 class="font-bold text-purple-900 text-sm sm:text-base"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i> ${escapeHtml(actName)}</h2>
+              <span class="text-xs font-medium text-purple-700">${list.length} ทีม</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5 text-center w-20">อันดับ</th>
+                    <th class="px-4 py-2.5">โรงเรียน / ชื่อทีม</th>
+                    <th class="px-4 py-2.5 text-center w-24">คะแนน</th>
+                    <th class="px-4 py-2.5">รางวัลที่ได้รับ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+              </table>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function downloadResultsPdf() {
+      const act = document.getElementById("activityFilter").value || "ALL";
+      const hasGas = typeof google !== "undefined" && google.script && google.script.run;
+      if (!hasGas) { window.print(); return; }
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.base64) {
+            const bin = atob(res.base64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const blob = new Blob([bytes], { type: "application/pdf" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = res.filename || "OpenHouse2027_Results.pdf";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } else if (res && res.fallbackHtml) {
+            const w = window.open("", "_blank");
+            if (w) { w.document.write(res.fallbackHtml); w.document.close(); }
+          }
+        })
+        .exportPublicResultsPDF(act);
+    }
+
+    initHomeLink();
+    loadResults();
+  </script>
+</body>
+</html>

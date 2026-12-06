@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <base target="_top" />
+  <title>ระบบจัดการ & Dashboard - Open House Satit VRU 2027</title>
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'IBM Plex Sans Thai', sans-serif; background-color: #f1f5f9; }
+    .login-bg {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.82), rgba(30, 58, 138, 0.78)),
+                  url('https://i.postimg.cc/fTXD1xLt/Gemini-Generated-Image-6i8b536i8b536i8b.png') no-repeat center center fixed;
+      background-size: cover;
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    #designerCanvas { touch-action: manipulation; }
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+      .login-bg { background-attachment: scroll; }
+      .adaptive-table thead { display: none; }
+      .adaptive-table, .adaptive-table tbody, .adaptive-table tr, .adaptive-table td { display: block; width: 100%; }
+      .adaptive-table tr {
+        margin: 10px 12px;
+        width: calc(100% - 24px);
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 10px 12px;
+        background: #ffffff;
+        box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+      }
+      .adaptive-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 6px 2px !important;
+        text-align: right !important;
+        border-bottom: 1px dashed #f1f5f9;
+      }
+      .adaptive-table td:last-child { border-bottom: none; padding-top: 10px !important; }
+      .adaptive-table td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .adaptive-table td input { width: 100% !important; max-width: 210px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="login-bg min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-white/20">
+      <!-- Navy Header Band (School Connect inspired) -->
+      <div class="bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#1d4ed8] text-white px-6 py-8 text-center">
+        <div class="w-24 h-24 mx-auto bg-white rounded-full p-2 shadow-lg ring-4 ring-white/25 flex items-center justify-center mb-4">
+          <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="w-full h-full object-contain" />
+        </div>
+        <h1 class="text-xl font-bold tracking-wide">Executive Dashboard</h1>
+        <p class="text-blue-200 text-xs mt-1">Open House Satit VRU 2027</p>
+      </div>
+
+      <!-- Form Body -->
+      <form onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+        <h2 class="text-lg font-bold text-[#1e3a8a] text-center">เข้าสู่ระบบสำหรับคณะกรรมการ / ผู้บริหาร</h2>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อผู้ใช้ <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-user"></i></span>
+            <input type="text" id="loginUser" required placeholder="ระบุชื่อผู้ใช้"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่าน <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" id="loginPass" required placeholder="ระบุรหัสผ่าน"
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm" />
+            <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+              <i id="pwEyeIcon" class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="loginBtn"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-[#1e3a8a] to-[#2563eb] hover:from-[#172554] hover:to-[#1d4ed8] text-white font-semibold shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <!-- Footer Strip -->
+      <div class="bg-slate-50 border-t border-slate-100 px-6 py-3.5 text-center text-xs text-slate-500 flex items-center justify-between">
+        <a href="#" onclick="goToPortal(event)" class="text-blue-600 hover:underline font-medium"><i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก Open House</a>
+        <span>Satit VRU © 2027</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN DASHBOARD APP ==================== -->
+  <div id="dashboardScreen" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="h-10 w-auto object-contain" />
+          <div>
+            <div class="font-bold text-[#1e3a8a] text-base leading-tight">Open House Satit VRU 2027</div>
+            <div class="text-xs text-slate-500">Executive & Committee Dashboard</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:block text-right">
+            <div id="adminDisplayName" class="text-sm font-semibold text-slate-800">-</div>
+            <div id="adminDisplayRole" class="text-xs text-blue-600">-</div>
+          </div>
+          <button onclick="refreshDashboard()" title="รีเฟรชข้อมูล" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+            <i class="fa-solid fa-rotate-right"></i> รีเฟรช
+          </button>
+          <button onclick="handleLogout()" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium transition">
+            <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-7xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('overview')" id="tab-overview" class="nav-item active px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie"></i> ภาพรวมสรุปยอด
+        </button>
+        <button onclick="switchTab('registrations')" id="tab-registrations" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-users"></i> รายชื่อผู้สมัคร & ส่งอีเมล
+        </button>
+        <button onclick="switchTab('operations')" id="tab-operations" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-check"></i> เช็กอิน & ตัดสินรางวัล
+        </button>
+        <button onclick="switchTab('activities')" id="tab-activities" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-list-check"></i> จัดการกิจกรรม
+        </button>
+        <button onclick="switchTab('locations')" id="tab-locations" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-location-dot"></i> สถานที่ / อาคาร
+        </button>
+        <button onclick="switchTab('certificates')" id="tab-certificates" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-award"></i> ออกแบบ & จัดการเกียรติบัตร
+        </button>
+        <button onclick="switchTab('settings')" id="tab-settings" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-gear"></i> ตั้งค่าอีเมล & ผู้ใช้งาน
+        </button>
+        <button onclick="switchTab('testing')" id="tab-testing" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-flask-vial"></i> ทดสอบทุกระบบ
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow space-y-6">
+
+      <!-- ===== TAB 1: OVERVIEW ===== -->
+      <section id="panel-overview" class="space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl"><i class="fa-solid fa-school"></i></div>
+            <div>
+              <div class="text-xs text-slate-500">โรงเรียนที่เข้าร่วม</div>
+              <div id="kpiSchools" class="text-2xl font-bold text-slate-800">-</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl"><i class="fa-solid fa-people-group"></i></div>
+            <div>
+              <div class="text-xs text-slate-500">ทีม / รายการที่สมัคร</div>
+              <div id="kpiTeams" class="text-2xl font-bold text-slate-800">-</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl"><i class="fa-solid fa-user-graduate"></i></div>
+            <div>
+              <div class="text-xs text-slate-500">นักเรียนผู้เข้าแข่งขัน</div>
+              <div id="kpiStudents" class="text-2xl font-bold text-slate-800">-</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl"><i class="fa-solid fa-trophy"></i></div>
+            <div>
+              <div class="text-xs text-slate-500">กิจกรรม (เปิด / ทั้งหมด)</div>
+              <div id="kpiActivities" class="text-2xl font-bold text-slate-800">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-blue-600"></i> จำนวนทีมและนักเรียนแยกตามกลุ่มสาระ
+            </h3>
+            <div class="h-72"><canvas id="categoryBarChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-purple-600"></i> สัดส่วนทีมตามกลุ่มสาระ
+            </h3>
+            <div class="h-72"><canvas id="categoryPieChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Activity Summary Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold text-slate-800 text-sm">สรุปยอดผู้สมัครรายกิจกรรม</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openExportPdfModal()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-file-pdf"></i> ส่งออก PDF
+              </button>
+              <button onclick="exportSummaryCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i> ส่งออก CSV
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left adaptive-table">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">กิจกรรม</th>
+                  <th class="px-4 py-3">กลุ่มสาระ</th>
+                  <th class="px-4 py-3 text-center">สถานะ</th>
+                  <th class="px-4 py-3 text-right">จำนวนทีม</th>
+                  <th class="px-4 py-3 text-right">จำนวนนักเรียน</th>
+                </tr>
+              </thead>
+              <tbody id="activitySummaryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 2: REGISTRATIONS & EMAIL ===== -->
+      <section id="panel-registrations" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 flex-grow w-full lg:w-auto">
+            <input type="text" id="regSearchInput" oninput="renderRegistrationsTable()" placeholder="ค้นหาชื่อโรงเรียน, ชื่อนักเรียน, กิจกรรม..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <select id="regCatFilter" onchange="renderRegistrationsTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none w-full sm:w-auto">
+              <option value="">ทุกกลุ่มสาระ</option>
+            </select>
+            <select id="regActivityFilter" onchange="renderRegistrationsTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none w-full sm:max-w-xs">
+              <option value="">ทุกรายการแข่งขัน</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
+            <span class="text-xs text-slate-500 mr-1">แสดง <span id="regCountLabel" class="font-bold text-blue-600">0</span> รายการ</span>
+            <button onclick="openExportPdfModal()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-file-pdf"></i> ส่งออก PDF
+            </button>
+            <button onclick="openBulkEmailModal()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-envelopes-bulk"></i> ส่งอีเมลยืนยันแบบกลุ่ม
+            </button>
+            <div id="regAdminTools" class="flex flex-wrap items-center gap-2">
+              <button onclick="handleSeedTestData()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-flask"></i> ทดสอบข้อมูล
+              </button>
+              <button onclick="handleClearData()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-trash-can"></i> ล้างข้อมูล
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left adaptive-table">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">โรงเรียน / ทีม</th>
+                  <th class="px-4 py-3">รายการแข่งขัน</th>
+                  <th class="px-4 py-3">ผู้เข้าแข่งขัน</th>
+                  <th class="px-4 py-3">อีเมลติดต่อ</th>
+                  <th class="px-4 py-3">สถานะอีเมล</th>
+                  <th class="px-4 py-3 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="registrationsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 3: CERTIFICATES & DESIGNER ===== -->
+      <section id="panel-certificates" class="hidden space-y-6">
+        <!-- Sub-navigation -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchCertSubTab('designer')" id="certSub-designer" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-medium shadow-sm">
+            <i class="fa-solid fa-palette"></i> ออกแบบแม่แบบเกียรติบัตร
+          </button>
+          <button onclick="switchCertSubTab('list')" id="certSub-list" class="px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium">
+            <i class="fa-solid fa-list-ol"></i> รายชื่อผู้รับเกียรติบัตร & กำหนดรางวัล
+          </button>
+        </div>
+
+        <!-- Sub-panel A: Certificate Designer -->
+        <div id="certPanel-designer" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Controls -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-800 text-base border-b pb-2"><i class="fa-solid fa-sliders text-purple-600"></i> ตั้งค่า & ออกแบบแม่แบบ</h3>
+
+            <!-- Upload Image -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">1. อัปโหลดรูปแม่แบบเกียรติบัตร (PNG/JPG)</label>
+              <input type="file" id="templateUploadInput" accept="image/*" onchange="handleTemplateUpload(event)"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100" />
+              <p class="text-[11px] text-slate-400 mt-1">แนะนำแนวนอน A4 ขนาด 3508 × 2480 px (300 DPI) และไม่เกิน 12 MB</p>
+            </div>
+
+            <!-- Global Cert Config -->
+            <div class="grid grid-cols-2 gap-3 pt-2 border-t">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">คำนำหน้าเลขที่</label>
+                <input type="text" id="certPrefixInput" value="VRU-2027-" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div class="flex items-end pb-1">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="certEnabledToggle" checked class="w-4 h-4 accent-purple-600" /> เปิดให้โหลดออนไลน์
+                </label>
+              </div>
+            </div>
+
+            <!-- Field Selector -->
+            <div class="pt-2 border-t space-y-3">
+              <label class="block text-xs font-semibold text-slate-700">2. เลือกข้อความที่ต้องการจัดวาง (คลิกบนรูปเพื่อย้ายตำแหน่งได้)</label>
+              <select id="activeFieldSelect" onchange="loadFieldControls()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-slate-50">
+                <option value="name">ชื่อ-สกุล ผู้ได้รับเกียรติบัตร</option>
+                <option value="award">รางวัล / บทบาท</option>
+                <option value="activity">รายการแข่งขัน</option>
+                <option value="school">ชื่อโรงเรียน</option>
+                <option value="certNo">เลขที่เกียรติบัตร</option>
+              </select>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <label class="col-span-2 flex items-center gap-2 font-medium">
+                  <input type="checkbox" id="fieldShow" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600" /> แสดงข้อความนี้บนเกียรติบัตร
+                </label>
+                <div>
+                  <span class="text-slate-500">ตำแหน่ง X (%)</span>
+                  <input type="number" id="fieldX" min="0" max="100" step="0.5" oninput="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5" />
+                </div>
+                <div>
+                  <span class="text-slate-500">ตำแหน่ง Y (%)</span>
+                  <input type="number" id="fieldY" min="0" max="100" step="0.5" oninput="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5" />
+                </div>
+                <div>
+                  <span class="text-slate-500">ขนาดตัวอักษร (px)</span>
+                  <input type="number" id="fieldSize" min="10" max="120" oninput="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5" />
+                </div>
+                <div>
+                  <span class="text-slate-500">สีตัวอักษร</span>
+                  <input type="color" id="fieldColor" oninput="updateActiveField()" class="w-full h-7 p-0.5 border rounded mt-0.5 cursor-pointer" />
+                </div>
+                <div>
+                  <span class="text-slate-500">การจัดวาง</span>
+                  <select id="fieldAlign" onchange="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5">
+                    <option value="center">กึ่งกลาง</option>
+                    <option value="left">ชิดซ้าย</option>
+                    <option value="right">ชิดขวา</option>
+                  </select>
+                </div>
+                <div class="flex items-end pb-1">
+                  <label class="flex items-center gap-1.5 font-medium">
+                    <input type="checkbox" id="fieldBold" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600" /> ตัวหนา (Bold)
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="saveCertConfigToServer()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow-sm transition">
+              <i class="fa-solid fa-floppy-disk"></i> บันทึกแม่แบบและตำแหน่ง
+            </button>
+          </div>
+
+          <!-- Interactive Canvas Preview -->
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-800 text-sm">ตัวอย่างแม่แบบเกียรติบัตร (คลิกบนภาพเพื่อวางตำแหน่งข้อความที่เลือก)</h3>
+              <span class="text-xs text-purple-600 font-medium" id="activeFieldBadge">กำลังแก้ไข: ชื่อ-สกุล</span>
+            </div>
+            <div class="bg-slate-100 rounded-xl p-3 flex items-center justify-center overflow-auto border border-dashed border-slate-300">
+              <canvas id="designerCanvas" onclick="handleCanvasClick(event)" class="max-w-full h-auto shadow-md cursor-crosshair bg-white"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel B: Certificate Recipients -->
+        <div id="certPanel-list" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+              <input type="text" id="certSearchInput" oninput="renderCertTable()" placeholder="ค้นหาชื่อ, โรงเรียน, เลขที่..."
+                class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <button onclick="handleSyncCertificates()" class="w-full sm:w-auto justify-center px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-arrows-rotate"></i> ซิงค์รายชื่อนักเรียน & ครูจากชีตตอบกลับทั้งหมด
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left adaptive-table">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th class="px-4 py-3">เลขที่</th>
+                    <th class="px-4 py-3">ชื่อ-สกุล</th>
+                    <th class="px-4 py-3">บทบาท</th>
+                    <th class="px-4 py-3">โรงเรียน</th>
+                    <th class="px-4 py-3">กิจกรรม</th>
+                    <th class="px-4 py-3">รางวัลที่ได้รับ</th>
+                    <th class="px-4 py-3 text-center">บันทึก</th>
+                  </tr>
+                </thead>
+                <tbody id="certTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: OPERATIONS (CHECK-IN & JUDGING) ===== -->
+      <section id="panel-operations" class="hidden space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchOpsSubTab('checkin')" id="opsSub-checkin" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-sm">
+            <i class="fa-solid fa-qrcode"></i> เช็กอินหน้างาน (วันแข่ง)
+          </button>
+          <button onclick="switchOpsSubTab('judging')" id="opsSub-judging" class="px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium">
+            <i class="fa-solid fa-medal"></i> บันทึกคะแนน & ส่งเข้ารางวัลเกียรติบัตร
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 flex-grow w-full lg:w-auto">
+            <input type="text" id="opsSearchInput" oninput="renderOperationsPanels()" placeholder="ค้นหารหัสอ้างอิง (เช่น THA-0002), โรงเรียน, ชื่อทีม..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-72 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <select id="opsActivityFilter" onchange="renderOperationsPanels()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none w-full sm:max-w-xs">
+              <option value="">ทุกรายการแข่งขัน</option>
+            </select>
+          </div>
+          <div id="opsCheckinStats" class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="qrQuickInput" onkeydown="if(event.key==='Enter')handleQuickQrCheckin()" placeholder="สแกน/พิมพ์รหัส เช่น SCI-0002"
+                class="px-3 py-1.5 rounded-xl border border-emerald-300 text-xs font-mono w-44 outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button onclick="handleQuickQrCheckin()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                <i class="fa-solid fa-check"></i> เช็กอินด่วน
+              </button>
+              <button onclick="openQrScannerModal()" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 font-semibold">
+                <i class="fa-solid fa-camera"></i> สแกนกล้อง
+              </button>
+            </div>
+            <button onclick="handleExportEventDayFormsPDF()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold">
+              <i class="fa-solid fa-print"></i> ใบเซ็นชื่อ & ใบให้คะแนน (PDF)
+            </button>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">เช็กอินแล้ว: <strong id="opsCheckedCount">0</strong></span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">ยังไม่มา: <strong id="opsUncheckedCount">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Check-in Table -->
+        <div id="opsPanel-checkin" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left adaptive-table">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">รหัสอ้างอิง</th>
+                  <th class="px-4 py-3">โรงเรียน / ชื่อทีม</th>
+                  <th class="px-4 py-3">รายการแข่งขัน</th>
+                  <th class="px-4 py-3">สถานะเช็กอิน</th>
+                  <th class="px-4 py-3 text-center">บันทึกหน้างาน</th>
+                </tr>
+              </thead>
+              <tbody id="opsCheckinBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Judging / Score Table -->
+        <div id="opsPanel-judging" class="hidden space-y-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-amber-900">
+              <strong>วิธีใช้งาน:</strong> กรอกคะแนน (0–100) ระบบจะแนะนำรางวัลให้อัตโนมัติ (80+ ทอง, 70+ เงิน, 60+ ทองแดง) แล้วกด <strong>บันทึก</strong> หรือกดปุ่มขวาเพื่อส่งรางวัลทั้งหมดเข้าชีตเกียรติบัตร
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="handleExportResultsPDF()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-file-pdf"></i> ส่งออกผลคะแนน PDF
+              </button>
+              <button onclick="handleSyncScoresToCerts()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> ส่งรางวัลเข้าชีตเกียรติบัตรอัตโนมัติ
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left adaptive-table">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th class="px-4 py-3">โรงเรียน / ชื่อทีม</th>
+                    <th class="px-4 py-3">รายการแข่งขัน</th>
+                    <th class="px-4 py-3 w-28">คะแนน (0-100)</th>
+                    <th class="px-4 py-3">รางวัลที่ได้รับ</th>
+                    <th class="px-4 py-3 text-center">บันทึก</th>
+                  </tr>
+                </thead>
+                <tbody id="opsJudgingBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: ACTIVITY MANAGER ===== -->
+      <section id="panel-activities" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base"><i class="fa-solid fa-list-check text-blue-600"></i> จัดการรายการแข่งขัน (ชีต "กิจกรรม")</h3>
+            <p class="text-xs text-slate-500">เปิด/ปิดรับสมัคร แก้ไขรายละเอียด หรือเพิ่มรายการใหม่ได้ทันทีโดยไม่ต้องสลับไปแก้ใน Google Sheet</p>
+          </div>
+          <button onclick="openActivityFormModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> เพิ่มรายการแข่งขัน
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left adaptive-table">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">ชื่อกิจกรรม</th>
+                  <th class="px-4 py-3">กลุ่มสาระ</th>
+                  <th class="px-4 py-3">ระดับ / รูปแบบ</th>
+                  <th class="px-4 py-3">ชีตตอบกลับ</th>
+                  <th class="px-4 py-3 text-center">สถานะรับสมัคร</th>
+                  <th class="px-4 py-3 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminActivitiesBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: LOCATION / VENUE MANAGER ===== -->
+      <section id="panel-locations" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base"><i class="fa-solid fa-location-dot text-teal-600"></i> จัดการสถานที่ / อาคารแข่งขัน (ชีต "สถานที่แข่งขัน")</h3>
+            <p class="text-xs text-slate-500">ข้อมูลนี้จะถูกแนบในอีเมลยืนยันการสมัครอัตโนมัติ และแสดงบนหน้าแผนผังสถานที่สำหรับผู้เข้าแข่งขัน</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openPublicLocationsPage()" class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-map-location-dot"></i> เปิดหน้าแผนผังผู้เข้าแข่งขัน
+            </button>
+            <button onclick="openLocationFormModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> เพิ่มสถานที่ / อาคาร
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-map text-emerald-600"></i> แผนที่ Google Maps (ค้นหา / ตั้งค่าพิกัด / เพิ่ม-แก้ไขจากแผนที่)</h4>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="useGpsOnAdminMap()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                <i class="fa-solid fa-location-crosshairs"></i> ใช้พิกัด GPS ปัจจุบัน
+              </button>
+              <button type="button" onclick="openLocationFormModal(0, currentAdminMapUrl)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+                <i class="fa-solid fa-plus"></i> เพิ่มสถานที่จากพิกัดนี้
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="adminMapSearchInput" onkeydown="if(event.key==='Enter')searchAdminGoogleMap()" placeholder="พิมพ์ชื่ออาคาร, โรงเรียน, หรือพิกัด เช่น 14.1327,100.6166"
+              value="โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์"
+              class="flex-grow min-w-[220px] px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <button type="button" onclick="searchAdminGoogleMap()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+              <i class="fa-solid fa-magnifying-glass-location"></i> ค้นหาบนแผนที่
+            </button>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <iframe id="adminLiveMapFrame" src="https://maps.google.com/maps?q=14.1327,100.6166&output=embed" class="w-full h-64 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+          <div class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+            <span>ลิงก์พิกัดที่เลือก: <code id="adminMapCurrentUrlLabel" class="text-blue-700 font-mono">https://maps.google.com/?q=14.1327,100.6166</code></span>
+            <span>คลิก "ดูบนแผนที่" ในตารางด้านล่างเพื่อตรวจเช็กหมุดของแต่ละอาคารได้ทันที</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+          <div class="relative flex-grow min-w-[220px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="locSearchInput" oninput="renderAdminLocations()" placeholder="ค้นหาชื่ออาคาร, ห้อง, หรือชื่อกิจกรรม..."
+              class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 outline-none">
+          </div>
+          <span id="locTotalCount" class="text-xs font-medium text-slate-500">ทั้งหมด 0 รายการ</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left adaptive-table">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">รหัส</th>
+                  <th class="px-4 py-3">ชื่ออาคาร</th>
+                  <th class="px-4 py-3">ชั้น / ห้อง</th>
+                  <th class="px-4 py-3">กิจกรรมที่จัด</th>
+                  <th class="px-4 py-3">เวลา / หมายเหตุ</th>
+                  <th class="px-4 py-3 text-center">แผนที่</th>
+                  <th class="px-4 py-3 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminLocationsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 4: SETTINGS ===== -->
+      <section id="panel-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Auto Email Settings -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-800 text-base border-b pb-2"><i class="fa-solid fa-envelope-open-text text-blue-600"></i> ตั้งค่าระบบส่งอีเมลยืนยันอัตโนมัติ</h3>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold text-slate-700">สถานะ Trigger ส่งอีเมลเมื่อส่งฟอร์ม</div>
+              <div id="triggerStatusText" class="text-xs text-slate-500">กำลังตรวจสอบ...</div>
+            </div>
+            <button onclick="handleInstallTrigger()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">
+              ติดตั้ง / เปิดใช้ Trigger
+            </button>
+          </div>
+
+          <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input type="checkbox" id="emailAutoEnabled" class="w-4 h-4 accent-blue-600" /> เปิดใช้งานการส่งอีเมลยืนยันอัตโนมัติ
+          </label>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้ออีเมล (Subject Prefix)</label>
+            <input type="text" id="emailSubjectPrefix" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ LINE OpenChat ในอีเมล</label>
+            <input type="text" id="emailOpenChatUrl" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความแจ้งเตือนเพิ่มเติมในอีเมล</label>
+            <textarea id="emailExtraNote" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+
+          <button onclick="handleSaveEmailSettings()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">
+            <i class="fa-solid fa-save"></i> บันทึกการตั้งค่าอีเมล
+          </button>
+        </div>
+
+        <!-- Admin Users Management -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-800 text-base border-b pb-2"><i class="fa-solid fa-user-shield text-purple-600"></i> จัดการบัญชีคณะกรรมการ / ผู้บริหาร</h3>
+
+          <form onsubmit="handleSaveGateCode(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
+            <div class="sm:col-span-3 text-xs font-semibold text-amber-900"><i class="fa-solid fa-shield-halved"></i> รหัสผ่านชั้นแรก (เมื่อกดปุ่ม "แดชบอร์ด" จากหน้าแรก)</div>
+            <input type="password" id="newGateCodeInput" required minlength="4" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)" class="sm:col-span-2 px-3 py-1.5 rounded-lg border text-xs bg-white" />
+            <button type="submit" class="py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">บันทึกรหัสเข้าหน้า</button>
+          </form>
+
+          <form onsubmit="handleChangePassword(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-blue-50 p-3 rounded-xl border border-blue-100">
+            <div class="sm:col-span-2 text-xs font-semibold text-blue-800"><i class="fa-solid fa-key"></i> เปลี่ยนรหัสผ่านของบัญชีปัจจุบัน</div>
+            <input type="password" id="currentAdminPass" required placeholder="รหัสผ่านปัจจุบัน" class="px-3 py-1.5 rounded-lg border text-xs" />
+            <input type="password" id="nextAdminPass" required minlength="8" placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)" class="px-3 py-1.5 rounded-lg border text-xs" />
+            <button type="submit" class="sm:col-span-2 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">เปลี่ยนรหัสผ่าน</button>
+          </form>
+
+          <form onsubmit="handleAddAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <input type="text" id="newAdminUser" required placeholder="Username" class="px-3 py-1.5 rounded-lg border text-xs" />
+            <input type="password" id="newAdminPass" required minlength="8" placeholder="Password (อย่างน้อย 8 ตัว)" class="px-3 py-1.5 rounded-lg border text-xs" />
+            <input type="text" id="newAdminName" required placeholder="ชื่อ-สกุล" class="px-3 py-1.5 rounded-lg border text-xs" />
+            <select id="newAdminRole" class="px-3 py-1.5 rounded-lg border text-xs">
+              <option value="ผู้บริหาร">ผู้บริหาร</option>
+              <option value="กรรมการ">กรรมการ</option>
+              <option value="ผู้ดูแลระบบ">ผู้ดูแลระบบ</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">
+              + เพิ่มผู้ใช้งาน
+            </button>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase">
+                <tr>
+                  <th class="px-3 py-2">Username</th>
+                  <th class="px-3 py-2">ชื่อ-สกุล</th>
+                  <th class="px-3 py-2">บทบาท</th>
+                  <th class="px-3 py-2 text-center">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: ALL-SYSTEM TESTING & DIAGNOSTICS ===== -->
+      <section id="panel-testing" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base"><i class="fa-solid fa-flask-vial text-indigo-600"></i> ศูนย์ทดสอบข้อมูลทุกระบบ (All-System Test Suite)</h3>
+            <p class="text-xs text-slate-500">ตรวจสอบความพร้อมทุกชีต/ทุกฟังก์ชัน สร้างข้อมูลจำลองครบวงจร (สมัคร -> สถานที่ -> เช็กอิน -> คะแนน -> เกียรติบัตร) และล้างข้อมูลทดสอบได้ในคลิกเดียว</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="handleRunSystemDiagnostics()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-stethoscope"></i> ตรวจสุขภาพทุกระบบ
+            </button>
+            <button onclick="handleSeedAllSystems()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> สร้างข้อมูลทดสอบครบวงจร
+            </button>
+            <button onclick="handleCleanupAllSystems()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-broom"></i> ล้างข้อมูล [TEST] ทั้งหมด
+            </button>
+          </div>
+        </div>
+
+        <div id="testingDiagnosticsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200 text-sm">
+            กำลังเตรียมข้อมูลตรวจสอบ... กดปุ่ม <strong>"ตรวจสุขภาพทุกระบบ"</strong> เพื่อเริ่มสแกน
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    if (typeof google === "undefined") {
+      window.__IS_LOCAL_PREVIEW__ = true;
+      window.google = {
+        script: {
+          run: (function() {
+            const mockCertLayout = {
+              name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 45, size: 38, color: "#1e3a8a", bold: true, align: "center" },
+              award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 55, size: 26, color: "#b45309", bold: true, align: "center" },
+              activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 63, size: 24, color: "#1e293b", bold: false, align: "center" },
+              school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 70, size: 22, color: "#475569", bold: false, align: "center" },
+              certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 88, y: 8, size: 16, color: "#334155", bold: false, align: "right" }
+            };
+            const createRunner = (onSuccess, onFailure) => ({
+              withSuccessHandler: fn => createRunner(fn, onFailure),
+              withFailureHandler: fn => createRunner(onSuccess, fn),
+              loginAdmin: (u, p) => setTimeout(() => {
+                if (u === "admin" && p === "vru2026") onSuccess({ success: true, token: "mock-token", user: { username: "admin", name: "ผู้ดูแลระบบ (Preview)", role: "ผู้บริหาร / Admin" } });
+                else onSuccess({ success: false, message: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง" });
+              }, 250),
+              logoutAdmin: () => {},
+              exchangeGateTicket: (gate) => setTimeout(() => onSuccess && onSuccess(gate ? { success: true, token: "mock-token", user: { username: "admin", name: "ผู้ดูแลระบบ (Preview)", role: "ผู้บริหาร / Admin" } } : { success: false }), 100),
+              getWebAppUrl: () => setTimeout(() => onSuccess && onSuccess("index.html"), 50),
+              getDashboardData: () => setTimeout(() => onSuccess && onSuccess({
+                summary: { totalTeams: 48, totalSchools: 24, totalStudents: 132, totalAdvisors: 36, totalActivities: 14, openActivities: 11 },
+                byCategory: [
+                  { category: "กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี", teams: 14, students: 42 },
+                  { category: "กลุ่มสาระการเรียนรู้คณิตศาสตร์", teams: 10, students: 28 },
+                  { category: "กลุ่มสาระการเรียนรู้ภาษาไทย", teams: 8, students: 20 },
+                  { category: "กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ", teams: 9, students: 18 },
+                  { category: "กลุ่มสาระการเรียนรู้ศิลปะ ดนตรี นาฏศิลป์", teams: 7, students: 24 }
+                ],
+                byActivity: [
+                  { activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", category: "วิทยาศาสตร์และเทคโนโลยี", status: "เปิดรับสมัคร", teams: 14, students: 42 },
+                  { activity: "การแข่งขันคิดเลขเร็ว", category: "คณิตศาสตร์", status: "เปิดรับสมัคร", teams: 10, students: 28 },
+                  { activity: "English Speech Contest", category: "ภาษาต่างประเทศ", status: "เปิดรับสมัคร", teams: 9, students: 18 },
+                  { activity: "การประกวดคัดลายมือ", category: "ภาษาไทย", status: "ปิดรับสมัคร", teams: 8, students: 20 }
+                ],
+                registrations: [
+                  { sheetName: "scicom", rowIndex: 2, school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", team: "วิทย์พิชิตฝัน", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", category: "กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี", students: ["ด.ช.รักเรียน เพียรศึกษา", "ด.ญ.ใจดี มีวินัย"], email: "teacher@satit.ac.th", emailSent: "27/11/2026 10:15 (ส่งสำเร็จ)" },
+                  { sheetName: "maths", rowIndex: 3, school: "โรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม", team: "สายฟ้าคณิต", activity: "การแข่งขันคิดเลขเร็ว", category: "กลุ่มสาระการเรียนรู้คณิตศาสตร์", students: ["นายเก่งกล้า สามารถ"], email: "math@tk.ac.th", emailSent: "" }
+                ]
+              }), 300),
+              resendConfirmationEmail: () => setTimeout(() => onSuccess && onSuccess({ success: true, time: "ส่งตัวอย่างสำเร็จ" }), 300),
+              sendBulkConfirmationEmails: (token, opts) => setTimeout(() => onSuccess && onSuccess({ success: true, sent: 2, failed: 0, skippedConfirmed: 0, skippedNoEmail: 0, totalMatched: 2, remainingQuota: 98, quotaExhausted: false }), 350),
+              getCertificateTemplateBase64: () => setTimeout(() => onSuccess && onSuccess({ hasTemplate: false, base64: "", config: { layout: mockCertLayout, certPrefix: "VRU-2027-", certEnabled: true } }), 150),
+              uploadCertificateTemplate: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 300),
+              uploadActivityRuleFile: (t, b, name) => setTimeout(() => onSuccess && onSuccess({ success: true, fileId: "mock-rule-id", url: "https://drive.google.com/file/d/mock-rule-id/view", fileName: name || "rules.pdf" }), 300),
+              saveCertificateLayout: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              getAdminCertificates: () => setTimeout(() => onSuccess && onSuccess([
+                { rowIndex: 2, certNo: "VRU-2027-0001", name: "ด.ช.รักเรียน เพียรศึกษา", role: "ผู้เข้าแข่งขัน", school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "รางวัลชนะเลิศ เหรียญทอง" },
+                { rowIndex: 3, certNo: "VRU-2027-0002", name: "ครูสมศรี ใจดี", role: "ครูผู้ควบคุมทีม", school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "ครูผู้ควบคุมทีม" }
+              ]), 200),
+              syncCertificatesFromResponses: () => setTimeout(() => onSuccess && onSuccess({ success: true, added: 2, total: 2 }), 300),
+              updateCertificateAward: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              getEmailSettings: () => setTimeout(() => onSuccess && onSuccess({ autoEnabled: true, subjectPrefix: "[ยืนยันการสมัคร] Open House Satit VRU 2027", openChatUrl: "https://line.me/ti/g2/0nQhnXNkQ_LfClwkzGL4Oqxi5tkNH8A2N77aQA", extraNote: "กรุณาเข้าร่วมกลุ่ม LINE OpenChat", triggerInstalled: true }), 150),
+              saveDashboardGateCode: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              getAdminActivitiesList: () => setTimeout(() => onSuccess && onSuccess([
+                { rowIndex: 2, "ID": "1", "ชื่อกิจกรรม": "การแข่งขันตอบปัญหาวิทยาศาสตร์", "คำอธิบาย": "แข่งขันตอบปัญหา", "กลุ่มสาระ": "วิทยาศาสตร์และเทคโนโลยี", "ระดับชั้น": "ม.ต้น", "รูปแบบ": "ทีม 3 คน", "สถานะ": "เปิดรับสมัคร", "ชื่อ Sheet ตอบกลับ": "scicom" }
+              ]), 200),
+              toggleActivityStatus: () => setTimeout(() => onSuccess && onSuccess({ success: true, status: "ปิดรับสมัคร" }), 200),
+              setActivityStatus: (t, r, st) => setTimeout(() => onSuccess && onSuccess({ success: true, status: st }), 200),
+              saveAdminActivity: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              updateRegistrationRow: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              deleteRegistrationRow: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              getOperationsData: () => setTimeout(() => onSuccess && onSuccess({ checkins: {}, scores: {} }), 150),
+              setTeamCheckinStatus: (t, p) => setTimeout(() => onSuccess && onSuccess({ success: true, key: p.sheetName + "_" + p.rowIndex, status: p.checked ? "เช็กอินแล้ว" : "ยังไม่เช็กอิน", time: "19:50:00", by: "Admin" }), 150),
+              quickCheckinByRefNo: (t, ref) => setTimeout(() => onSuccess && onSuccess({ success: true, refNo: ref, school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", team: "วิทย์พิชิตฝัน", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", checkin: { key: "scicom_2", status: "เช็กอินแล้ว", time: "22:00:00" } }), 150),
+              exportEventDayFormsPDF: (t, act) => setTimeout(() => onSuccess && onSuccess({ success: true, filename: "OpenHouse2027_EventForms_Preview.pdf", fallbackHtml: "<html><body onload='window.print()' style='font-family:sans-serif;padding:24px;'><h2>ตัวอย่างใบเซ็นชื่อ & ใบให้คะแนนกรรมการ</h2><p>" + (act || "ทั้งหมด") + "</p></body></html>", count: 2 }), 200),
+              saveTeamScore: (t, p) => setTimeout(() => onSuccess && onSuccess({ success: true, key: p.sheetName + "_" + p.rowIndex, score: p.score, award: p.award, time: "19:50:00" }), 150),
+              syncScoresToCertificates: () => setTimeout(() => onSuccess && onSuccess({ success: true, updated: 2 }), 250),
+              exportPublicResultsPDF: (act) => setTimeout(() => onSuccess && onSuccess({
+                success: true,
+                filename: "OpenHouse2027_Results_Preview.pdf",
+                fallbackHtml: "<html><body onload='window.print()' style='font-family:sans-serif;padding:24px;'><h2>ตัวอย่างผลการแข่งขัน</h2><p>" + (act || "ทั้งหมด") + "</p></body></html>",
+                count: 1
+              }), 200),
+              runFullSystemDiagnostics: () => setTimeout(() => onSuccess && onSuccess({
+                success: true,
+                checkedAt: "21:50:00",
+                checks: [
+                  { key: "activities", title: "ระบบกิจกรรม & ชีตตอบกลับ", status: "pass", summary: "พบ 14 กิจกรรม (เปิดรับสมัคร 11)", detail: "เชื่อมชีตตอบกลับครบ (Preview)" },
+                  { key: "locations", title: "ระบบสถานที่ & แผนที่", status: "pass", summary: "บันทึกสถานที่แล้ว 2 รายการ", detail: "มีลิงก์ Google Maps 2 / 2 รายการ" },
+                  { key: "registrations_email", title: "ระบบผู้สมัคร & อีเมลอัตโนมัติ", status: "pass", summary: "ผู้สมัครทั้งหมด 48 ทีม", detail: "โควต้าส่งอีเมลเหลือ 98 ฉบับ" },
+                  { key: "checkins", title: "ระบบเช็กอินหน้างาน", status: "pass", summary: "บันทึกเช็กอิน 12 รายการ", detail: "พร้อมใช้งาน" },
+                  { key: "scores_results", title: "ระบบผลคะแนน & ประกาศผล PDF", status: "pass", summary: "บันทึกคะแนนแล้ว 8 ทีม", detail: "พร้อมส่งออก PDF" },
+                  { key: "certificates", title: "ระบบเกียรติบัตรออนไลน์", status: "pass", summary: "รายชื่อเกียรติบัตร 24 รายการ", detail: "พร้อมใช้งาน" }
+                ]
+              }), 200),
+              seedDemoDataAllSystems: () => setTimeout(() => onSuccess && onSuccess({ success: true, activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", refNo: "SCI-0099", locationAdded: true, certUpdated: 2 }), 300),
+              cleanupDemoDataAllSystems: () => setTimeout(() => onSuccess && onSuccess({ success: true, regDeleted: 1, extraDeleted: { checkins: 1, scores: 1, locations: 1 } }), 250),
+              getAdminLocationsList: () => setTimeout(() => onSuccess && onSuccess([
+                { rowIndex: 2, code: "LOC-001", building: "อาคาร 100 ปี สมเด็จพระศรีนครินทร์", room: "ชั้น 3 ห้อง 302", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", note: "ลงทะเบียน 08.00 น. เริ่มแข่ง 09.00 น.", mapUrl: "https://maps.google.com/?q=14.1327,100.6166" }
+              ]), 150),
+              saveAdminLocation: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 150),
+              deleteAdminLocation: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 150),
+              getAdminUsers: () => setTimeout(() => onSuccess && onSuccess([{ rowIndex: 2, username: "admin", name: "ผู้ดูแลระบบหลัก", role: "ผู้บริหาร / Admin" }]), 150),
+              installFormSubmitTrigger: () => setTimeout(() => onSuccess && onSuccess({ success: true, message: "ติดตั้ง Trigger (ตัวอย่าง) สำเร็จ" }), 200),
+              saveEmailSettings: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              changeOwnPassword: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              saveAdminUser: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              deleteAdminUser: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
+              createTestRegistration: (token, actName, email) => setTimeout(() => onSuccess && onSuccess({ success: true, activity: actName || "การแข่งขันตอบปัญหาวิทยาศาสตร์", sheetName: "scicom", rowIndex: 99, refNo: "SCI-0099", emailSent: false }), 250),
+              clearRegistrationData: (token, opts) => setTimeout(() => onSuccess && onSuccess({ success: true, mode: (opts && opts.mode) || "test_only", deletedRows: 2, affectedSheets: ["scicom (2)"] }), 250),
+              exportRegistrationsPDF: (token, opts) => setTimeout(() => onSuccess && onSuccess({
+                success: true,
+                filename: "OpenHouse2027_Preview.pdf",
+                fallbackHtml: "<html><body onload='window.print()' style='font-family:sans-serif;padding:24px;'><h2>ตัวอย่างรายงาน PDF Open House Satit VRU 2027</h2><p>ขอบเขต: " + ((opts && opts.value) || "รวมทั้งหมด") + "</p><table border='1' cellspacing='0' cellpadding='6' style='width:100%;border-collapse:collapse;font-size:12px;'><tr><th>ที่</th><th>โรงเรียน / ชื่อทีม</th><th>ระดับชั้น</th><th>รายชื่อผู้เข้าแข่งขัน</th><th>ครูผู้ควบคุมทีม / เบอร์โทร</th><th>หมายเหตุ</th></tr><tr><td>1</td><td>โรงเรียนสาธิต มรภ.วไลยอลงกรณ์<br><small>ทีม: วิทย์พิชิตฝัน</small></td><td>ม.ต้น</td><td>1. ด.ช.รักเรียน เพียรศึกษา</td><td>ครูสมศรี ใจดี (0812345678)</td><td>&nbsp;</td></tr></table></body></html>",
+                count: 2
+              }), 250)
+            });
+            return createRunner(null, null);
+          })()
+        }
+      };
+    }
+
+    let authToken = sessionStorage.getItem('vru_admin_token') || "";
+    let currentUser = JSON.parse(sessionStorage.getItem('vru_admin_user') || "null");
+    let dashboardData = null;
+    let barChartInstance = null;
+    let pieChartInstance = null;
+
+    // Certificate Designer State
+    let certLayout = {};
+    let certTemplateImg = null;
+    let certList = [];
+
+    function completeAdminSignIn(res) {
+      authToken = res.token;
+      currentUser = res.user;
+      sessionStorage.setItem('vru_admin_token', authToken);
+      sessionStorage.setItem('vru_admin_user', JSON.stringify(currentUser));
+      showDashboard();
+    }
+
+    function tryGateAutoLogin(gateTicket) {
+      const ticket = String(gateTicket || "").trim();
+      if (!ticket) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success && res.token && res.user) {
+            completeAdminSignIn(res);
+          }
+        })
+        .exchangeGateTicket(ticket);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      if (authToken && currentUser) {
+        showDashboard();
+        return;
+      }
+      if (typeof google !== "undefined" && google.script && google.script.url && google.script.url.getLocation) {
+        google.script.url.getLocation(function(loc) {
+          const gate = loc && loc.parameter && loc.parameter.gate;
+          if (gate) tryGateAutoLogin(gate);
+        });
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        const gate = params.get('gate');
+        if (gate) tryGateAutoLogin(gate);
+      }
+    });
+
+    function togglePassword() {
+      const inp = document.getElementById("loginPass");
+      const icon = document.getElementById("pwEyeIcon");
+      if (inp.type === "password") {
+        inp.type = "text";
+        icon.className = "fa-regular fa-eye-slash";
+      } else {
+        inp.type = "password";
+        icon.className = "fa-regular fa-eye";
+      }
+    }
+
+    let WEB_APP_URL = "";
+    google.script.run.withSuccessHandler(url => { WEB_APP_URL = url || ""; }).getWebAppUrl();
+
+    function goToPortal(e) {
+      e.preventDefault();
+      if (window.__IS_LOCAL_PREVIEW__) {
+        window.location.href = "index.html";
+        return;
+      }
+      if (WEB_APP_URL) {
+        window.open(WEB_APP_URL, "_top");
+        return;
+      }
+      google.script.run.withSuccessHandler(url => {
+        WEB_APP_URL = url || "";
+        Swal.fire({
+          title: 'กลับหน้าหลัก',
+          html: `<a href="${WEB_APP_URL}" target="_top" style="display:inline-block;padding:10px 20px;background:#1e3a8a;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;">คลิกที่นี่เพื่อกลับหน้าหลัก</a>`,
+          showConfirmButton: false
+        });
+      }).getWebAppUrl();
+    }
+
+    // --- LOGIN / LOGOUT ---
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...`;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ`;
+          if (res.success) {
+            authToken = res.token;
+            currentUser = res.user;
+            sessionStorage.setItem('vru_admin_token', authToken);
+            sessionStorage.setItem('vru_admin_user', JSON.stringify(currentUser));
+            showDashboard();
+          } else {
+            Swal.fire({ icon: 'error', title: 'เข้าสู่ระบบไม่สำเร็จ', text: res.message, confirmButtonColor: '#1e3a8a' });
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ`;
+          Swal.fire({ icon: 'error', title: 'ข้อผิดพลาด', text: err.message });
+        })
+        .loginAdmin(u, p);
+    }
+
+    function handleLogout() {
+      google.script.run.logoutAdmin(authToken);
+      sessionStorage.removeItem('vru_admin_token');
+      sessionStorage.removeItem('vru_admin_user');
+      authToken = "";
+      currentUser = null;
+      document.getElementById("dashboardScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboardScreen").classList.remove("hidden");
+      document.getElementById("adminDisplayName").textContent = currentUser.name;
+      document.getElementById("adminDisplayRole").textContent = currentUser.role;
+      const canManageSystem = isSystemAdminUser();
+      document.getElementById("tab-settings").classList.toggle("hidden", !canManageSystem);
+      document.getElementById("tab-activities").classList.toggle("hidden", !canManageSystem);
+      document.getElementById("tab-locations").classList.toggle("hidden", !canManageSystem);
+      document.getElementById("tab-testing").classList.toggle("hidden", !canManageSystem);
+      document.getElementById("certSub-designer").classList.toggle("hidden", !canManageSystem);
+      document.getElementById("regAdminTools").classList.toggle("hidden", !canManageSystem);
+      refreshDashboard();
+    }
+
+    function isSystemAdminUser() {
+      const role = String((currentUser && currentUser.role) || "").toLowerCase();
+      return role.includes("admin") || role.includes("ผู้ดูแลระบบ") || role.includes("ผู้บริหาร");
+    }
+
+    function switchTab(tab) {
+      ['overview', 'registrations', 'operations', 'activities', 'locations', 'certificates', 'settings', 'testing'].forEach(t => {
+        document.getElementById('panel-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('active');
+        document.getElementById('tab-' + t).classList.add('text-slate-600');
+      });
+      document.getElementById('panel-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('tab-' + tab).classList.remove('text-slate-600');
+
+      if (tab === 'operations') loadOperationsTab();
+      if (tab === 'activities') loadAdminActivities();
+      if (tab === 'locations') loadAdminLocations();
+      if (tab === 'testing') handleRunSystemDiagnostics();
+      if (tab === 'certificates') {
+        if (isSystemAdminUser()) loadCertificateDesigner();
+        else switchCertSubTab('list');
+      }
+      if (tab === 'settings') loadSettingsTab();
+    }
+
+    function handleSessionError(err) {
+      if ((err.message || "").includes("Session")) {
+        Swal.fire({ icon: 'warning', title: 'Session หมดอายุ', text: 'กรุณาเข้าสู่ระบบใหม่อีกครั้ง' }).then(() => handleLogout());
+      } else {
+        Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message || err });
+      }
+    }
+
+    // --- LOAD DASHBOARD DATA ---
+    function refreshDashboard() {
+      Swal.fire({ title: 'กำลังโหลดข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(data => {
+          Swal.close();
+          dashboardData = data;
+          renderOverview();
+          populateCategoryFilter();
+          renderRegistrationsTable();
+        })
+        .withFailureHandler(err => {
+          Swal.close();
+          handleSessionError(err);
+        })
+        .getDashboardData(authToken);
+    }
+
+    function renderOverview() {
+      const s = dashboardData.summary;
+      document.getElementById("kpiSchools").textContent = s.totalSchools.toLocaleString();
+      document.getElementById("kpiTeams").textContent = s.totalTeams.toLocaleString();
+      document.getElementById("kpiStudents").textContent = s.totalStudents.toLocaleString();
+      document.getElementById("kpiActivities").textContent = `${s.openActivities} / ${s.totalActivities}`;
+
+      // Charts
+      const labels = dashboardData.byCategory.map(c => c.category.replace("กลุ่มสาระการเรียนรู้", ""));
+      const teamCounts = dashboardData.byCategory.map(c => c.teams);
+      const studentCounts = dashboardData.byCategory.map(c => c.students);
+
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(document.getElementById("categoryBarChart"), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'จำนวนทีม', data: teamCounts, backgroundColor: '#2563eb', borderRadius: 6 },
+            { label: 'จำนวนนักเรียน', data: studentCounts, backgroundColor: '#10b981', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+      });
+
+      if (pieChartInstance) pieChartInstance.destroy();
+      pieChartInstance = new Chart(document.getElementById("categoryPieChart"), {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: teamCounts,
+            backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#ef4444', '#64748b']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+
+      // Summary table
+      const tbody = document.getElementById("activitySummaryBody");
+      tbody.innerHTML = "";
+      dashboardData.byActivity.forEach(a => {
+        const statusText = String(a.status || "");
+        const isOpen = statusText.includes("เปิด") && !statusText.includes("ปิด") && !statusText.includes("ยังไม่เปิด");
+        const badge = isOpen
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium">${escapeHtml(a.status)}</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-xs font-medium">${escapeHtml(a.status || "ปิด")}</span>`;
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td data-label="กิจกรรม" class="px-4 py-3 font-medium text-slate-800">${escapeHtml(a.activity)}</td>
+            <td data-label="กลุ่มสาระ" class="px-4 py-3 text-xs text-slate-500">${escapeHtml(a.category)}</td>
+            <td data-label="สถานะ" class="px-4 py-3 text-center">${badge}</td>
+            <td data-label="จำนวนทีม" class="px-4 py-3 text-right font-bold text-blue-600">${a.teams}</td>
+            <td data-label="จำนวนนักเรียน" class="px-4 py-3 text-right font-bold text-emerald-600">${a.students}</td>
+          </tr>`;
+      });
+    }
+
+    function exportSummaryCSV() {
+      if (!dashboardData) return;
+      let csv = "\uFEFFกิจกรรม,กลุ่มสาระ,สถานะ,จำนวนทีม,จำนวนนักเรียน\n";
+      dashboardData.byActivity.forEach(a => {
+        csv += [csvCell(a.activity), csvCell(a.category), csvCell(a.status), Number(a.teams) || 0, Number(a.students) || 0].join(',') + "\n";
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "openhouse_vru_summary.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function csvCell(value) {
+      let text = String(value == null ? '' : value);
+      if (/^[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    // --- REGISTRATIONS & EMAIL ---
+    function populateCategoryFilter() {
+      const sel = document.getElementById("regCatFilter");
+      const current = sel.value;
+      sel.innerHTML = '<option value="">ทุกกลุ่มสาระ</option>';
+      dashboardData.byCategory.forEach(c => {
+        sel.innerHTML += `<option value="${escapeHtml(c.category)}">${escapeHtml(c.category)}</option>`;
+      });
+      sel.value = current;
+
+      const actSel = document.getElementById("regActivityFilter");
+      if (actSel) {
+        const curAct = actSel.value;
+        actSel.innerHTML = '<option value="">ทุกรายการแข่งขัน</option>';
+        (dashboardData.byActivity || []).forEach(a => {
+          actSel.innerHTML += `<option value="${escapeHtml(a.activity)}">${escapeHtml(a.activity)} (${Number(a.teams || 0)} ทีม)</option>`;
+        });
+        actSel.value = curAct;
+      }
+    }
+
+    function renderRegistrationsTable() {
+      if (!dashboardData) return;
+      const kw = (document.getElementById("regSearchInput").value || "").toLowerCase().trim();
+      const cat = document.getElementById("regCatFilter").value;
+      const act = (document.getElementById("regActivityFilter") ? document.getElementById("regActivityFilter").value : "");
+
+      const filtered = dashboardData.registrations.filter(r => {
+        if (cat && r.category !== cat) return false;
+        if (act && r.activity !== act) return false;
+        if (!kw) return true;
+        return r.school.toLowerCase().includes(kw) ||
+               r.activity.toLowerCase().includes(kw) ||
+               r.team.toLowerCase().includes(kw) ||
+               r.students.join(" ").toLowerCase().includes(kw);
+      });
+
+      document.getElementById("regCountLabel").textContent = filtered.length;
+      const tbody = document.getElementById("registrationsTableBody");
+      tbody.innerHTML = "";
+
+      filtered.slice(0, 150).forEach(r => {
+        const statusStr = String(r.emailSent || "");
+        let emailStatusBadge = `<span class="text-xs text-slate-400">ยังไม่ได้ส่ง</span>`;
+        if (statusStr) {
+          if (statusStr.includes("ยืนยันแล้ว") || (statusStr.includes("ส่งสำเร็จ") && !statusStr.includes("รอตรวจสอบ"))) {
+            emailStatusBadge = `<span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${escapeHtml(statusStr)}</span>`;
+          } else if (statusStr.includes("รอตรวจสอบ")) {
+            emailStatusBadge = `<span class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded">${escapeHtml(statusStr)}</span>`;
+          } else {
+            emailStatusBadge = `<span class="text-xs text-red-700 bg-red-50 px-2 py-0.5 rounded">${escapeHtml(statusStr)}</span>`;
+          }
+        }
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td data-label="โรงเรียน / ทีม" class="px-4 py-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(r.school || "-")}</div>
+              ${r.team ? `<div class="text-xs text-blue-600">ทีม: ${escapeHtml(r.team)}</div>` : ''}
+            </td>
+            <td data-label="รายการแข่งขัน" class="px-4 py-3 text-xs font-medium text-slate-700">${escapeHtml(r.activity)}</td>
+            <td data-label="ผู้เข้าแข่งขัน" class="px-4 py-3 text-xs text-slate-600">${r.students.map(s => escapeHtml(s)).join('<br>')}</td>
+            <td data-label="อีเมลติดต่อ" class="px-4 py-3 text-xs text-slate-500">${escapeHtml(r.email || "-")}</td>
+            <td data-label="สถานะอีเมล" class="px-4 py-3">${emailStatusBadge}</td>
+            <td data-label="จัดการ" class="px-4 py-3 text-center">
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                <button onclick="handleResendEmail(decodeURIComponent('${encodeURIComponent(r.sheetName)}'), ${Number(r.rowIndex)})"
+                  class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium">
+                  <i class="fa-solid fa-paper-plane"></i> ส่งยืนยัน
+                </button>
+                ${isSystemAdminUser() ? `
+                <button onclick="openEditRegistrationModal(decodeURIComponent('${encodeURIComponent(r.sheetName)}'), ${Number(r.rowIndex)})"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-medium" title="แก้ไขข้อมูลทีม">
+                  <i class="fa-solid fa-pen"></i> แก้ไข
+                </button>
+                <button onclick="handleDeleteRegistrationRow(decodeURIComponent('${encodeURIComponent(r.sheetName)}'), ${Number(r.rowIndex)})"
+                  class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium" title="ลบทีมนี้">
+                  <i class="fa-solid fa-trash"></i>
+                </button>` : ''}
+              </div>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function openBulkEmailModal() {
+      const activities = (dashboardData && dashboardData.byActivity) ? dashboardData.byActivity : [];
+      const defaultAct = document.getElementById("regActivityFilter") ? document.getElementById("regActivityFilter").value : "";
+      const optionsHtml = `<option value="ALL">ส่งทั้งหมดทุกรายการแข่งขัน (${(dashboardData && dashboardData.registrations) ? dashboardData.registrations.length : 0} ทีม)</option>` +
+        activities.map(a => `<option value="${escapeHtml(a.activity)}" ${a.activity === defaultAct ? 'selected' : ''}>เฉพาะรายการ: ${escapeHtml(a.activity)} (${Number(a.teams || 0)} ทีม)</option>`).join("");
+
+      Swal.fire({
+        title: '<span class="text-lg font-bold text-blue-900"><i class="fa-solid fa-envelopes-bulk text-blue-600"></i> ส่งอีเมลยืนยันการสมัครแบบกลุ่ม</span>',
+        html: `
+          <div class="text-left space-y-3 text-xs mt-2">
+            <p class="text-slate-600">ระบบจะส่ง <strong>อีเมลยืนยันการสมัคร</strong> จากผู้ดูแลระบบไปยังอีเมลของทีมที่เลือก (ผู้ที่ได้รับเฉพาะอีเมล "รอตรวจสอบ" ตอนสมัครจะได้รับอีเมลยืนยันในขั้นตอนนี้)</p>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">เลือกรายการที่ต้องการส่ง</label>
+              <select id="swalBulkActivity" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${optionsHtml}</select>
+            </div>
+            <label class="flex items-start gap-2 p-2.5 rounded-xl bg-blue-50 border border-blue-100 cursor-pointer">
+              <input id="swalBulkOnlyUnconfirmed" type="checkbox" checked class="w-4 h-4 mt-0.5 accent-blue-600" />
+              <span class="text-blue-900">ส่งเฉพาะทีมที่ <strong>ยังไม่ได้รับอีเมลยืนยัน</strong> (ข้ามทีมที่ยืนยันแล้ว แต่ยังส่งให้ทีมที่ได้รับเฉพาะเมลรอตรวจสอบ)</span>
+            </label>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'เริ่มส่งอีเมลยืนยัน',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#2563eb',
+        preConfirm: () => ({
+          activityName: document.getElementById('swalBulkActivity').value,
+          onlyUnconfirmed: document.getElementById('swalBulkOnlyUnconfirmed').checked
+        })
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        Swal.fire({ title: 'กำลังส่งอีเมลยืนยันแบบกลุ่ม...', text: 'กรุณาอย่าปิดหน้าต่างนี้', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(res => {
+            const lines = [
+              `ส่งอีเมลยืนยันสำเร็จ: <strong>${Number(res.sent || 0)}</strong> ทีม`,
+              `ข้ามที่ยืนยันแล้ว: <strong>${Number(res.skippedConfirmed || 0)}</strong> ทีม`,
+              res.skippedNoEmail ? `ไม่มีอีเมลที่ถูกต้อง: <strong>${Number(res.skippedNoEmail)}</strong> ทีม` : '',
+              res.failed ? `<span class="text-red-600">ส่งไม่สำเร็จ: <strong>${Number(res.failed)}</strong> ทีม</span>` : '',
+              res.quotaExhausted ? `<span class="text-amber-600">⚠️ โควต้าอีเมลรายวันของ Google เต็มแล้ว</span>` : ''
+            ].filter(Boolean).join('<br>');
+            Swal.fire({
+              icon: res.failed > 0 && res.sent === 0 ? 'warning' : 'success',
+              title: 'ดำเนินการส่งอีเมลเสร็จสิ้น',
+              html: `<div class="text-sm text-slate-700 space-y-1">${lines}</div>`,
+              confirmButtonColor: '#1e3a8a'
+            }).then(() => refreshDashboard());
+          })
+          .withFailureHandler(handleSessionError)
+          .sendBulkConfirmationEmails(authToken, result.value);
+      });
+    }
+
+    function handleResendEmail(sheetName, rowIndex) {
+      Swal.fire({ title: 'กำลังส่งอีเมลยืนยัน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            Swal.fire({ icon: 'success', title: 'ส่งอีเมลสำเร็จ', text: res.time });
+            refreshDashboard();
+          } else {
+            Swal.fire({ icon: 'warning', title: 'ส่งไม่สำเร็จ', text: res.message });
+          }
+        })
+        .withFailureHandler(handleSessionError)
+        .resendConfirmationEmail(authToken, sheetName, rowIndex);
+    }
+
+    function handleSeedTestData() {
+      const activities = (dashboardData && dashboardData.byActivity) ? dashboardData.byActivity : [];
+      const optionsHtml = `<option value="">-- เลือกอัตโนมัติ (กิจกรรมแรกที่เปิดรับสมัคร) --</option>` +
+        activities.map(a => `<option value="${escapeHtml(a.activity)}">${escapeHtml(a.activity)} (${escapeHtml(a.sheetName || "-")})</option>`).join("");
+
+      Swal.fire({
+        title: '<span class="text-lg font-bold text-indigo-900"><i class="fa-solid fa-flask text-indigo-600"></i> เพิ่มข้อมูลทดสอบลงชีต</span>',
+        html: `
+          <div class="text-left space-y-3 text-sm mt-2">
+            <p class="text-xs text-slate-500">ระบบจะเพิ่มข้อมูลจำลองที่มีเครื่องหมาย <strong>[TEST]</strong> ลงในชีตตอบกลับของรายการที่เลือก เพื่อทดสอบระบบรับสมัคร แดชบอร์ด และการลบข้อมูลทดสอบ</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">รายการแข่งขัน</label>
+              <select id="swalTestActivity" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">${optionsHtml}</select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมลทดสอบ (ไม่บังคับ)</label>
+              <input id="swalTestEmail" type="email" placeholder="test@satit.vru.ac.th" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="swalTestSendEmail" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+              ทดสอบส่งอีเมลยืนยันด้วย (ต้องกรอกอีเมลรับจริงด้านบน)
+            </label>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'เพิ่มข้อมูลทดสอบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#4f46e5',
+        preConfirm: () => {
+          const activityName = document.getElementById('swalTestActivity').value;
+          const testEmail = document.getElementById('swalTestEmail').value.trim();
+          const sendEmail = document.getElementById('swalTestSendEmail').checked;
+          if (sendEmail && (!testEmail || !testEmail.includes('@'))) {
+            Swal.showValidationMessage('กรุณากรอกอีเมลที่ถูกต้องเมื่อเลือกส่งอีเมลทดสอบ');
+            return false;
+          }
+          return { activityName, testEmail, sendEmail };
+        }
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        const { activityName, testEmail, sendEmail } = result.value;
+        Swal.fire({ title: 'กำลังเพิ่มข้อมูลทดสอบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(res => {
+            Swal.fire({
+              icon: 'success',
+              title: 'เพิ่มข้อมูลทดสอบสำเร็จ',
+              html: `<div class="text-sm text-slate-600 space-y-1">
+                <div>รายการ: <strong>${escapeHtml(res.activity)}</strong></div>
+                <div>ชีตปลายทาง: <strong>${escapeHtml(res.sheetName)}</strong> (แถวที่ ${Number(res.rowIndex)})</div>
+                <div>รหัสอ้างอิง: <strong class="text-indigo-700">${escapeHtml(res.refNo)}</strong></div>
+              </div>`,
+              confirmButtonColor: '#4f46e5'
+            }).then(() => refreshDashboard());
+          })
+          .withFailureHandler(handleSessionError)
+          .createTestRegistration(authToken, activityName, testEmail, sendEmail);
+      });
+    }
+
+    function handleClearData() {
+      const sheetSet = new Set();
+      if (dashboardData && Array.isArray(dashboardData.byActivity)) {
+        dashboardData.byActivity.forEach(a => { if (a.sheetName) sheetSet.add(a.sheetName); });
+      }
+      if (dashboardData && Array.isArray(dashboardData.registrations)) {
+        dashboardData.registrations.forEach(r => { if (r.sheetName) sheetSet.add(r.sheetName); });
+      }
+      const sheetOptions = `<option value="ALL">ทุกชีตตอบกลับทั้งหมด</option>` +
+        Array.from(sheetSet).map(s => `<option value="${escapeHtml(s)}">เฉพาะชีต: ${escapeHtml(s)}</option>`).join("");
+
+      Swal.fire({
+        title: '<span class="text-lg font-bold text-red-700"><i class="fa-solid fa-trash-can"></i> ล้างข้อมูลในชีต</span>',
+        html: `
+          <div class="text-left space-y-3 text-xs mt-2">
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 cursor-pointer">
+              <input type="radio" name="swalClearMode" value="test_only" checked onchange="toggleClearDangerZone(false)" class="mt-0.5 accent-emerald-600" />
+              <div>
+                <div class="font-bold text-emerald-900">ลบเฉพาะข้อมูลทดสอบ ([TEST]) — แนะนำ</div>
+                <div class="text-emerald-700">ลบเฉพาะแถวที่มีเครื่องหมาย [TEST] ในชีตตอบกลับ ประวัติอีเมล และเกียรติบัตร ไม่กระทบผู้สมัครจริง</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border border-red-200 bg-red-50 cursor-pointer">
+              <input type="radio" name="swalClearMode" value="all_rows" onchange="toggleClearDangerZone(true)" class="mt-0.5 accent-red-600" />
+              <div>
+                <div class="font-bold text-red-900">ล้างข้อมูลผู้สมัครทั้งหมด (เก็บหัวตารางแถวที่ 1 ไว้)</div>
+                <div class="text-red-700">ลบข้อมูลจริงในชีตตอบกลับที่เลือกทั้งหมด ไม่สามารถกู้คืนอัตโนมัติได้</div>
+              </div>
+            </label>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ขอบเขตชีตตอบกลับ</label>
+              <select id="swalClearSheet" class="w-full px-3 py-2 rounded-lg border border-slate-300">${sheetOptions}</select>
+            </div>
+
+            <div id="swalClearDangerZone" class="hidden space-y-2 p-3 rounded-xl bg-red-50 border border-red-200">
+              <label class="flex items-center gap-2 cursor-pointer text-red-900">
+                <input type="checkbox" id="swalClearEmailLog" class="w-4 h-4 accent-red-600" /> ล้างชีต "ประวัติส่งอีเมล" ทั้งหมดด้วย
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-red-900">
+                <input type="checkbox" id="swalClearCerts" class="w-4 h-4 accent-red-600" /> ล้างชีต "เกียรติบัตร" ทั้งหมดด้วย
+              </label>
+              <div>
+                <label class="block font-semibold text-red-900 mb-1">พิมพ์คำว่า <code>ยืนยันล้างข้อมูล</code> เพื่อดำเนินการ</label>
+                <input type="text" id="swalClearConfirmInput" placeholder="ยืนยันล้างข้อมูล" class="w-full px-3 py-2 rounded-lg border border-red-300 bg-white" />
+              </div>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'ดำเนินการล้างข้อมูล',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#dc2626',
+        preConfirm: () => {
+          const modeEl = document.querySelector('input[name="swalClearMode"]:checked');
+          const mode = modeEl ? modeEl.value : 'test_only';
+          const targetSheet = document.getElementById('swalClearSheet').value;
+          const clearEmailLog = document.getElementById('swalClearEmailLog').checked;
+          const clearCerts = document.getElementById('swalClearCerts').checked;
+          const confirmText = document.getElementById('swalClearConfirmInput').value.trim();
+          if (mode === 'all_rows' && confirmText !== 'ยืนยันล้างข้อมูล') {
+            Swal.showValidationMessage('กรุณาพิมพ์คำว่า "ยืนยันล้างข้อมูล" ให้ถูกต้อง');
+            return false;
+          }
+          return { mode, targetSheet, clearEmailLog, clearCerts, confirmText };
+        }
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        Swal.fire({ title: 'กำลังล้างข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(res => {
+            const summary = (res.affectedSheets && res.affectedSheets.length)
+              ? res.affectedSheets.join(', ')
+              : 'ไม่พบแถวข้อมูลที่ต้องลบ';
+            Swal.fire({
+              icon: 'success',
+              title: `ล้างข้อมูลเรียบร้อย (${Number(res.deletedRows || 0)} แถว)`,
+              text: summary,
+              confirmButtonColor: '#1e3a8a'
+            }).then(() => refreshDashboard());
+          })
+          .withFailureHandler(handleSessionError)
+          .clearRegistrationData(authToken, result.value);
+      });
+    }
+
+    function toggleClearDangerZone(show) {
+      const box = document.getElementById('swalClearDangerZone');
+      if (box) box.classList.toggle('hidden', !show);
+    }
+
+    function openExportPdfModal() {
+      const activities = (dashboardData && dashboardData.byActivity) ? dashboardData.byActivity : [];
+      const categories = (dashboardData && dashboardData.byCategory) ? dashboardData.byCategory : [];
+      const selectedAct = document.getElementById("regActivityFilter") ? document.getElementById("regActivityFilter").value : "";
+      const selectedCat = document.getElementById("regCatFilter") ? document.getElementById("regCatFilter").value : "";
+
+      const defaultScope = selectedAct ? "activity" : (selectedCat ? "category" : "all");
+      const actOptions = activities.map(a => `<option value="${escapeHtml(a.activity)}" ${a.activity === selectedAct ? 'selected' : ''}>${escapeHtml(a.activity)} (${Number(a.teams || 0)} ทีม)</option>`).join("");
+      const catOptions = categories.map(c => `<option value="${escapeHtml(c.category)}" ${c.category === selectedCat ? 'selected' : ''}>${escapeHtml(c.category)} (${Number(c.teams || 0)} ทีม)</option>`).join("");
+
+      Swal.fire({
+        title: '<span class="text-lg font-bold text-rose-800"><i class="fa-solid fa-file-pdf text-rose-600"></i> ส่งออกรายชื่อผู้สมัครเป็น PDF</span>',
+        html: `
+          <div class="text-left space-y-3 text-xs mt-2">
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="radio" name="swalPdfScope" value="all" ${defaultScope === 'all' ? 'checked' : ''} onchange="toggleExportPdfScope('all')" class="mt-0.5 accent-rose-600" />
+              <div>
+                <div class="font-bold text-slate-800">รวมทั้งหมดทุกรายการแข่งขัน</div>
+                <div class="text-slate-500">รวมรายชื่อผู้สมัครทุกกลุ่มสาระและทุกกิจกรรม (จัดกลุ่มแยกรายการให้อัตโนมัติ)</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="radio" name="swalPdfScope" value="category" ${defaultScope === 'category' ? 'checked' : ''} onchange="toggleExportPdfScope('category')" class="mt-0.5 accent-rose-600" />
+              <div>
+                <div class="font-bold text-slate-800">แยกเฉพาะกลุ่มสาระการเรียนรู้</div>
+                <div class="text-slate-500">เลือกส่งออกเฉพาะกลุ่มสาระที่ต้องการ</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="radio" name="swalPdfScope" value="activity" ${defaultScope === 'activity' ? 'checked' : ''} onchange="toggleExportPdfScope('activity')" class="mt-0.5 accent-rose-600" />
+              <div>
+                <div class="font-bold text-slate-800">แยกเฉพาะรายการแข่งขัน</div>
+                <div class="text-slate-500">ส่งออกเฉพาะ 1 รายการแข่งขันที่เลือก</div>
+              </div>
+            </label>
+
+            <div id="swalPdfCatWrap" class="${defaultScope === 'category' ? '' : 'hidden'}">
+              <label class="block font-semibold text-slate-700 mb-1">เลือกกลุ่มสาระ</label>
+              <select id="swalPdfCatSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${catOptions}</select>
+            </div>
+
+            <div id="swalPdfActWrap" class="${defaultScope === 'activity' ? '' : 'hidden'}">
+              <label class="block font-semibold text-slate-700 mb-1">เลือกรายการแข่งขัน</label>
+              <select id="swalPdfActSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${actOptions}</select>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-download"></i> สร้างและดาวน์โหลด PDF',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#e11d48',
+        preConfirm: () => {
+          const scopeEl = document.querySelector('input[name="swalPdfScope"]:checked');
+          const scope = scopeEl ? scopeEl.value : 'all';
+          let value = '';
+          if (scope === 'category') value = document.getElementById('swalPdfCatSelect').value;
+          if (scope === 'activity') value = document.getElementById('swalPdfActSelect').value;
+          return { scope, value };
+        }
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        Swal.fire({ title: 'กำลังสร้างไฟล์ PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(res => {
+            Swal.close();
+            if (res && res.base64) {
+              downloadBase64Pdf(res.base64, res.filename || 'OpenHouse2027_Report.pdf');
+              Swal.fire({
+                icon: 'success',
+                title: 'ดาวน์โหลด PDF สำเร็จ',
+                text: `ส่งออกข้อมูลทั้งหมด ${Number(res.count || 0)} ทีม`,
+                timer: 2000,
+                showConfirmButton: false
+              });
+            } else if (res && res.fallbackHtml) {
+              openPrintableReportWindow(res.fallbackHtml);
+            } else {
+              Swal.fire({ icon: 'error', title: 'ไม่สามารถสร้าง PDF ได้' });
+            }
+          })
+          .withFailureHandler(handleSessionError)
+          .exportRegistrationsPDF(authToken, result.value);
+      });
+    }
+
+    function toggleExportPdfScope(scope) {
+      const catWrap = document.getElementById('swalPdfCatWrap');
+      const actWrap = document.getElementById('swalPdfActWrap');
+      if (catWrap) catWrap.classList.toggle('hidden', scope !== 'category');
+      if (actWrap) actWrap.classList.toggle('hidden', scope !== 'activity');
+    }
+
+    function downloadBase64Pdf(base64, filename) {
+      const bin = atob(base64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function openPrintableReportWindow(html) {
+      const w = window.open('', '_blank');
+      if (!w) {
+        Swal.fire({ icon: 'warning', title: 'Pop-up ถูกบล็อก', text: 'กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์ PDF' });
+        return;
+      }
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      setTimeout(() => { w.focus(); w.print(); }, 300);
+    }
+
+    // --- CERTIFICATE DESIGNER & RECIPIENTS ---
+    function switchCertSubTab(sub) {
+      document.getElementById('certPanel-designer').classList.toggle('hidden', sub !== 'designer');
+      document.getElementById('certPanel-list').classList.toggle('hidden', sub !== 'list');
+      document.getElementById('certSub-designer').className = sub === 'designer'
+        ? 'px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-medium shadow-sm'
+        : 'px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium';
+      document.getElementById('certSub-list').className = sub === 'list'
+        ? 'px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-medium shadow-sm'
+        : 'px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium';
+      if (sub === 'list') loadCertList();
+    }
+
+    function loadCertificateDesigner() {
+      google.script.run
+        .withSuccessHandler(res => {
+          certLayout = res.config.layout;
+          document.getElementById("certPrefixInput").value = res.config.certPrefix;
+          document.getElementById("certEnabledToggle").checked = res.config.certEnabled;
+          loadFieldControls();
+
+          if (res.hasTemplate && res.base64) {
+            const img = new Image();
+            img.onload = () => { certTemplateImg = img; drawDesignerCanvas(); };
+            img.src = res.base64;
+          } else {
+            certTemplateImg = null;
+            drawDesignerCanvas();
+          }
+        })
+        .getCertificateTemplateBase64();
+    }
+
+    function handleTemplateUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        Swal.fire({ icon: 'warning', title: 'ไฟล์ไม่ถูกต้อง', text: 'กรุณาเลือกไฟล์ภาพ PNG หรือ JPG' });
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        Swal.fire({ icon: 'warning', title: 'ไฟล์มีขนาดใหญ่เกินไป', text: 'กรุณาใช้ไฟล์ไม่เกิน 12 MB' });
+        return;
+      }
+      Swal.fire({ title: 'กำลังอัปโหลดแม่แบบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          // Preserve up to A4 at 300 DPI (3508 × 2480 px).
+          const maxSide = 3508;
+          let w = img.width, h = img.height;
+          const scale = Math.min(1, maxSide / Math.max(w, h));
+          w = Math.round(w * scale); h = Math.round(h * scale);
+          const off = document.createElement('canvas');
+          off.width = w; off.height = h;
+          const offCtx = off.getContext('2d');
+          offCtx.fillStyle = '#ffffff';
+          offCtx.fillRect(0, 0, w, h);
+          offCtx.drawImage(img, 0, 0, w, h);
+          const dataUrl = off.toDataURL('image/jpeg', 0.96);
+
+          google.script.run
+            .withSuccessHandler(() => {
+              Swal.fire({ icon: 'success', title: 'อัปโหลดแม่แบบสำเร็จ' });
+              certTemplateImg = off;
+              drawDesignerCanvas();
+            })
+            .withFailureHandler(handleSessionError)
+            .uploadCertificateTemplate(authToken, dataUrl, file.name);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadFieldControls() {
+      const key = document.getElementById("activeFieldSelect").value;
+      const f = certLayout[key];
+      if (!f) return;
+      document.getElementById("activeFieldBadge").textContent = "กำลังแก้ไข: " + f.label;
+      document.getElementById("fieldShow").checked = f.show;
+      document.getElementById("fieldX").value = f.x;
+      document.getElementById("fieldY").value = f.y;
+      document.getElementById("fieldSize").value = f.size;
+      document.getElementById("fieldColor").value = f.color;
+      document.getElementById("fieldAlign").value = f.align;
+      document.getElementById("fieldBold").checked = f.bold;
+    }
+
+    function updateActiveField() {
+      const key = document.getElementById("activeFieldSelect").value;
+      if (!certLayout[key]) return;
+      certLayout[key].show = document.getElementById("fieldShow").checked;
+      certLayout[key].x = parseFloat(document.getElementById("fieldX").value) || 0;
+      certLayout[key].y = parseFloat(document.getElementById("fieldY").value) || 0;
+      certLayout[key].size = parseInt(document.getElementById("fieldSize").value, 10) || 24;
+      certLayout[key].color = document.getElementById("fieldColor").value;
+      certLayout[key].align = document.getElementById("fieldAlign").value;
+      certLayout[key].bold = document.getElementById("fieldBold").checked;
+      drawDesignerCanvas();
+    }
+
+    function handleCanvasClick(e) {
+      const canvas = document.getElementById("designerCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const xPct = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
+      const yPct = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+      document.getElementById("fieldX").value = xPct;
+      document.getElementById("fieldY").value = yPct;
+      updateActiveField();
+    }
+
+    function drawFittedText(ctx, text, x, y, fontSize, fontWeight, color, align, maxWidth) {
+      let size = Math.max(10, fontSize);
+      ctx.textAlign = align || 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color || '#1e293b';
+      do {
+        ctx.font = `${fontWeight ? 'bold ' : ''}${size}px 'IBM Plex Sans Thai', sans-serif`;
+        if (ctx.measureText(text).width <= maxWidth || size <= 10) break;
+        size -= 1;
+      } while (size > 10);
+      ctx.fillText(text, x, y, maxWidth);
+    }
+
+    function drawDesignerCanvas() {
+      const canvas = document.getElementById("designerCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = certTemplateImg ? certTemplateImg.width : 1200;
+      const h = certTemplateImg ? certTemplateImg.height : 850;
+      canvas.width = w;
+      canvas.height = h;
+
+      if (certTemplateImg) {
+        ctx.drawImage(certTemplateImg, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 12;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 28px 'IBM Plex Sans Thai', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ยังไม่ได้อัปโหลดแม่แบบ (สามารถอัปโหลดรูปภาพ PNG/JPG ด้านซ้าย)", w / 2, 100);
+      }
+
+      const activeKey = document.getElementById("activeFieldSelect").value;
+      Object.keys(certLayout).forEach(key => {
+        const f = certLayout[key];
+        if (!f.show) return;
+        const px = (f.x / 100) * w;
+        const py = (f.y / 100) * h;
+        const fontSize = Math.round(f.size * (w / 1200));
+        drawFittedText(ctx, f.sample, px, py, fontSize, f.bold, f.color, f.align, w * 0.9);
+
+        if (key === activeKey) {
+          ctx.save();
+          ctx.strokeStyle = "#9333ea";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+
+    function saveCertConfigToServer() {
+      const prefix = document.getElementById("certPrefixInput").value.trim();
+      const enabled = document.getElementById("certEnabledToggle").checked;
+      Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(() => Swal.fire({ icon: 'success', title: 'บันทึกแม่แบบเรียบร้อยแล้ว' }))
+        .withFailureHandler(handleSessionError)
+        .saveCertificateLayout(authToken, certLayout, prefix, enabled);
+    }
+
+    function loadCertList() {
+      google.script.run
+        .withSuccessHandler(list => { certList = list || []; renderCertTable(); })
+        .withFailureHandler(handleSessionError)
+        .getAdminCertificates(authToken);
+    }
+
+    function handleSyncCertificates() {
+      Swal.fire({ title: 'กำลังซิงค์รายชื่อจากทุกชีต...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.fire({ icon: 'success', title: 'ซิงค์สำเร็จ', text: `เพิ่มรายชื่อใหม่ ${res.added} รายการ (รวมทั้งหมด ${res.total} รายการ)` });
+          loadCertList();
+        })
+        .withFailureHandler(handleSessionError)
+        .syncCertificatesFromResponses(authToken);
+    }
+
+    function renderCertTable() {
+      const kw = (document.getElementById("certSearchInput").value || "").toLowerCase().trim();
+      const filtered = certList.filter(c =>
+        !kw || c.name.toLowerCase().includes(kw) || c.school.toLowerCase().includes(kw) || c.certNo.toLowerCase().includes(kw)
+      );
+      const tbody = document.getElementById("certTableBody");
+      tbody.innerHTML = "";
+
+      filtered.slice(0, 150).forEach(c => {
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td data-label="เลขที่" class="px-4 py-2.5 text-xs font-mono text-purple-700">${escapeHtml(c.certNo)}</td>
+            <td data-label="ชื่อ-สกุล" class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(c.name)}</td>
+            <td data-label="บทบาท" class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(c.role)}</td>
+            <td data-label="โรงเรียน" class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(c.school)}</td>
+            <td data-label="กิจกรรม" class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(c.activity)}</td>
+            <td data-label="รางวัล" class="px-4 py-2.5">
+              <input type="text" id="award-${c.rowIndex}" value="${escapeHtml(c.award)}" class="px-2 py-1 border rounded text-xs w-44" />
+            </td>
+            <td data-label="บันทึก" class="px-4 py-2.5 text-center">
+              <button onclick="saveSingleAward(${c.rowIndex})" class="px-2.5 py-1 rounded bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-medium">บันทึก</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function saveSingleAward(rowIndex) {
+      const val = document.getElementById("award-" + rowIndex).value.trim();
+      google.script.run
+        .withSuccessHandler(() => Swal.fire({ icon: 'success', title: 'อัปเดตรางวัลแล้ว', timer: 1200, showConfirmButton: false }))
+        .withFailureHandler(handleSessionError)
+        .updateCertificateAward(authToken, rowIndex, val);
+    }
+
+    // --- SETTINGS & USERS ---
+    function loadSettingsTab() {
+      google.script.run
+        .withSuccessHandler(s => {
+          document.getElementById("emailAutoEnabled").checked = s.autoEnabled;
+          document.getElementById("emailSubjectPrefix").value = s.subjectPrefix;
+          document.getElementById("emailOpenChatUrl").value = s.openChatUrl;
+          document.getElementById("emailExtraNote").value = s.extraNote;
+          document.getElementById("triggerStatusText").innerHTML = s.triggerInstalled
+            ? '<span class="text-emerald-600 font-semibold">✅ ติดตั้ง Trigger แล้ว (ส่งอัตโนมัติเมื่อมีคนกรอกฟอร์ม)</span>'
+            : '<span class="text-amber-600 font-semibold">⚠️ ยังไม่ได้ติดตั้ง Trigger (กดปุ่มด้านขวาเพื่อเปิดใช้งาน)</span>';
+        })
+        .getEmailSettings(authToken);
+
+      google.script.run
+        .withSuccessHandler(users => {
+          const tbody = document.getElementById("adminUsersBody");
+          tbody.innerHTML = "";
+          users.forEach(u => {
+            tbody.innerHTML += `
+              <tr>
+                <td class="px-3 py-2 font-mono">${escapeHtml(u.username)}</td>
+                <td class="px-3 py-2">${escapeHtml(u.name)}</td>
+                <td class="px-3 py-2">${escapeHtml(u.role)}</td>
+                <td class="px-3 py-2 text-center">
+                  ${u.rowIndex > 2 ? `<button onclick="handleDeleteAdmin(${u.rowIndex})" class="text-red-500 hover:underline">ลบ</button>` : '<span class="text-slate-300">หลัก</span>'}
+                </td>
+              </tr>`;
+          });
+        })
+        .getAdminUsers(authToken);
+    }
+
+    function handleInstallTrigger() {
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.fire({ icon: 'success', title: 'สำเร็จ', text: res.message });
+          loadSettingsTab();
+        })
+        .withFailureHandler(handleSessionError)
+        .installFormSubmitTrigger(authToken);
+    }
+
+    function handleSaveEmailSettings() {
+      const settings = {
+        autoEnabled: document.getElementById("emailAutoEnabled").checked,
+        subjectPrefix: document.getElementById("emailSubjectPrefix").value.trim(),
+        openChatUrl: document.getElementById("emailOpenChatUrl").value.trim(),
+        extraNote: document.getElementById("emailExtraNote").value.trim()
+      };
+      google.script.run
+        .withSuccessHandler(() => Swal.fire({ icon: 'success', title: 'บันทึกการตั้งค่าอีเมลแล้ว' }))
+        .withFailureHandler(handleSessionError)
+        .saveEmailSettings(authToken, settings);
+    }
+
+    function handleAddAdmin(e) {
+      e.preventDefault();
+      const payload = {
+        username: document.getElementById("newAdminUser").value.trim(),
+        password: document.getElementById("newAdminPass").value.trim(),
+        name: document.getElementById("newAdminName").value.trim(),
+        role: document.getElementById("newAdminRole").value
+      };
+      google.script.run
+        .withSuccessHandler(() => {
+          e.target.reset();
+          Swal.fire({ icon: 'success', title: 'เพิ่มผู้ใช้งานแล้ว' });
+          loadSettingsTab();
+        })
+        .withFailureHandler(handleSessionError)
+        .saveAdminUser(authToken, payload);
+    }
+
+    function handleSaveGateCode(e) {
+      e.preventDefault();
+      const newCode = document.getElementById("newGateCodeInput").value.trim();
+      google.script.run
+        .withSuccessHandler(() => {
+          e.target.reset();
+          Swal.fire({ icon: 'success', title: 'บันทึกรหัสผ่านเข้าหน้าแดชบอร์ดแล้ว' });
+        })
+        .withFailureHandler(handleSessionError)
+        .saveDashboardGateCode(authToken, newCode);
+    }
+
+    function handleChangePassword(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById("currentAdminPass").value;
+      const newPassword = document.getElementById("nextAdminPass").value;
+      google.script.run
+        .withSuccessHandler(() => {
+          sessionStorage.removeItem('vru_admin_token');
+          sessionStorage.removeItem('vru_admin_user');
+          Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านแล้ว', text: 'กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่' })
+            .then(() => window.location.reload());
+        })
+        .withFailureHandler(handleSessionError)
+        .changeOwnPassword(authToken, currentPassword, newPassword);
+    }
+
+    function handleDeleteAdmin(rowIndex) {
+      google.script.run
+        .withSuccessHandler(() => loadSettingsTab())
+        .withFailureHandler(handleSessionError)
+        .deleteAdminUser(authToken, rowIndex);
+    }
+
+    // --- EDIT / DELETE SINGLE REGISTRATION ---
+    function openEditRegistrationModal(sheetName, rowIndex) {
+      const reg = (dashboardData && dashboardData.registrations || []).find(r => r.sheetName === sheetName && Number(r.rowIndex) === Number(rowIndex));
+      if (!reg) return;
+      const studentsList = (reg.students || []).join(String.fromCharCode(10));
+      Swal.fire({
+        title: '<span class="text-base font-bold text-slate-800"><i class="fa-solid fa-pen text-amber-600"></i> แก้ไขข้อมูลผู้สมัคร</span>',
+        html: `
+          <div class="text-left space-y-2.5 text-xs mt-2">
+            <div><label class="font-semibold text-slate-600">โรงเรียน</label><input id="edRegSchool" value="${escapeHtml(reg.school)}" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="font-semibold text-slate-600">ชื่อทีม</label><input id="edRegTeam" value="${escapeHtml(reg.team)}" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+              <div><label class="font-semibold text-slate-600">ระดับชั้น</label><input id="edRegLevel" value="${escapeHtml(reg.level)}" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+            </div>
+            <div><label class="font-semibold text-slate-600">อีเมลติดต่อ</label><input id="edRegEmail" value="${escapeHtml(reg.email)}" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+            <div><label class="font-semibold text-slate-600">รายชื่อนักเรียน (บรรทัดละ 1 คน)</label><textarea id="edRegStudents" rows="4" class="w-full px-3 py-2 border rounded-lg mt-0.5">${escapeHtml(studentsList)}</textarea></div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึกการแก้ไข',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#d97706',
+        preConfirm: () => ({
+          sheetName: sheetName,
+          rowIndex: rowIndex,
+          school: document.getElementById('edRegSchool').value.trim(),
+          team: document.getElementById('edRegTeam').value.trim(),
+          level: document.getElementById('edRegLevel').value.trim(),
+          email: document.getElementById('edRegEmail').value.trim(),
+          students: document.getElementById('edRegStudents').value.split(String.fromCharCode(10)).map(s => s.trim()).filter(Boolean)
+        })
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(() => {
+            Swal.fire({ icon: 'success', title: 'อัปเดตข้อมูลแล้ว', timer: 1400, showConfirmButton: false });
+            refreshDashboard();
+          })
+          .withFailureHandler(handleSessionError)
+          .updateRegistrationRow(authToken, res.value);
+      });
+    }
+
+    function handleDeleteRegistrationRow(sheetName, rowIndex) {
+      const reg = (dashboardData && dashboardData.registrations || []).find(r => r.sheetName === sheetName && Number(r.rowIndex) === Number(rowIndex));
+      Swal.fire({
+        icon: 'warning',
+        title: 'ยืนยันการลบข้อมูลทีมนี้?',
+        text: reg ? `${reg.school} (${reg.activity})` : `${sheetName} แถว ${rowIndex}`,
+        showCancelButton: true,
+        confirmButtonText: 'ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#dc2626'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        Swal.fire({ title: 'กำลังลบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(() => {
+            Swal.fire({ icon: 'success', title: 'ลบข้อมูลเรียบร้อย', timer: 1400, showConfirmButton: false });
+            refreshDashboard();
+          })
+          .withFailureHandler(handleSessionError)
+          .deleteRegistrationRow(authToken, sheetName, rowIndex);
+      });
+    }
+
+    // --- ACTIVITY MANAGER ---
+    let adminActivitiesCache = [];
+    function loadAdminActivities() {
+      google.script.run
+        .withSuccessHandler(list => { adminActivitiesCache = list || []; renderAdminActivities(); })
+        .withFailureHandler(handleSessionError)
+        .getAdminActivitiesList(authToken);
+    }
+
+    function renderAdminActivities() {
+      const tbody = document.getElementById('adminActivitiesBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      adminActivitiesCache.forEach(a => {
+        const statusText = String(a['สถานะ'] || a['สถานะรับสมัคร'] || a['สถานะการรับสมัคร'] || a['Status'] || a['status'] || '').trim();
+        const isOpen = (typeof a._isOpen === 'boolean')
+          ? a._isOpen
+          : ((statusText.includes('เปิด') || statusText.toLowerCase().includes('open')) && !statusText.includes('ปิด') && !statusText.includes('ยังไม่เปิด') && !statusText.includes('ไม่เปิด'));
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td data-label="ชื่อกิจกรรม" class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(a['ชื่อกิจกรรม'])}</td>
+            <td data-label="กลุ่มสาระ" class="px-4 py-3 text-xs text-slate-600">${escapeHtml(a['กลุ่มสาระ'])}</td>
+            <td data-label="ระดับ / รูปแบบ" class="px-4 py-3 text-xs text-slate-600">${escapeHtml(a['ระดับชั้น'] || '-')} • ${escapeHtml(a['รูปแบบ'] || '-')}</td>
+            <td data-label="ชีตตอบกลับ" class="px-4 py-3 text-xs font-mono text-blue-700">${escapeHtml(a['ชื่อ Sheet ตอบกลับ'] || '-')}</td>
+            <td data-label="สถานะ" class="px-4 py-3 text-center">
+              <select onchange="handleSetActivityStatus(${Number(a.rowIndex)}, this.value, this)"
+                class="px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer outline-none transition ${isOpen ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}">
+                <option value="เปิดรับสมัคร" ${isOpen ? 'selected' : ''}>🟢 เปิดรับสมัคร</option>
+                <option value="ปิดรับสมัคร" ${!isOpen ? 'selected' : ''}>🔴 ปิดรับสมัคร</option>
+              </select>
+            </td>
+            <td data-label="จัดการ" class="px-4 py-3 text-center whitespace-nowrap space-x-1">
+              ${new RegExp('^https?://', 'i').test(a['ลิงก์รายละเอียด'] || '') ? `<a href="${escapeHtml(a['ลิงก์รายละเอียด'])}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium inline-flex items-center gap-1"><i class="fa-solid fa-file-lines"></i> กติกา</a>` : ''}
+              <button onclick="openActivityFormModal(${Number(a.rowIndex)})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">
+                <i class="fa-solid fa-pen"></i> แก้ไข
+              </button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function handleSetActivityStatus(rowIndex, newStatus, selectEl) {
+      if (selectEl) {
+        const isOpen = newStatus === 'เปิดรับสมัคร';
+        selectEl.className = `px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer outline-none transition ${isOpen ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`;
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          const item = adminActivitiesCache.find(x => Number(x.rowIndex) === Number(rowIndex));
+          if (item) {
+            item['สถานะ'] = res.status;
+            item._isOpen = (res.status === 'เปิดรับสมัคร');
+          }
+          renderAdminActivities();
+          if (typeof refreshDashboard === 'function') refreshDashboard();
+          Swal.fire({ icon: 'success', title: 'เปลี่ยนสถานะเป็น: ' + res.status, timer: 1200, showConfirmButton: false });
+        })
+        .withFailureHandler(err => {
+          loadAdminActivities();
+          handleSessionError(err);
+        })
+        .setActivityStatus(authToken, rowIndex, newStatus);
+    }
+
+    function handleToggleActivityStatus(rowIndex) {
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.fire({ icon: 'success', title: 'เปลี่ยนสถานะเป็น: ' + res.status, timer: 1200, showConfirmButton: false });
+          loadAdminActivities();
+        })
+        .withFailureHandler(handleSessionError)
+        .toggleActivityStatus(authToken, rowIndex);
+    }
+
+    function handleRuleFileUpload(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('actFRuleUploadStatus');
+      if (file.size > 10 * 1024 * 1024) {
+        if (statusEl) statusEl.innerHTML = '<span class="text-red-600 font-semibold">ไฟล์ใหญ่เกิน 10 MB</span>';
+        input.value = '';
+        return;
+      }
+      if (statusEl) statusEl.innerHTML = '<span class="text-blue-600"><i class="fa-solid fa-spinner fa-spin"></i> กำลังอัปโหลดลง Google Drive...</span>';
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const dataUrl = evt.target && evt.target.result;
+        const actName = (document.getElementById('actFName') && document.getElementById('actFName').value.trim()) || '';
+        google.script.run
+          .withSuccessHandler(res => {
+            const detailInput = document.getElementById('actFDetail');
+            if (detailInput && res && res.url) detailInput.value = res.url;
+            if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check"></i> อัปโหลดแล้ว: ${escapeHtml((res && res.fileName) || file.name)}</span>`;
+            input.value = '';
+          })
+          .withFailureHandler(err => {
+            if (statusEl) statusEl.innerHTML = `<span class="text-red-600 font-semibold">อัปโหลดไม่สำเร็จ: ${escapeHtml((err && err.message) || err)}</span>`;
+            input.value = '';
+          })
+          .uploadActivityRuleFile(authToken, dataUrl, file.name, actName);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openActivityFormModal(rowIndex) {
+      const a = rowIndex ? adminActivitiesCache.find(x => Number(x.rowIndex) === Number(rowIndex)) : {};
+      const item = a || {};
+      const itemStatus = String(item['สถานะ'] || '');
+      const itemIsOpen = itemStatus.includes('เปิด') && !itemStatus.includes('ปิด') && !itemStatus.includes('ยังไม่เปิด');
+      Swal.fire({
+        title: `<span class="text-base font-bold text-blue-900">${rowIndex ? 'แก้ไขรายการแข่งขัน' : 'เพิ่มรายการแข่งขันใหม่'}</span>`,
+        html: `
+          <div class="text-left space-y-2.5 text-xs mt-2">
+            <div><label class="font-semibold">ชื่อกิจกรรม *</label><input id="actFName" value="${escapeHtml(item['ชื่อกิจกรรม'] || '')}" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+            <div><label class="font-semibold">คำอธิบาย</label><textarea id="actFDesc" rows="2" class="w-full px-3 py-2 border rounded-lg mt-0.5">${escapeHtml(item['คำอธิบาย'] || '')}</textarea></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="font-semibold">กลุ่มสาระ</label><input id="actFCat" value="${escapeHtml(item['กลุ่มสาระ'] || '')}" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+              <div><label class="font-semibold">ชื่อ Sheet ตอบกลับ</label><input id="actFSheet" value="${escapeHtml(item['ชื่อ Sheet ตอบกลับ'] || '')}" placeholder="เช่น thai, maths" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="font-semibold">ระดับชั้น</label><input id="actFLevel" value="${escapeHtml(item['ระดับชั้น'] || '')}" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+              <div><label class="font-semibold">รูปแบบ</label><input id="actFFormat" value="${escapeHtml(item['รูปแบบ'] || '')}" placeholder="ทีม 3 คน / เดี่ยว" class="w-full px-3 py-2 border rounded-lg mt-0.5" /></div>
+              <div><label class="font-semibold">สถานะ</label>
+                <select id="actFStatus" class="w-full px-2 py-2 border rounded-lg mt-0.5">
+                  <option value="เปิดรับสมัคร" ${itemIsOpen ? 'selected' : ''}>เปิดรับสมัคร</option>
+                  <option value="ปิดรับสมัคร" ${!itemIsOpen ? 'selected' : ''}>ปิดรับสมัคร</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="font-semibold">ลิงก์รายละเอียด / กติกา</label>
+              <input id="actFDetail" value="${escapeHtml(item['ลิงก์รายละเอียด'] || '')}" placeholder="วางลิงก์ หรือกดอัปโหลดไฟล์กติกาด้านล่าง" class="w-full px-3 py-2 border rounded-lg mt-0.5" />
+              <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                <input type="file" id="actFRuleFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" class="hidden" onchange="handleRuleFileUpload(this)" />
+                <button type="button" onclick="document.getElementById('actFRuleFile').click()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold text-[11px] flex items-center gap-1.5">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> อัปโหลดไฟล์กติกา (PDF / รูป / Word)
+                </button>
+                <span id="actFRuleUploadStatus" class="text-[11px] text-slate-500">ไม่เกิน 10 MB (อัปโหลดลง Google Drive ให้อัตโนมัติ)</span>
+              </div>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#2563eb',
+        preConfirm: () => {
+          const name = document.getElementById('actFName').value.trim();
+          if (!name) { Swal.showValidationMessage('กรุณากรอกชื่อกิจกรรม'); return false; }
+          return {
+            rowIndex: rowIndex || 0,
+            "ชื่อกิจกรรม": name,
+            "คำอธิบาย": document.getElementById('actFDesc').value.trim(),
+            "กลุ่มสาระ": document.getElementById('actFCat').value.trim(),
+            "ชื่อ Sheet ตอบกลับ": document.getElementById('actFSheet').value.trim(),
+            "ระดับชั้น": document.getElementById('actFLevel').value.trim(),
+            "รูปแบบ": document.getElementById('actFFormat').value.trim(),
+            "สถานะ": document.getElementById('actFStatus').value,
+            "ลิงก์รายละเอียด": document.getElementById('actFDetail').value.trim()
+          };
+        }
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(() => {
+            Swal.fire({ icon: 'success', title: 'บันทึกรายการแล้ว', timer: 1200, showConfirmButton: false });
+            loadAdminActivities();
+          })
+          .withFailureHandler(handleSessionError)
+          .saveAdminActivity(authToken, res.value);
+      });
+    }
+
+    // --- CHECK-IN & JUDGING OPERATIONS ---
+    let opsDataCache = { checkins: {}, scores: {} };
+    function switchOpsSubTab(sub) {
+      document.getElementById('opsPanel-checkin').classList.toggle('hidden', sub !== 'checkin');
+      document.getElementById('opsPanel-judging').classList.toggle('hidden', sub !== 'judging');
+      document.getElementById('opsCheckinStats').classList.toggle('hidden', sub !== 'checkin');
+      document.getElementById('opsSub-checkin').className = sub === 'checkin'
+        ? 'px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-sm'
+        : 'px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium';
+      document.getElementById('opsSub-judging').className = sub === 'judging'
+        ? 'px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-medium shadow-sm'
+        : 'px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium';
+    }
+
+    function loadOperationsTab() {
+      const sel = document.getElementById('opsActivityFilter');
+      if (sel && dashboardData && dashboardData.byActivity) {
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">ทุกรายการแข่งขัน</option>';
+        dashboardData.byActivity.forEach(a => {
+          sel.innerHTML += `<option value="${escapeHtml(a.activity)}">${escapeHtml(a.activity)}</option>`;
+        });
+        sel.value = cur;
+      }
+      google.script.run
+        .withSuccessHandler(res => { opsDataCache = res || { checkins: {}, scores: {} }; renderOperationsPanels(); })
+        .withFailureHandler(handleSessionError)
+        .getOperationsData(authToken);
+    }
+
+    function renderOperationsPanels() {
+      if (!dashboardData) return;
+      const kw = (document.getElementById('opsSearchInput').value || '').toLowerCase().trim();
+      const act = document.getElementById('opsActivityFilter').value;
+
+      const list = (dashboardData.registrations || []).filter(r => {
+        if (act && r.activity !== act) return false;
+        if (!kw) return true;
+        const refNo = (r.sheetName.substring(0, 3).toUpperCase() + '-' + String(r.rowIndex).padStart(4, '0')).toLowerCase();
+        return refNo.includes(kw) || r.school.toLowerCase().includes(kw) || r.team.toLowerCase().includes(kw) || r.activity.toLowerCase().includes(kw);
+      });
+
+      let checkedCnt = 0;
+      const cBody = document.getElementById('opsCheckinBody');
+      const jBody = document.getElementById('opsJudgingBody');
+      cBody.innerHTML = '';
+      jBody.innerHTML = '';
+
+      list.slice(0, 150).forEach(r => {
+        const key = r.sheetName + '_' + r.rowIndex;
+        const refNo = r.sheetName.substring(0, 3).toUpperCase() + '-' + String(r.rowIndex).padStart(4, '0');
+        const cInfo = opsDataCache.checkins[key];
+        const isChecked = cInfo && cInfo.status === 'เช็กอินแล้ว';
+        if (isChecked) checkedCnt++;
+
+        cBody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td data-label="รหัสอ้างอิง" class="px-4 py-3 text-xs font-mono text-blue-700">${escapeHtml(refNo)}</td>
+            <td data-label="โรงเรียน / ทีม" class="px-4 py-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(r.school || '-')}</div>
+              ${r.team ? `<div class="text-xs text-blue-600">ทีม: ${escapeHtml(r.team)}</div>` : ''}
+            </td>
+            <td data-label="รายการ" class="px-4 py-3 text-xs text-slate-700">${escapeHtml(r.activity)}</td>
+            <td data-label="สถานะ" class="px-4 py-3 text-xs">
+              ${isChecked ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">✅ เช็กอินแล้ว (${escapeHtml(cInfo.time)})</span>` : `<span class="text-slate-400">ยังไม่เช็กอิน</span>`}
+            </td>
+            <td data-label="บันทึกหน้างาน" class="px-4 py-3 text-center">
+              <button onclick="handleToggleCheckin('${escapeHtml(r.sheetName)}', ${Number(r.rowIndex)}, ${!isChecked})"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold ${isChecked ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                ${isChecked ? 'ยกเลิกเช็กอิน' : 'เช็กอินเข้าร่วม'}
+              </button>
+            </td>
+          </tr>`;
+
+        const sInfo = opsDataCache.scores[key] || {};
+        jBody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td data-label="โรงเรียน / ทีม" class="px-4 py-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(r.school || '-')}</div>
+              ${r.team ? `<div class="text-xs text-blue-600">ทีม: ${escapeHtml(r.team)}</div>` : ''}
+            </td>
+            <td data-label="รายการ" class="px-4 py-3 text-xs text-slate-700">${escapeHtml(r.activity)}</td>
+            <td data-label="คะแนน" class="px-4 py-3">
+              <input type="number" min="0" max="100" step="0.5" id="score-${key}" value="${escapeHtml(sInfo.score !== undefined ? String(sInfo.score) : '')}"
+                oninput="autoSuggestAward('${key}', this.value)"
+                placeholder="0-100" class="w-24 px-2.5 py-1.5 border rounded-lg text-xs" />
+            </td>
+            <td data-label="รางวัล" class="px-4 py-3">
+              <input type="text" id="scoreAward-${key}" value="${escapeHtml(sInfo.award || '')}" list="awardPresetsList"
+                placeholder="เช่น รางวัลชนะเลิศ เหรียญทอง" class="w-full sm:w-52 px-2.5 py-1.5 border rounded-lg text-xs" />
+            </td>
+            <td data-label="บันทึก" class="px-4 py-3 text-center">
+              <button onclick="handleSaveTeamScore('${escapeHtml(r.sheetName)}', ${Number(r.rowIndex)})"
+                class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">บันทึก</button>
+            </td>
+          </tr>`;
+      });
+
+      document.getElementById('opsCheckedCount').textContent = checkedCnt;
+      document.getElementById('opsUncheckedCount').textContent = Math.max(0, list.length - checkedCnt);
+    }
+
+    function autoSuggestAward(key, val) {
+      const awardInp = document.getElementById('scoreAward-' + key);
+      if (!awardInp || val === '') return;
+      const num = Number(val);
+      if (isNaN(num)) return;
+      if (num >= 80) awardInp.value = 'ได้รับรางวัลระดับเหรียญทอง';
+      else if (num >= 70) awardInp.value = 'ได้รับรางวัลระดับเหรียญเงิน';
+      else if (num >= 60) awardInp.value = 'ได้รับรางวัลระดับเหรียญทองแดง';
+      else awardInp.value = 'เข้าร่วมการแข่งขัน';
+    }
+
+    function handleQuickQrCheckin(codeOverride) {
+      const inp = document.getElementById('qrQuickInput');
+      const code = String(codeOverride || (inp && inp.value) || '').trim().toUpperCase();
+      if (!code) {
+        Swal.fire({ icon: 'warning', title: 'กรุณาระบุรหัสอ้างอิง', text: 'เช่น SCI-0002' });
+        return;
+      }
+      Swal.fire({ title: 'กำลังเช็กอิน ' + escapeHtml(code) + '...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          if (inp) inp.value = '';
+          if (res && res.checkin) opsDataCache.checkins[res.checkin.key] = res.checkin;
+          renderOperationsPanels();
+          Swal.fire({
+            icon: 'success',
+            title: 'เช็กอินสำเร็จ: ' + escapeHtml(res.refNo),
+            html: `<div class="text-sm">${escapeHtml(res.school)}${res.team ? ' • ทีม ' + escapeHtml(res.team) : ''}<br><span class="text-xs text-slate-500">${escapeHtml(res.activity)}</span></div>`,
+            timer: 2000,
+            showConfirmButton: false
+          });
+        })
+        .withFailureHandler(handleSessionError)
+        .quickCheckinByRefNo(authToken, code);
+    }
+
+    function openQrScannerModal() {
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        Swal.fire({
+          icon: 'info',
+          title: 'เบราว์เซอร์นี้ไม่รองรับการสแกนกล้องอัตโนมัติ',
+          text: 'สามารถใช้เครื่องยิงบาร์โค้ด/QR หรือพิมพ์รหัสอ้างอิงในช่อง "สแกน/พิมพ์รหัส" แล้วกด Enter ได้ทันที'
+        });
+        return;
+      }
+      let activeStream = null;
+      let stopped = false;
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+
+      Swal.fire({
+        title: 'สแกน QR Code เช็กอินหน้างาน',
+        html: '<video id="qrScanVideo" autoplay playsinline class="w-full rounded-xl bg-black max-h-72"></video><p class="text-xs text-slate-500 mt-2">ส่องกล้องไปที่ QR Code บนบัตรเช็กอินของผู้เข้าแข่งขัน</p>',
+        showConfirmButton: false,
+        showCancelButton: true,
+        cancelButtonText: 'ปิดกล้อง',
+        didOpen: async () => {
+          try {
+            activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            const video = document.getElementById('qrScanVideo');
+            if (video) video.srcObject = activeStream;
+            const scanLoop = async () => {
+              if (stopped || !video || video.readyState < 2) {
+                if (!stopped) requestAnimationFrame(scanLoop);
+                return;
+              }
+              try {
+                const codes = await detector.detect(video);
+                if (codes && codes.length && codes[0].rawValue) {
+                  stopped = true;
+                  Swal.close();
+                  handleQuickQrCheckin(codes[0].rawValue);
+                  return;
+                }
+              } catch (e) {}
+              if (!stopped) requestAnimationFrame(scanLoop);
+            };
+            requestAnimationFrame(scanLoop);
+          } catch (err) {
+            Swal.update({ html: '<p class="text-red-600 text-sm py-4">ไม่สามารถเปิดกล้องได้: ' + escapeHtml((err && err.message) || err) + '</p>' });
+          }
+        },
+        willClose: () => {
+          stopped = true;
+          if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+        }
+      });
+    }
+
+    function handleExportEventDayFormsPDF() {
+      const act = document.getElementById('opsActivityFilter').value || 'ALL';
+      Swal.fire({ title: 'กำลังสร้างเอกสารวันงาน (PDF)...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.close();
+          if (res && res.base64) {
+            downloadBase64Pdf(res.base64, res.filename || 'OpenHouse2027_EventForms.pdf');
+            Swal.fire({ icon: 'success', title: 'ดาวน์โหลดเอกสารวันงานสำเร็จ', text: `จำนวน ${Number(res.count || 0)} ทีม`, timer: 1800, showConfirmButton: false });
+          } else if (res && res.fallbackHtml) {
+            openPrintableReportWindow(res.fallbackHtml);
+          } else {
+            Swal.fire({ icon: 'error', title: 'ไม่สามารถสร้าง PDF ได้' });
+          }
+        })
+        .withFailureHandler(handleSessionError)
+        .exportEventDayFormsPDF(authToken, act);
+    }
+
+    function handleToggleCheckin(sheetName, rowIndex, checked) {
+      const reg = (dashboardData && dashboardData.registrations || []).find(r => r.sheetName === sheetName && Number(r.rowIndex) === Number(rowIndex)) || {};
+      google.script.run
+        .withSuccessHandler(res => {
+          opsDataCache.checkins[res.key] = res;
+          renderOperationsPanels();
+        })
+        .withFailureHandler(handleSessionError)
+        .setTeamCheckinStatus(authToken, { sheetName, rowIndex, checked, activity: reg.activity || '', school: reg.school || '', team: reg.team || '' });
+    }
+
+    function handleSaveTeamScore(sheetName, rowIndex) {
+      const key = sheetName + '_' + rowIndex;
+      const reg = (dashboardData && dashboardData.registrations || []).find(r => r.sheetName === sheetName && Number(r.rowIndex) === Number(rowIndex)) || {};
+      const score = document.getElementById('score-' + key).value;
+      const award = document.getElementById('scoreAward-' + key).value.trim();
+      google.script.run
+        .withSuccessHandler(res => {
+          opsDataCache.scores[res.key] = res;
+          Swal.fire({ icon: 'success', title: 'บันทึกคะแนนแล้ว', timer: 1100, showConfirmButton: false });
+        })
+        .withFailureHandler(handleSessionError)
+        .saveTeamScore(authToken, { sheetName, rowIndex, score, award, activity: reg.activity || '', school: reg.school || '', team: reg.team || '' });
+    }
+
+    function handleExportResultsPDF() {
+      const act = document.getElementById('opsActivityFilter').value || 'ALL';
+      Swal.fire({ title: 'กำลังสร้างไฟล์ PDF ผลการแข่งขัน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.close();
+          if (res && res.base64) {
+            downloadBase64Pdf(res.base64, res.filename || 'OpenHouse2027_Results.pdf');
+            Swal.fire({ icon: 'success', title: 'ดาวน์โหลด PDF ผลการแข่งขันสำเร็จ', text: `จำนวน ${Number(res.count || 0)} รายการ`, timer: 1800, showConfirmButton: false });
+          } else if (res && res.fallbackHtml) {
+            openPrintableReportWindow(res.fallbackHtml);
+          } else {
+            Swal.fire({ icon: 'error', title: 'ไม่สามารถสร้าง PDF ได้' });
+          }
+        })
+        .withFailureHandler(handleSessionError)
+        .exportPublicResultsPDF(act);
+    }
+
+    function handleSyncScoresToCerts() {
+      const act = document.getElementById('opsActivityFilter').value || 'ALL';
+      Swal.fire({ title: 'กำลังส่งรางวัลเข้าชีตเกียรติบัตร...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.fire({ icon: 'success', title: 'อัปเดตรางวัลเกียรติบัตรสำเร็จ', text: `อัปเดตรายชื่อผู้เข้าแข่งขันแล้ว ${Number(res.updated || 0)} รายการ` });
+        })
+        .withFailureHandler(handleSessionError)
+        .syncScoresToCertificates(authToken, act);
+    }
+
+    let adminLocationsList = [];
+    let currentAdminMapUrl = "https://maps.google.com/?q=14.1327,100.6166";
+
+    function buildGoogleEmbedFromInput(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return { mapUrl: "https://maps.google.com/?q=14.1327,100.6166", embedUrl: "https://maps.google.com/maps?q=14.1327,100.6166&output=embed" };
+      try {
+        if (new RegExp("^https?://", "i").test(val)) {
+          const u = new URL(val);
+          const q = u.searchParams.get("q") || u.searchParams.get("query");
+          if (q) {
+            return {
+              mapUrl: val,
+              embedUrl: "https://maps.google.com/maps?q=" + encodeURIComponent(q) + "&output=embed"
+            };
+          }
+          return {
+            mapUrl: val,
+            embedUrl: "https://maps.google.com/maps?q=" + encodeURIComponent(val) + "&output=embed"
+          };
+        }
+      } catch (e) {}
+      const encoded = encodeURIComponent(val);
+      return {
+        mapUrl: "https://maps.google.com/?q=" + encoded,
+        embedUrl: "https://maps.google.com/maps?q=" + encoded + "&output=embed"
+      };
+    }
+
+    function setAdminLiveMap(queryOrUrl) {
+      const res = buildGoogleEmbedFromInput(queryOrUrl);
+      currentAdminMapUrl = res.mapUrl;
+      const frame = document.getElementById("adminLiveMapFrame");
+      if (frame) frame.src = res.embedUrl;
+      const lbl = document.getElementById("adminMapCurrentUrlLabel");
+      if (lbl) lbl.textContent = res.mapUrl;
+    }
+
+    function searchAdminGoogleMap() {
+      const inp = document.getElementById("adminMapSearchInput");
+      setAdminLiveMap(inp ? inp.value : "");
+    }
+
+    function useGpsOnAdminMap() {
+      if (!navigator.geolocation) {
+        Swal.fire({ icon: "info", title: "เบราว์เซอร์ไม่รองรับ GPS" });
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const coords = pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+        const inp = document.getElementById("adminMapSearchInput");
+        if (inp) inp.value = coords;
+        setAdminLiveMap(coords);
+      }, err => {
+        Swal.fire({ icon: "warning", title: "ไม่สามารถดึงพิกัด GPS ได้", text: err.message || "" });
+      });
+    }
+
+    function openPublicLocationsPage() {
+      const hasGas = typeof google !== "undefined" && google.script && google.script.run;
+      if (!hasGas) {
+        window.open("locations.html", "_blank");
+        return;
+      }
+      google.script.run.withSuccessHandler(url => {
+        if (url) window.open(url + "?page=locations", "_blank");
+      }).getWebAppUrl();
+    }
+
+    function loadAdminLocations() {
+      const tbody = document.getElementById("adminLocationsBody");
+      tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">กำลังโหลดข้อมูลสถานที่...</td></tr>';
+      if (!adminActivitiesCache.length) {
+        google.script.run.withSuccessHandler(list => { adminActivitiesCache = list || []; }).getAdminActivitiesList(authToken);
+      }
+      google.script.run
+        .withSuccessHandler(list => {
+          adminLocationsList = Array.isArray(list) ? list : [];
+          renderAdminLocations();
+        })
+        .withFailureHandler(handleSessionError)
+        .getAdminLocationsList(authToken);
+    }
+
+    function renderAdminLocations() {
+      const tbody = document.getElementById("adminLocationsBody");
+      const q = (document.getElementById("locSearchInput").value || "").trim().toLowerCase();
+      const filtered = adminLocationsList.filter(loc => {
+        if (!q) return true;
+        return [loc.code, loc.building, loc.room, loc.activity, loc.note].join(" ").toLowerCase().includes(q);
+      });
+      document.getElementById("locTotalCount").textContent = `แสดง ${filtered.length} / ${adminLocationsList.length} รายการ`;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">ยังไม่มีข้อมูลสถานที่แข่งขัน กด "เพิ่มสถานที่ / อาคาร" เพื่อเริ่มต้น</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(loc => {
+        const mapTarget = loc.mapUrl || loc.building || "";
+        const mapBtn = loc.mapUrl
+          ? `<div class="inline-flex items-center gap-1">
+              <button type="button" onclick="setAdminLiveMap('${escapeHtml(mapTarget).replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold"><i class="fa-solid fa-eye"></i> ดู</button>
+              <a href="${escapeHtml(loc.mapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs"><i class="fa-solid fa-up-right-from-square"></i></a>
+            </div>`
+          : `<button type="button" onclick="setAdminLiveMap('${escapeHtml(loc.building || "").replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs">ค้นหา</button>`;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td data-label="รหัส" class="px-4 py-3 font-mono text-xs text-slate-500">${escapeHtml(loc.code || "-")}</td>
+            <td data-label="ชื่ออาคาร" class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(loc.building || "-")}</td>
+            <td data-label="ชั้น / ห้อง" class="px-4 py-3 text-xs text-slate-700">${escapeHtml(loc.room || "-")}</td>
+            <td data-label="กิจกรรมที่จัด" class="px-4 py-3 text-xs text-blue-700 font-medium">${escapeHtml(loc.activity || "-")}</td>
+            <td data-label="เวลา / หมายเหตุ" class="px-4 py-3 text-xs text-slate-600">${escapeHtml(loc.note || "-")}</td>
+            <td data-label="แผนที่" class="px-4 py-3 text-center">${mapBtn}</td>
+            <td data-label="จัดการ" class="px-4 py-3 text-center whitespace-nowrap space-x-1">
+              <button onclick="openLocationFormModal(${loc.rowIndex})" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-medium"><i class="fa-solid fa-pen"></i> แก้ไข</button>
+              <button onclick="handleDeleteLocation(${loc.rowIndex}, '${escapeHtml(loc.building || "")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-medium"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function previewModalGoogleMap() {
+      const inp = document.getElementById("locMapUrl");
+      const bld = document.getElementById("locBuilding");
+      const box = document.getElementById("locModalMapPreview");
+      const query = (inp && inp.value.trim()) || (bld && bld.value.trim()) || "";
+      if (!query) {
+        if (box) box.innerHTML = '<div class="text-xs text-slate-400 p-4 text-center">กรอกชื่ออาคารหรือลิงก์แผนที่ก่อนกดพรีวิว</div>';
+        return;
+      }
+      const res = buildGoogleEmbedFromInput(query);
+      if (inp && !inp.value.trim()) inp.value = res.mapUrl;
+      if (box) box.innerHTML = `<iframe src="${escapeHtml(res.embedUrl)}" class="w-full h-44 border-0 rounded-lg" loading="lazy"></iframe>`;
+    }
+
+    function fillGpsToLocationModal() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        const coords = pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+        const inp = document.getElementById("locMapUrl");
+        if (inp) inp.value = "https://maps.google.com/?q=" + coords;
+        previewModalGoogleMap();
+      });
+    }
+
+    function openLocationFormModal(rowIndex, prefillMapUrl) {
+      const item = rowIndex ? adminLocationsList.find(x => Number(x.rowIndex) === Number(rowIndex)) : null;
+      const sourceActs = (adminActivitiesCache && adminActivitiesCache.length)
+        ? adminActivitiesCache
+        : ((dashboardData && dashboardData.byActivity) || []);
+      const actOptions = sourceActs.map(a => `<option value="${escapeHtml(a["ชื่อกิจกรรม"] || a.activity || a.name || "")}"></option>`).join("");
+      const initialMap = item ? (item.mapUrl || "") : (prefillMapUrl || "");
+      Swal.fire({
+        title: item ? 'แก้ไขข้อมูลสถานที่ / อาคาร' : 'เพิ่มสถานที่ / อาคารแข่งขัน',
+        width: 600,
+        html: `
+          <div class="text-left space-y-2.5 text-sm">
+            <div><label class="text-xs font-semibold text-slate-600">ชื่ออาคาร *</label>
+              <input id="locBuilding" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เช่น อาคาร 100 ปี สมเด็จพระศรีนครินทร์" value="${escapeHtml(item ? item.building : '')}"></div>
+            <div><label class="text-xs font-semibold text-slate-600">ชั้น / ห้องแข่งขัน</label>
+              <input id="locRoom" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เช่น ชั้น 3 ห้อง 302" value="${escapeHtml(item ? item.room : '')}"></div>
+            <div><label class="text-xs font-semibold text-slate-600">กิจกรรมที่จัดแข่งขัน</label>
+              <input id="locActivity" list="locActivitySuggestions" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เลือกหรือพิมพ์ชื่อกิจกรรม" value="${escapeHtml(item ? item.activity : '')}">
+              <datalist id="locActivitySuggestions">${actOptions}</datalist></div>
+            <div><label class="text-xs font-semibold text-slate-600">เวลา / หมายเหตุ</label>
+              <input id="locNote" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เช่น ลงทะเบียน 08.00 น. เริ่มแข่งขัน 09.00 น." value="${escapeHtml(item ? item.note : '')}"></div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">ลิงก์แผนที่ (Google Maps URL)</label>
+              <div class="flex gap-1.5 mt-1">
+                <input id="locMapUrl" class="flex-grow px-3 py-2 border rounded-lg font-mono text-xs" placeholder="วางลิงก์ Google Maps หรือพิกัด" value="${escapeHtml(initialMap)}">
+                <button type="button" onclick="fillGpsToLocationModal()" class="px-2.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold" title="ใช้พิกัด GPS"><i class="fa-solid fa-location-crosshairs"></i></button>
+                <button type="button" onclick="previewModalGoogleMap()" class="px-2.5 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">พรีวิว</button>
+              </div>
+              <div id="locModalMapPreview" class="mt-2 rounded-lg overflow-hidden border border-slate-200 bg-slate-50"></div>
+            </div>
+          </div>`,
+        didOpen: () => {
+          if (initialMap) previewModalGoogleMap();
+        },
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        preConfirm: () => {
+          const building = document.getElementById('locBuilding').value.trim();
+          if (!building) { Swal.showValidationMessage('กรุณากรอกชื่ออาคาร'); return false; }
+          const rawMap = document.getElementById('locMapUrl').value.trim();
+          if (rawMap && new RegExp('^(javascript|data|vbscript):', 'i').test(rawMap)) {
+            Swal.showValidationMessage('รูปแบบลิงก์แผนที่ไม่ถูกต้อง');
+            return false;
+          }
+          const mapUrl = rawMap ? buildGoogleEmbedFromInput(rawMap).mapUrl : '';
+          return {
+            rowIndex: item ? item.rowIndex : 0,
+            building,
+            room: document.getElementById('locRoom').value.trim(),
+            activity: document.getElementById('locActivity').value.trim(),
+            note: document.getElementById('locNote').value.trim(),
+            mapUrl
+          };
+        }
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(() => {
+            Swal.fire({ icon: 'success', title: 'บันทึกสถานที่สำเร็จ', timer: 1400, showConfirmButton: false });
+            loadAdminLocations();
+          })
+          .withFailureHandler(handleSessionError)
+          .saveAdminLocation(authToken, res.value);
+      });
+    }
+
+    function handleDeleteLocation(rowIndex, building) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'ยืนยันการลบสถานที่?',
+        text: building || `แถวที่ ${rowIndex}`,
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        google.script.run
+          .withSuccessHandler(() => {
+            Swal.fire({ icon: 'success', title: 'ลบสถานที่แล้ว', timer: 1200, showConfirmButton: false });
+            loadAdminLocations();
+          })
+          .withFailureHandler(handleSessionError)
+          .deleteAdminLocation(authToken, rowIndex);
+      });
+    }
+
+    function handleRunSystemDiagnostics() {
+      const grid = document.getElementById("testingDiagnosticsGrid");
+      if (grid) grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200"><i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังตรวจสอบข้อมูลทุกระบบ...</div>';
+      google.script.run
+        .withSuccessHandler(res => {
+          const checks = (res && res.checks) || [];
+          if (!grid) return;
+          grid.innerHTML = checks.map(c => {
+            const badge = c.status === 'pass'
+              ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">✅ พร้อมใช้งาน</span>'
+              : (c.status === 'warn'
+                ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">⚠️ แนะนำตั้งค่า</span>'
+                : '<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">❌ พบปัญหา</span>');
+            return `
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(c.title)}</h4>
+                  ${badge}
+                </div>
+                <div class="text-sm font-semibold text-blue-800">${escapeHtml(c.summary)}</div>
+                <p class="text-xs text-slate-500">${escapeHtml(c.detail)}</p>
+              </div>`;
+          }).join('') + `<div class="col-span-full text-right text-xs text-slate-400">ตรวจสอบล่าสุด: ${escapeHtml((res && res.checkedAt) || '-')}</div>`;
+        })
+        .withFailureHandler(handleSessionError)
+        .runFullSystemDiagnostics(authToken);
+    }
+
+    function handleSeedAllSystems() {
+      Swal.fire({
+        icon: 'question',
+        title: 'สร้างข้อมูลทดสอบครบวงจร?',
+        text: 'ระบบจะเพิ่มชุดข้อมูล [TEST] ลงในใบสมัคร สถานที่ เช็กอิน คะแนน (95 คะแนน) และเกียรติบัตร เพื่อทดสอบทุกหน้าจอ (ไม่ส่งอีเมลจริง)',
+        showCancelButton: true,
+        confirmButtonColor: '#059669',
+        confirmButtonText: 'สร้างข้อมูลทดสอบ',
+        cancelButtonText: 'ยกเลิก'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        Swal.fire({ title: 'กำลังสร้างข้อมูลทดสอบทุกระบบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(r => {
+            refreshDashboard();
+            handleRunSystemDiagnostics();
+            Swal.fire({
+              icon: 'success',
+              title: 'สร้างข้อมูลทดสอบสำเร็จ!',
+              html: `<div class="text-sm text-left space-y-1">
+                <p><strong>กิจกรรม:</strong> ${escapeHtml(r.activity)}</p>
+                <p><strong>รหัสอ้างอิงทีมทดสอบ:</strong> ${escapeHtml(r.refNo)}</p>
+                <p><strong>สถานะเช็กอิน:</strong> เช็กอินแล้ว</p>
+                <p><strong>ผลคะแนน:</strong> 95 คะแนน (รางวัลชนะเลิศ เหรียญทอง)</p>
+                <p><strong>อัปเดตเกียรติบัตร:</strong> ${Number(r.certUpdated || 0)} รายการ</p>
+              </div>`
+            });
+          })
+          .withFailureHandler(handleSessionError)
+          .seedDemoDataAllSystems(authToken);
+      });
+    }
+
+    function handleCleanupAllSystems() {
+      Swal.fire({
+        icon: 'warning',
+        title: 'ล้างข้อมูลทดสอบ [TEST] ทั้งหมด?',
+        text: 'ลบเฉพาะแถวทดสอบออกจากชีตตอบกลับ ประวัติอีเมล เกียรติบัตร เช็กอิน ผลคะแนน และสถานที่ (ไม่กระทบข้อมูลผู้สมัครจริง)',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'ล้างข้อมูลทดสอบ',
+        cancelButtonText: 'ยกเลิก'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        Swal.fire({ title: 'กำลังล้างข้อมูลทดสอบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(r => {
+            refreshDashboard();
+            handleRunSystemDiagnostics();
+            const ex = (r && r.extraDeleted) || {};
+            Swal.fire({
+              icon: 'success',
+              title: 'ล้างข้อมูลทดสอบเรียบร้อย',
+              text: `ลบใบสมัคร ${Number((r && r.regDeleted) || 0)} แถว, เช็กอิน ${Number(ex.checkins || 0)}, คะแนน ${Number(ex.scores || 0)}, สถานที่ ${Number(ex.locations || 0)} รายการ`
+            });
+          })
+          .withFailureHandler(handleSessionError)
+          .cleanupDemoDataAllSystems(authToken);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+  </script>
+  <datalist id="awardPresetsList">
+    <option value="รางวัลชนะเลิศ เหรียญทอง"></option>
+    <option value="รางวัลรองชนะเลิศอันดับ 1 เหรียญทอง"></option>
+    <option value="รางวัลรองชนะเลิศอันดับ 2 เหรียญทอง"></option>
+    <option value="ได้รับรางวัลระดับเหรียญทอง"></option>
+    <option value="ได้รับรางวัลระดับเหรียญเงิน"></option>
+    <option value="ได้รับรางวัลระดับเหรียญทองแดง"></option>
+    <option value="เข้าร่วมการแข่งขัน"></option>
+  </datalist>
+</body>
+</html>

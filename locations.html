@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แผนผังและสถานที่แข่งขัน - Open House Satit VRU 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Kanit', 'Sarabun', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-teal-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="h-12 w-12 rounded-full bg-white p-1 object-contain shadow">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">แผนผังและสถานที่แข่งขัน</h1>
+          <p class="text-xs sm:text-sm text-blue-100">Open House Satit VRU 2027 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
+        </div>
+      </div>
+      <a id="backHomeBtn" href="index.html" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium backdrop-blur transition flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-grow space-y-5">
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="relative flex-grow min-w-[240px]">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <input id="searchInput" type="text" oninput="renderLocations()" placeholder="ค้นหาชื่อกิจกรรม, อาคาร, ห้องแข่งขัน หรือเวลา..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 outline-none">
+        </div>
+        <span id="countLabel" class="text-xs sm:text-sm text-slate-500 font-medium">กำลังโหลดข้อมูล...</span>
+      </div>
+      <div id="buildingChips" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <section id="locationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Open House Satit VRU 2027 • ข้อมูลสถานที่และอาคารแข่งขันอัปเดตแบบเรียลไทม์
+  </footer>
+
+  <script>
+    let allLocations = [];
+    let selectedBuilding = "ALL";
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function initHomeLink() {
+      const hasGas = typeof google !== "undefined" && google.script && google.script.run;
+      if (!hasGas) return;
+      google.script.run.withSuccessHandler(url => {
+        if (url) document.getElementById("backHomeBtn").href = url;
+      }).getWebAppUrl();
+    }
+
+    function loadLocations() {
+      const grid = document.getElementById("locationsGrid");
+      grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">กำลังโหลดข้อมูลสถานที่แข่งขัน...</div>';
+
+      const hasGas = typeof google !== "undefined" && google.script && google.script.run;
+      if (!hasGas) {
+        allLocations = [
+          { code: "LOC-001", building: "อาคาร 100 ปี สมเด็จพระศรีนครินทร์", room: "ชั้น 3 ห้อง 302", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", note: "ลงทะเบียนหน้าห้อง 08.00 น. เริ่มแข่ง 09.00 น.", mapUrl: "https://maps.google.com/?q=14.1327,100.6166" },
+          { code: "LOC-002", building: "อาคารเรียนรวมสาธิตฯ", room: "ชั้น 2 ห้องปฏิบัติการคอมพิวเตอร์", activity: "การแข่งขันหุ่นยนต์และเขียนโปรแกรม", note: "ตรวจอุปกรณ์ 08.30 น.", mapUrl: "https://maps.google.com/?q=14.1327,100.6166" }
+        ];
+        renderBuildingChips();
+        renderLocations();
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(list => {
+          allLocations = Array.isArray(list) ? list : [];
+          renderBuildingChips();
+          renderLocations();
+        })
+        .withFailureHandler(err => {
+          grid.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 rounded-2xl p-6 text-center border border-red-200">โหลดข้อมูลไม่สำเร็จ: ${escapeHtml((err && err.message) || err)}</div>`;
+        })
+        .getPublicLocations();
+    }
+
+    function selectBuilding(b) {
+      selectedBuilding = b;
+      renderBuildingChips();
+      renderLocations();
+    }
+
+    function renderBuildingChips() {
+      const container = document.getElementById("buildingChips");
+      const buildings = [...new Set(allLocations.map(x => (x.building || "").trim()).filter(Boolean))];
+      const chips = [{ label: "ทุกอาคาร", value: "ALL" }, ...buildings.map(b => ({ label: b, value: b }))];
+      container.innerHTML = chips.map(c => {
+        const active = selectedBuilding === c.value;
+        return `<button onclick="selectBuilding('${escapeHtml(c.value).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-medium transition ${active ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${escapeHtml(c.label)}</button>`;
+      }).join("");
+    }
+
+    function renderLocations() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = allLocations.filter(loc => {
+        if (selectedBuilding !== "ALL" && loc.building !== selectedBuilding) return false;
+        if (!q) return true;
+        return [loc.code, loc.building, loc.room, loc.activity, loc.note].join(" ").toLowerCase().includes(q);
+      });
+
+      document.getElementById("countLabel").textContent = `พบ ${filtered.length} สถานที่`;
+      const grid = document.getElementById("locationsGrid");
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">ยังไม่มีข้อมูลสถานที่ที่ตรงกับเงื่อนไข</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((loc, idx) => {
+        const embedUrl = buildEmbedMapUrl(loc.mapUrl);
+        const mapBtn = loc.mapUrl
+          ? `<div class="mt-3 flex flex-wrap gap-2">
+              <a href="${escapeHtml(loc.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition shadow-sm"><i class="fa-solid fa-map-location-dot"></i> เปิด Google Maps</a>
+              ${embedUrl ? `<button type="button" onclick="toggleInlineMap(${idx}, '${escapeHtml(embedUrl).replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-eye"></i> ดูในหน้านี้</button>` : ''}
+            </div>
+            <div id="inlineMap-${idx}" class="hidden mt-3 rounded-xl overflow-hidden border border-slate-200"></div>`
+          : '';
+        return `
+          <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-semibold">
+                  <i class="fa-solid fa-building"></i> ${escapeHtml(loc.building || "-")}
+                </span>
+                ${loc.code ? `<span class="text-[11px] font-mono text-slate-400">${escapeHtml(loc.code)}</span>` : ''}
+              </div>
+              <h2 class="font-bold text-slate-800 text-base leading-snug">${escapeHtml(loc.activity || "กิจกรรมทั่วไป")}</h2>
+              <div class="text-xs text-slate-600 space-y-1">
+                ${loc.room ? `<p><i class="fa-solid fa-door-open text-blue-600 w-4"></i> <strong>ห้อง/ชั้น:</strong> ${escapeHtml(loc.room)}</p>` : ''}
+                ${loc.note ? `<p><i class="fa-regular fa-clock text-amber-600 w-4"></i> <strong>เวลา/หมายเหตุ:</strong> ${escapeHtml(loc.note)}</p>` : ''}
+              </div>
+            </div>
+            ${mapBtn}
+          </article>`;
+      }).join("");
+    }
+
+    function buildEmbedMapUrl(rawUrl) {
+      if (!rawUrl) return "";
+      try {
+        const u = new URL(rawUrl);
+        const q = u.searchParams.get("q");
+        if (q) return "https://maps.google.com/maps?q=" + encodeURIComponent(q) + "&output=embed";
+      } catch (e) {}
+      return "";
+    }
+
+    function toggleInlineMap(idx, embedUrl) {
+      const box = document.getElementById("inlineMap-" + idx);
+      if (!box) return;
+      if (!box.classList.contains("hidden")) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" class="w-full h-48 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    }
+
+    initHomeLink();
+    loadLocations();
+  </script>
+</body>
+</html>

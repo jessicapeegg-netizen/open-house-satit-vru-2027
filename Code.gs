@@ -114,6 +114,91 @@ function doGet(e) {
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+const REMOTE_API_ALLOWLIST_ = {
+  getWebAppUrl: getWebAppUrl,
+  getActivities: getActivities,
+  recordVisit: recordVisit,
+  searchAllActivities: searchAllActivities,
+  getActivityRegistrations: getActivityRegistrations,
+  getActivityRegistrationCounts: getActivityRegistrationCounts,
+  submitRegistration: submitRegistration,
+  searchPublicCertificates: searchPublicCertificates,
+  getCertificateTemplateBase64: getCertificateTemplateBase64,
+  getPublicLocations: getPublicLocations,
+  getPublicActivityResults: getPublicActivityResults,
+  exportPublicResultsPDF: exportPublicResultsPDF,
+  loginAdmin: loginAdmin,
+  verifyAdminToken: verifyAdminToken,
+  logoutAdmin: logoutAdmin,
+  verifyDashboardGateCode: verifyDashboardGateCode,
+  exchangeGateTicket: exchangeGateTicket,
+  getAdminUsers: getAdminUsers,
+  saveAdminUser: saveAdminUser,
+  deleteAdminUser: deleteAdminUser,
+  changeOwnPassword: changeOwnPassword,
+  getDashboardData: getDashboardData,
+  getEmailSettings: getEmailSettings,
+  saveEmailSettings: saveEmailSettings,
+  installFormSubmitTrigger: installFormSubmitTrigger,
+  resendConfirmationEmail: resendConfirmationEmail,
+  sendBulkConfirmationEmails: sendBulkConfirmationEmails,
+  saveCertificateLayout: saveCertificateLayout,
+  uploadCertificateTemplate: uploadCertificateTemplate,
+  uploadActivityRuleFile: uploadActivityRuleFile,
+  syncCertificatesFromResponses: syncCertificatesFromResponses,
+  getAdminCertificates: getAdminCertificates,
+  updateCertificateAward: updateCertificateAward,
+  createTestRegistration: createTestRegistration,
+  clearRegistrationData: clearRegistrationData,
+  exportRegistrationsPDF: exportRegistrationsPDF,
+  getAdminActivitiesList: getAdminActivitiesList,
+  setActivityStatus: setActivityStatus,
+  toggleActivityStatus: toggleActivityStatus,
+  saveAdminActivity: saveAdminActivity,
+  updateRegistrationRow: updateRegistrationRow,
+  deleteRegistrationRow: deleteRegistrationRow,
+  getOperationsData: getOperationsData,
+  setTeamCheckinStatus: setTeamCheckinStatus,
+  quickCheckinByRefNo: quickCheckinByRefNo,
+  saveTeamScore: saveTeamScore,
+  syncScoresToCertificates: syncScoresToCertificates,
+  exportEventDayFormsPDF: exportEventDayFormsPDF,
+  getAdminLocationsList: getAdminLocationsList,
+  saveAdminLocation: saveAdminLocation,
+  deleteAdminLocation: deleteAdminLocation,
+  runFullSystemDiagnostics: runFullSystemDiagnostics,
+  seedDemoDataAllSystems: seedDemoDataAllSystems,
+  cleanupDemoDataAllSystems: cleanupDemoDataAllSystems
+};
+
+function doPost(e) {
+  let payload = {};
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    payload = JSON.parse(raw);
+  } catch (parseErr) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Invalid JSON payload" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const fnName = String(payload.fn || "").trim();
+  const targetFn = REMOTE_API_ALLOWLIST_[fnName];
+  if (typeof targetFn !== "function") {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Unsupported API function: " + fnName }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  try {
+    const args = Array.isArray(payload.args) ? payload.args : [];
+    const data = targetFn.apply(null, args);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, data: data }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: (err && err.message) ? err.message : String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
 function getWebAppUrl() {
   return ScriptApp.getService().getUrl();
 }

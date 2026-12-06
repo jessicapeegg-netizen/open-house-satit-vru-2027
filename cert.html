@@ -140,35 +140,35 @@
   </footer>
 
   <script>
-    if (typeof google === "undefined") {
+    if (typeof google === "undefined" || !google.script || !google.script.run) {
       window.__IS_LOCAL_PREVIEW__ = true;
-      window.google = {
-        script: {
-          run: (function() {
-            const mockLayout = {
-              name: { label: "ชื่อ-สกุล ผู้รับ", show: true, x: 50, y: 45, size: 38, color: "#1e3a8a", bold: true, align: "center" },
-              award: { label: "รางวัล / บทบาท", show: true, x: 50, y: 55, size: 26, color: "#b45309", bold: true, align: "center" },
-              activity: { label: "รายการแข่งขัน", show: true, x: 50, y: 63, size: 24, color: "#1e293b", bold: false, align: "center" },
-              school: { label: "โรงเรียน", show: true, x: 50, y: 70, size: 22, color: "#475569", bold: false, align: "center" },
-              certNo: { label: "เลขที่เกียรติบัตร", show: true, x: 88, y: 8, size: 16, color: "#334155", bold: false, align: "right" }
-            };
-            const createRunner = (onSuccess, onFailure) => ({
-              withSuccessHandler: fn => createRunner(fn, onFailure),
-              withFailureHandler: fn => createRunner(onSuccess, fn),
-              getCertificateTemplateBase64: () => setTimeout(() => onSuccess && onSuccess({ hasTemplate: false, base64: "", config: { layout: mockLayout, certPrefix: "VRU-2027-", certEnabled: true } }), 150),
-              searchPublicCertificates: kw => setTimeout(() => onSuccess && onSuccess({
-                enabled: true,
-                results: [
-                  { certNo: "VRU-2027-0001", name: "เด็กชายรักเรียน เพียรศึกษา", role: "ผู้เข้าแข่งขัน", school: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "ได้รับรางวัลชนะเลิศ เหรียญทอง" },
-                  { certNo: "VRU-2027-0002", name: "ครูสมศรี ใจดี", role: "ครูผู้ควบคุมทีม", school: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "ครูผู้ควบคุมทีมดีเด่น" }
-                ]
-              }), 250),
-              getWebAppUrl: () => setTimeout(() => onSuccess && onSuccess("index.html"), 50)
-            });
-            return createRunner(null, null);
-          })()
+      window.__IS_EXTERNAL_HOST__ = true;
+      (function() {
+        var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzwH_LytkoD_K8Ma8e31cxu0A8BLYt4EhjDoKHIVkViZkxFZ5rDfOSB3Yu95aq1GFU/exec";
+        function makeRunner(onSuccess, onFailure) {
+          return new Proxy({}, {
+            get: function(_, prop) {
+              if (prop === "withSuccessHandler") return function(fn) { return makeRunner(fn, onFailure); };
+              if (prop === "withFailureHandler") return function(fn) { return makeRunner(onSuccess, fn); };
+              return function() {
+                var args = Array.prototype.slice.call(arguments);
+                fetch(GAS_API_URL, {
+                  method: "POST",
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                  body: JSON.stringify({ fn: String(prop), args: args })
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(res) {
+                  if (res && res.ok) { if (onSuccess) onSuccess(res.data); }
+                  else { if (onFailure) onFailure(new Error((res && res.error) || "API Error")); }
+                })
+                .catch(function(err) { if (onFailure) onFailure(err); });
+              };
+            }
+          });
         }
-      };
+        window.google = { script: { run: makeRunner(null, null) } };
+      })();
     }
 
     let certConfig = null;

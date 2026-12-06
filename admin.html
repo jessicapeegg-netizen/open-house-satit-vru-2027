@@ -755,120 +755,35 @@
   </div>
 
   <script>
-    if (typeof google === "undefined") {
+    if (typeof google === "undefined" || !google.script || !google.script.run) {
       window.__IS_LOCAL_PREVIEW__ = true;
-      window.google = {
-        script: {
-          run: (function() {
-            const mockCertLayout = {
-              name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 45, size: 38, color: "#1e3a8a", bold: true, align: "center" },
-              award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 55, size: 26, color: "#b45309", bold: true, align: "center" },
-              activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 63, size: 24, color: "#1e293b", bold: false, align: "center" },
-              school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 70, size: 22, color: "#475569", bold: false, align: "center" },
-              certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 88, y: 8, size: 16, color: "#334155", bold: false, align: "right" }
-            };
-            const createRunner = (onSuccess, onFailure) => ({
-              withSuccessHandler: fn => createRunner(fn, onFailure),
-              withFailureHandler: fn => createRunner(onSuccess, fn),
-              loginAdmin: (u, p) => setTimeout(() => {
-                if (u === "admin" && p === "vru2026") onSuccess({ success: true, token: "mock-token", user: { username: "admin", name: "ผู้ดูแลระบบ (Preview)", role: "ผู้บริหาร / Admin" } });
-                else onSuccess({ success: false, message: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง" });
-              }, 250),
-              logoutAdmin: () => {},
-              exchangeGateTicket: (gate) => setTimeout(() => onSuccess && onSuccess(gate ? { success: true, token: "mock-token", user: { username: "admin", name: "ผู้ดูแลระบบ (Preview)", role: "ผู้บริหาร / Admin" } } : { success: false }), 100),
-              getWebAppUrl: () => setTimeout(() => onSuccess && onSuccess("index.html"), 50),
-              getDashboardData: () => setTimeout(() => onSuccess && onSuccess({
-                summary: { totalTeams: 48, totalSchools: 24, totalStudents: 132, totalAdvisors: 36, totalActivities: 14, openActivities: 11 },
-                byCategory: [
-                  { category: "กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี", teams: 14, students: 42 },
-                  { category: "กลุ่มสาระการเรียนรู้คณิตศาสตร์", teams: 10, students: 28 },
-                  { category: "กลุ่มสาระการเรียนรู้ภาษาไทย", teams: 8, students: 20 },
-                  { category: "กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ", teams: 9, students: 18 },
-                  { category: "กลุ่มสาระการเรียนรู้ศิลปะ ดนตรี นาฏศิลป์", teams: 7, students: 24 }
-                ],
-                byActivity: [
-                  { activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", category: "วิทยาศาสตร์และเทคโนโลยี", status: "เปิดรับสมัคร", teams: 14, students: 42 },
-                  { activity: "การแข่งขันคิดเลขเร็ว", category: "คณิตศาสตร์", status: "เปิดรับสมัคร", teams: 10, students: 28 },
-                  { activity: "English Speech Contest", category: "ภาษาต่างประเทศ", status: "เปิดรับสมัคร", teams: 9, students: 18 },
-                  { activity: "การประกวดคัดลายมือ", category: "ภาษาไทย", status: "ปิดรับสมัคร", teams: 8, students: 20 }
-                ],
-                registrations: [
-                  { sheetName: "scicom", rowIndex: 2, school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", team: "วิทย์พิชิตฝัน", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", category: "กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี", students: ["ด.ช.รักเรียน เพียรศึกษา", "ด.ญ.ใจดี มีวินัย"], email: "teacher@satit.ac.th", emailSent: "27/11/2026 10:15 (ส่งสำเร็จ)" },
-                  { sheetName: "maths", rowIndex: 3, school: "โรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม", team: "สายฟ้าคณิต", activity: "การแข่งขันคิดเลขเร็ว", category: "กลุ่มสาระการเรียนรู้คณิตศาสตร์", students: ["นายเก่งกล้า สามารถ"], email: "math@tk.ac.th", emailSent: "" }
-                ]
-              }), 300),
-              resendConfirmationEmail: () => setTimeout(() => onSuccess && onSuccess({ success: true, time: "ส่งตัวอย่างสำเร็จ" }), 300),
-              sendBulkConfirmationEmails: (token, opts) => setTimeout(() => onSuccess && onSuccess({ success: true, sent: 2, failed: 0, skippedConfirmed: 0, skippedNoEmail: 0, totalMatched: 2, remainingQuota: 98, quotaExhausted: false }), 350),
-              getCertificateTemplateBase64: () => setTimeout(() => onSuccess && onSuccess({ hasTemplate: false, base64: "", config: { layout: mockCertLayout, certPrefix: "VRU-2027-", certEnabled: true } }), 150),
-              uploadCertificateTemplate: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 300),
-              uploadActivityRuleFile: (t, b, name) => setTimeout(() => onSuccess && onSuccess({ success: true, fileId: "mock-rule-id", url: "https://drive.google.com/file/d/mock-rule-id/view", fileName: name || "rules.pdf" }), 300),
-              saveCertificateLayout: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              getAdminCertificates: () => setTimeout(() => onSuccess && onSuccess([
-                { rowIndex: 2, certNo: "VRU-2027-0001", name: "ด.ช.รักเรียน เพียรศึกษา", role: "ผู้เข้าแข่งขัน", school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "รางวัลชนะเลิศ เหรียญทอง" },
-                { rowIndex: 3, certNo: "VRU-2027-0002", name: "ครูสมศรี ใจดี", role: "ครูผู้ควบคุมทีม", school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", award: "ครูผู้ควบคุมทีม" }
-              ]), 200),
-              syncCertificatesFromResponses: () => setTimeout(() => onSuccess && onSuccess({ success: true, added: 2, total: 2 }), 300),
-              updateCertificateAward: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              getEmailSettings: () => setTimeout(() => onSuccess && onSuccess({ autoEnabled: true, subjectPrefix: "[ยืนยันการสมัคร] Open House Satit VRU 2027", openChatUrl: "https://line.me/ti/g2/0nQhnXNkQ_LfClwkzGL4Oqxi5tkNH8A2N77aQA", extraNote: "กรุณาเข้าร่วมกลุ่ม LINE OpenChat", triggerInstalled: true }), 150),
-              saveDashboardGateCode: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              getAdminActivitiesList: () => setTimeout(() => onSuccess && onSuccess([
-                { rowIndex: 2, "ID": "1", "ชื่อกิจกรรม": "การแข่งขันตอบปัญหาวิทยาศาสตร์", "คำอธิบาย": "แข่งขันตอบปัญหา", "กลุ่มสาระ": "วิทยาศาสตร์และเทคโนโลยี", "ระดับชั้น": "ม.ต้น", "รูปแบบ": "ทีม 3 คน", "สถานะ": "เปิดรับสมัคร", "ชื่อ Sheet ตอบกลับ": "scicom" }
-              ]), 200),
-              toggleActivityStatus: () => setTimeout(() => onSuccess && onSuccess({ success: true, status: "ปิดรับสมัคร" }), 200),
-              setActivityStatus: (t, r, st) => setTimeout(() => onSuccess && onSuccess({ success: true, status: st }), 200),
-              saveAdminActivity: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              updateRegistrationRow: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              deleteRegistrationRow: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              getOperationsData: () => setTimeout(() => onSuccess && onSuccess({ checkins: {}, scores: {} }), 150),
-              setTeamCheckinStatus: (t, p) => setTimeout(() => onSuccess && onSuccess({ success: true, key: p.sheetName + "_" + p.rowIndex, status: p.checked ? "เช็กอินแล้ว" : "ยังไม่เช็กอิน", time: "19:50:00", by: "Admin" }), 150),
-              quickCheckinByRefNo: (t, ref) => setTimeout(() => onSuccess && onSuccess({ success: true, refNo: ref, school: "โรงเรียนสาธิต มรภ.วไลยอลงกรณ์", team: "วิทย์พิชิตฝัน", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", checkin: { key: "scicom_2", status: "เช็กอินแล้ว", time: "22:00:00" } }), 150),
-              exportEventDayFormsPDF: (t, act) => setTimeout(() => onSuccess && onSuccess({ success: true, filename: "OpenHouse2027_EventForms_Preview.pdf", fallbackHtml: "<html><body onload='window.print()' style='font-family:sans-serif;padding:24px;'><h2>ตัวอย่างใบเซ็นชื่อ & ใบให้คะแนนกรรมการ</h2><p>" + (act || "ทั้งหมด") + "</p></body></html>", count: 2 }), 200),
-              saveTeamScore: (t, p) => setTimeout(() => onSuccess && onSuccess({ success: true, key: p.sheetName + "_" + p.rowIndex, score: p.score, award: p.award, time: "19:50:00" }), 150),
-              syncScoresToCertificates: () => setTimeout(() => onSuccess && onSuccess({ success: true, updated: 2 }), 250),
-              exportPublicResultsPDF: (act) => setTimeout(() => onSuccess && onSuccess({
-                success: true,
-                filename: "OpenHouse2027_Results_Preview.pdf",
-                fallbackHtml: "<html><body onload='window.print()' style='font-family:sans-serif;padding:24px;'><h2>ตัวอย่างผลการแข่งขัน</h2><p>" + (act || "ทั้งหมด") + "</p></body></html>",
-                count: 1
-              }), 200),
-              runFullSystemDiagnostics: () => setTimeout(() => onSuccess && onSuccess({
-                success: true,
-                checkedAt: "21:50:00",
-                checks: [
-                  { key: "activities", title: "ระบบกิจกรรม & ชีตตอบกลับ", status: "pass", summary: "พบ 14 กิจกรรม (เปิดรับสมัคร 11)", detail: "เชื่อมชีตตอบกลับครบ (Preview)" },
-                  { key: "locations", title: "ระบบสถานที่ & แผนที่", status: "pass", summary: "บันทึกสถานที่แล้ว 2 รายการ", detail: "มีลิงก์ Google Maps 2 / 2 รายการ" },
-                  { key: "registrations_email", title: "ระบบผู้สมัคร & อีเมลอัตโนมัติ", status: "pass", summary: "ผู้สมัครทั้งหมด 48 ทีม", detail: "โควต้าส่งอีเมลเหลือ 98 ฉบับ" },
-                  { key: "checkins", title: "ระบบเช็กอินหน้างาน", status: "pass", summary: "บันทึกเช็กอิน 12 รายการ", detail: "พร้อมใช้งาน" },
-                  { key: "scores_results", title: "ระบบผลคะแนน & ประกาศผล PDF", status: "pass", summary: "บันทึกคะแนนแล้ว 8 ทีม", detail: "พร้อมส่งออก PDF" },
-                  { key: "certificates", title: "ระบบเกียรติบัตรออนไลน์", status: "pass", summary: "รายชื่อเกียรติบัตร 24 รายการ", detail: "พร้อมใช้งาน" }
-                ]
-              }), 200),
-              seedDemoDataAllSystems: () => setTimeout(() => onSuccess && onSuccess({ success: true, activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", refNo: "SCI-0099", locationAdded: true, certUpdated: 2 }), 300),
-              cleanupDemoDataAllSystems: () => setTimeout(() => onSuccess && onSuccess({ success: true, regDeleted: 1, extraDeleted: { checkins: 1, scores: 1, locations: 1 } }), 250),
-              getAdminLocationsList: () => setTimeout(() => onSuccess && onSuccess([
-                { rowIndex: 2, code: "LOC-001", building: "อาคาร 100 ปี สมเด็จพระศรีนครินทร์", room: "ชั้น 3 ห้อง 302", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", note: "ลงทะเบียน 08.00 น. เริ่มแข่ง 09.00 น.", mapUrl: "https://maps.google.com/?q=14.1327,100.6166" }
-              ]), 150),
-              saveAdminLocation: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 150),
-              deleteAdminLocation: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 150),
-              getAdminUsers: () => setTimeout(() => onSuccess && onSuccess([{ rowIndex: 2, username: "admin", name: "ผู้ดูแลระบบหลัก", role: "ผู้บริหาร / Admin" }]), 150),
-              installFormSubmitTrigger: () => setTimeout(() => onSuccess && onSuccess({ success: true, message: "ติดตั้ง Trigger (ตัวอย่าง) สำเร็จ" }), 200),
-              saveEmailSettings: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              changeOwnPassword: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              saveAdminUser: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              deleteAdminUser: () => setTimeout(() => onSuccess && onSuccess({ success: true }), 200),
-              createTestRegistration: (token, actName, email) => setTimeout(() => onSuccess && onSuccess({ success: true, activity: actName || "การแข่งขันตอบปัญหาวิทยาศาสตร์", sheetName: "scicom", rowIndex: 99, refNo: "SCI-0099", emailSent: false }), 250),
-              clearRegistrationData: (token, opts) => setTimeout(() => onSuccess && onSuccess({ success: true, mode: (opts && opts.mode) || "test_only", deletedRows: 2, affectedSheets: ["scicom (2)"] }), 250),
-              exportRegistrationsPDF: (token, opts) => setTimeout(() => onSuccess && onSuccess({
-                success: true,
-                filename: "OpenHouse2027_Preview.pdf",
-                fallbackHtml: "<html><body onload='window.print()' style='font-family:sans-serif;padding:24px;'><h2>ตัวอย่างรายงาน PDF Open House Satit VRU 2027</h2><p>ขอบเขต: " + ((opts && opts.value) || "รวมทั้งหมด") + "</p><table border='1' cellspacing='0' cellpadding='6' style='width:100%;border-collapse:collapse;font-size:12px;'><tr><th>ที่</th><th>โรงเรียน / ชื่อทีม</th><th>ระดับชั้น</th><th>รายชื่อผู้เข้าแข่งขัน</th><th>ครูผู้ควบคุมทีม / เบอร์โทร</th><th>หมายเหตุ</th></tr><tr><td>1</td><td>โรงเรียนสาธิต มรภ.วไลยอลงกรณ์<br><small>ทีม: วิทย์พิชิตฝัน</small></td><td>ม.ต้น</td><td>1. ด.ช.รักเรียน เพียรศึกษา</td><td>ครูสมศรี ใจดี (0812345678)</td><td>&nbsp;</td></tr></table></body></html>",
-                count: 2
-              }), 250)
-            });
-            return createRunner(null, null);
-          })()
+      window.__IS_EXTERNAL_HOST__ = true;
+      (function() {
+        var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzwH_LytkoD_K8Ma8e31cxu0A8BLYt4EhjDoKHIVkViZkxFZ5rDfOSB3Yu95aq1GFU/exec";
+        function makeRunner(onSuccess, onFailure) {
+          return new Proxy({}, {
+            get: function(_, prop) {
+              if (prop === "withSuccessHandler") return function(fn) { return makeRunner(fn, onFailure); };
+              if (prop === "withFailureHandler") return function(fn) { return makeRunner(onSuccess, fn); };
+              return function() {
+                var args = Array.prototype.slice.call(arguments);
+                fetch(GAS_API_URL, {
+                  method: "POST",
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                  body: JSON.stringify({ fn: String(prop), args: args })
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(res) {
+                  if (res && res.ok) { if (onSuccess) onSuccess(res.data); }
+                  else { if (onFailure) onFailure(new Error((res && res.error) || "API Error")); }
+                })
+                .catch(function(err) { if (onFailure) onFailure(err); });
+              };
+            }
+          });
         }
-      };
+        window.google = { script: { run: makeRunner(null, null) } };
+      })();
     }
 
     let authToken = sessionStorage.getItem('vru_admin_token') || "";
@@ -2472,8 +2387,7 @@
     }
 
     function openPublicLocationsPage() {
-      const hasGas = typeof google !== "undefined" && google.script && google.script.run;
-      if (!hasGas) {
+      if (window.__IS_LOCAL_PREVIEW__ || window.__IS_EXTERNAL_HOST__) {
         window.open("locations.html", "_blank");
         return;
       }

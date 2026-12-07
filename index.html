@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <base target="_top" />
   <title>Open House Satit VRU 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <link rel="icon" type="image/png" href="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -1182,42 +1186,65 @@ function isOpenStatus(status) {
   window.google = { script: { run: makeRunner(null, null) } };
 })();
 
-(function init() {
-  // Resolve the deployed /exec URL once. Relative ?page= links are unreliable
-  // inside the Google Apps Script iframe, so all page navigation uses this URL.
-  if (!window.__IS_EXTERNAL_HOST__) {
-    try {
-      google.script.run.withSuccessHandler(function(url) {
-        WEB_APP_URL = String(url || '').replace(/\?.*$/, '');
-      }).getWebAppUrl();
-    } catch(e) {}
+var CACHED_REG_COUNTS = null;
+
+function applyBootstrapPayload(payload, fromCache) {
+  if (!payload) return;
+  if (!window.__IS_EXTERNAL_HOST__ && payload.webAppUrl) {
+    WEB_APP_URL = String(payload.webAppUrl || '').replace(/\?.*$/, '');
   }
+  if (payload.visits) {
+    document.getElementById('todayVisit').textContent = Number(payload.visits.today || 0).toLocaleString();
+    document.getElementById('totalVisit').textContent = Number(payload.visits.total || 0).toLocaleString();
+    document.getElementById('visitStrip').style.display = 'flex';
+  }
+  if (payload.counts) {
+    CACHED_REG_COUNTS = payload.counts;
+  }
+  if (Array.isArray(payload.activities)) {
+    allActivities = payload.activities;
+    buildCategoryFilters();
+    buildMobileChips();
+    applyFilters();
+    updateStats();
+    document.getElementById('statsStrip').style.display = '';
+  }
+  if (!fromCache && Array.isArray(payload.activities) && payload.activities.length) {
+    try {
+      localStorage.setItem('vru_portal_cache_v1', JSON.stringify({
+        ts: Date.now(),
+        activities: payload.activities,
+        counts: payload.counts || null,
+        visits: payload.visits || null
+      }));
+    } catch (e) {}
+  }
+}
 
-  // Record visit
+(function init() {
+  var hasCachedRender = false;
   try {
-    google.script.run.withSuccessHandler(function(v) {
-      if (!v) return;
-      document.getElementById('todayVisit').textContent = Number(v.today || 0).toLocaleString();
-      document.getElementById('totalVisit').textContent = Number(v.total || 0).toLocaleString();
-      document.getElementById('visitStrip').style.display = 'flex';
-      document.getElementById('statsStrip').style.display = '';
-    }).recordVisit();
-  } catch(e) {}
+    var rawCache = localStorage.getItem('vru_portal_cache_v1');
+    if (rawCache) {
+      var parsedCache = JSON.parse(rawCache);
+      if (parsedCache && Array.isArray(parsedCache.activities) && parsedCache.activities.length && (Date.now() - (parsedCache.ts || 0) < 3600000)) {
+        applyBootstrapPayload(parsedCache, true);
+        hasCachedRender = true;
+      }
+    }
+  } catch (e) {}
 
-  // Load activities
   try {
-    google.script.run.withSuccessHandler(function(data) {
-      allActivities = data || [];
-      buildCategoryFilters();
-      buildMobileChips();
-      applyFilters();
-      updateStats();
-      document.getElementById('statsStrip').style.display = '';
-    }).withFailureHandler(function() {
-      showActivityLoadError();
-    }).getActivities();
-  } catch(e) {
-    loadMockData();
+    google.script.run
+      .withSuccessHandler(function(boot) {
+        applyBootstrapPayload(boot, false);
+      })
+      .withFailureHandler(function() {
+        if (!hasCachedRender) showActivityLoadError();
+      })
+      .getPortalBootstrap();
+  } catch (e) {
+    if (!hasCachedRender) loadMockData();
   }
 })();
 
@@ -1522,8 +1549,17 @@ function buildCard(a, idx) {
 
 // Load registration counts for all activities (async, non-blocking)
 function loadAllRegCounts() {
+  if (CACHED_REG_COUNTS) {
+    filteredActivities.forEach(function(a, idx) {
+      var name = (a['ชื่อกิจกรรม'] || '').trim();
+      var el = document.getElementById('regcnt-' + idx);
+      if (el) el.textContent = CACHED_REG_COUNTS[name] !== undefined ? CACHED_REG_COUNTS[name] : 0;
+    });
+    return;
+  }
   try {
     google.script.run.withSuccessHandler(function(counts) {
+      CACHED_REG_COUNTS = counts || {};
       filteredActivities.forEach(function(a, idx) {
         var name = (a['ชื่อกิจกรรม'] || '').trim();
         var el = document.getElementById('regcnt-' + idx);
@@ -1915,7 +1951,7 @@ function submitReg() {
                 : (res.emailSkipped ? 'บันทึกข้อมูลสำเร็จ ขณะนี้ผู้ดูแลระบบปิดการส่งอีเมลอัตโนมัติ' : 'บันทึกข้อมูลสำเร็จ แต่อีเมลแจ้งรับสมัครยังส่งไม่สำเร็จ กรุณาเก็บรหัสอ้างอิงนี้ไว้')) + '</p>',
             confirmButtonText: 'รับทราบ',
             confirmButtonColor: '#059669'
-          }).then(function() { applyFilters(); });
+          }).then(function() { CACHED_REG_COUNTS = null; try { localStorage.removeItem('vru_portal_cache_v1'); } catch (e) {} applyFilters(); });
         } else {
           if (submitBtn) submitBtn.disabled = false;
           Swal.fire({ icon: 'error', title: 'ไม่สำเร็จ', text: (res && res.message) ? res.message : 'เกิดข้อผิดพลาด', confirmButtonColor: '#1e3a8a' });

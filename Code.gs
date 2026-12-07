@@ -116,6 +116,7 @@ function doGet(e) {
 
 const REMOTE_API_ALLOWLIST_ = {
   getWebAppUrl: getWebAppUrl,
+  getPortalBootstrap: getPortalBootstrap,
   getActivities: getActivities,
   recordVisit: recordVisit,
   searchAllActivities: searchAllActivities,
@@ -229,8 +230,14 @@ function findStatusHeader_(headers) {
   return headers.findIndex(h => h.toLowerCase() === "status" || h.toLowerCase().includes("status"));
 }
 
-// --- 2. ดึงข้อมูลกิจกรรมจาก Sheet "กิจกรรม" (อ่านสดจากชีตทันทีเพื่อให้สถานะเปิด/ปิดอัปเดตตรงเวลาจริง) ---
+// --- 2. ดึงข้อมูลกิจกรรมจาก Sheet "กิจกรรม" (มี Cache 120 วิ และล้างทันทีเมื่อแอดมินแก้ไข) ---
 function getActivities() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get("ACTIVITIES_CACHE");
+  if (cached) {
+    try { return JSON.parse(cached); } catch (e) {}
+  }
+
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_ACTIVITIES);
   if (!sheet) return [];
@@ -255,7 +262,17 @@ function getActivities() {
     }
   }
 
+  try { cache.put("ACTIVITIES_CACHE", JSON.stringify(activities), 120); } catch (e) {}
   return activities;
+}
+
+function getPortalBootstrap() {
+  return {
+    activities: getActivities(),
+    counts: getActivityRegistrationCounts(),
+    visits: recordVisit(),
+    webAppUrl: getWebAppUrl()
+  };
 }
 
 function clearActivitiesCache() {

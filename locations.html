@@ -262,7 +262,8 @@
       b1: {
         id: "b1", name: "อาคาร 1 (โซนขวา)", short: "อาคาร 1", color: "#0284c7",
         box: { x: 800, y: 165, w: 85, h: 315 },
-        route: "M 425 500 L 425 495 L 775 495 L 775 320 L 800 320",
+        routeStart: { x: 778, y: 495 },
+        route: "M 778 500 L 778 320 L 800 320",
         floors: {
           "1": [
             { id: "115", label: "115" }, { id: "114", label: "114" },
@@ -502,9 +503,11 @@
           <rect x="335" y="365" width="40" height="115" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5" rx="6" />
           <text x="355" y="423" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="bold" transform="rotate(-90 355 423)">จอดรถมอเตอร์ไซค์</text>
 
-          <!-- Main Gate & Flagpole -->
+          <!-- Main Gates (1: Center, 2: Between Dome & Building 1) -->
           <rect x="385" y="476" width="80" height="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" rx="6" />
-          <text x="425" y="494" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">ประตูหน้า รร.</text>
+          <text x="425" y="494" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">ประตู 1</text>
+          <rect x="756" y="476" width="44" height="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" rx="6" />
+          <text x="778" y="494" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">ประตู 2</text>
 
           <!-- Canteen 1 & 2 -->
           <rect x="40" y="40" width="310" height="100" fill="#ffedd5" stroke="#fb923c" stroke-width="2" rx="10" />
@@ -536,9 +539,11 @@
 
         // Animated Navigation Path in Building Mode
         if (isBuildingMode && b.route) {
+          const sx = b.routeStart ? b.routeStart.x : 425;
+          const sy = b.routeStart ? b.routeStart.y : 495;
           html += `
             <path d="${b.route}" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="route-dash" />
-            <circle cx="425" cy="495" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+            <circle cx="${sx}" cy="${sy}" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
           `;
         }
 

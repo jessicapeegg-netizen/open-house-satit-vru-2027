@@ -7,7 +7,7 @@
   <title>ระบบจัดการ & Dashboard - Open House Satit VRU 2027</title>
   <link rel="icon" type="image/png" href="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Charm:wght@400;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Kanit:wght@400;600;700&family=Mali:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Prompt:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -410,11 +410,28 @@
                 </div>
                 <div id="fieldSizeWrap">
                   <span id="fieldSizeLabel" class="text-slate-500">ขนาดตัวอักษร (px)</span>
-                  <input type="number" id="fieldSize" min="3" max="120" step="0.5" oninput="updateActiveField('number')" class="w-full px-2 py-1 border rounded mt-0.5" />
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <button type="button" onclick="adjustActiveFieldSize(-1)" title="ลดขนาด" class="px-2 py-1 rounded border border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                    <input type="number" id="fieldSize" min="3" max="120" step="0.5" oninput="updateActiveField('number')" class="w-full px-2 py-1 border rounded text-center" />
+                    <button type="button" onclick="adjustActiveFieldSize(1)" title="เพิ่มขนาด" class="px-2 py-1 rounded border border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                  </div>
                 </div>
                 <div id="logoSizeRangeWrap" class="hidden flex flex-col justify-end">
                   <span class="text-slate-500">ปรับขนาดโลโก้ (%)</span>
                   <input type="range" id="logoSizeRange" min="3" max="50" step="0.5" oninput="updateActiveField('range')" class="w-full accent-purple-600 mt-1.5 cursor-pointer" />
+                </div>
+                <div id="fieldFontWrap" class="col-span-2">
+                  <span class="text-slate-500">แบบอักษร (Font)</span>
+                  <select id="fieldFont" onchange="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5 bg-white">
+                    <option value="IBM Plex Sans Thai">IBM Plex Sans Thai (มาตรฐานทันสมัย)</option>
+                    <option value="Sarabun">Sarabun (สารบรรณ - ราชการ)</option>
+                    <option value="Prompt">Prompt (พร้อมท์ - โมเดิร์น)</option>
+                    <option value="Kanit">Kanit (คณิต - คมชัด)</option>
+                    <option value="Noto Serif Thai">Noto Serif Thai (มีหัว - ทางการ)</option>
+                    <option value="Chakra Petch">Chakra Petch (วิทยาศาสตร์/เทคโนโลยี)</option>
+                    <option value="Charm">Charm (ตัวเขียนประณีต)</option>
+                    <option value="Mali">Mali (มินิมอล/น่ารัก)</option>
+                  </select>
                 </div>
                 <div id="fieldColorWrap">
                   <span class="text-slate-500">สีตัวอักษร</span>
@@ -455,12 +472,15 @@
 
           <!-- Interactive Canvas Preview -->
           <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-slate-800 text-sm">ตัวอย่างแม่แบบเกียรติบัตร (คลิกบนภาพเพื่อวางตำแหน่งข้อความที่เลือก)</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm">ตัวอย่างแม่แบบเกียรติบัตร (คลิกบนภาพเพื่อวางตำแหน่งข้อความที่เลือก)</h3>
+                <p class="text-[11px] text-slate-400">สัดส่วนพรีวิวขนาดมาตรฐาน A4 แนวนอน (297 × 210 mm)</p>
+              </div>
               <span class="text-xs text-purple-600 font-medium" id="activeFieldBadge">กำลังแก้ไข: ชื่อ-สกุล</span>
             </div>
             <div class="bg-slate-100 rounded-xl p-3 flex items-center justify-center overflow-auto border border-dashed border-slate-300">
-              <canvas id="designerCanvas" onclick="handleCanvasClick(event)" class="max-w-full h-auto shadow-md cursor-crosshair bg-white"></canvas>
+              <canvas id="designerCanvas" onclick="handleCanvasClick(event)" class="w-full aspect-[297/210] max-w-full h-auto shadow-md cursor-crosshair bg-white"></canvas>
             </div>
           </div>
         </div>
@@ -1800,6 +1820,7 @@
       document.getElementById("fieldShowLabel").textContent = isLogo ? "แสดงโลโก้นี้บนเกียรติบัตร" : "แสดงข้อความนี้บนเกียรติบัตร";
       document.getElementById("fieldSizeLabel").textContent = isLogo ? "ขนาดโลโก้ (% ความกว้าง)" : "ขนาดตัวอักษร (px)";
       document.getElementById("fieldTextWrap").classList.toggle("hidden", isLogo);
+      document.getElementById("fieldFontWrap").classList.toggle("hidden", isLogo);
       document.getElementById("logoSizeRangeWrap").classList.toggle("hidden", !isLogo);
       document.getElementById("fieldColorWrap").classList.toggle("hidden", isLogo);
       document.getElementById("fieldAlignWrap").classList.toggle("hidden", isLogo);
@@ -1819,10 +1840,32 @@
           ? "ข้อความตัวอย่าง (ตอนโหลดจริงดึงจากรายชื่อ)"
           : "ข้อความที่จะแสดงบนเกียรติบัตร (แก้ไขได้)";
         document.getElementById("fieldText").value = (f.text !== undefined ? f.text : f.sample) || "";
+        document.getElementById("fieldFont").value = f.font || "IBM Plex Sans Thai";
         document.getElementById("fieldColor").value = f.color || "#1e293b";
         document.getElementById("fieldAlign").value = f.align || "center";
         document.getElementById("fieldBold").checked = !!f.bold;
         document.getElementById("fieldMaxWidth").value = f.maxWidthPct || 65;
+      }
+    }
+
+    function adjustActiveFieldSize(direction) {
+      const key = document.getElementById("activeFieldSelect").value;
+      if (!certLayout[key]) return;
+      const isLogo = key === 'logo';
+      const step = isLogo ? 1 : 2;
+      const current = parseFloat(document.getElementById("fieldSize").value) || (isLogo ? 11 : 24);
+      const minVal = isLogo ? 2 : 10;
+      const maxVal = isLogo ? 60 : 120;
+      const next = Math.min(maxVal, Math.max(minVal, current + direction * step));
+      document.getElementById("fieldSize").value = next;
+      updateActiveField('number');
+    }
+
+    function ensureCanvasFontLoaded_(fontFamily, bold) {
+      if (!document.fonts || !fontFamily) return;
+      const spec = `${bold ? '700' : '400'} 24px "${fontFamily}"`;
+      if (!document.fonts.check(spec)) {
+        document.fonts.load(spec).then(() => drawDesignerCanvas());
       }
     }
 
@@ -1850,6 +1893,7 @@
         if (isDynamic) certLayout[key].sample = txt;
         else certLayout[key].text = txt;
         certLayout[key].size = parseInt(document.getElementById("fieldSize").value, 10) || 24;
+        certLayout[key].font = document.getElementById("fieldFont").value || "IBM Plex Sans Thai";
         certLayout[key].color = document.getElementById("fieldColor").value;
         certLayout[key].align = document.getElementById("fieldAlign").value;
         certLayout[key].bold = document.getElementById("fieldBold").checked;
@@ -1857,6 +1901,7 @@
         if (isNaN(mw) || mw < 20) mw = 65;
         if (mw > 95) mw = 95;
         certLayout[key].maxWidthPct = mw;
+        ensureCanvasFontLoaded_(certLayout[key].font, certLayout[key].bold);
       }
       drawDesignerCanvas();
     }
@@ -1880,13 +1925,14 @@
       updateActiveField();
     }
 
-    function drawFittedText(ctx, text, x, y, fontSize, fontWeight, color, align, maxWidth) {
+    function drawFittedText(ctx, text, x, y, fontSize, fontWeight, color, align, maxWidth, fontFamily) {
       let size = Math.max(10, fontSize);
+      const family = fontFamily || 'IBM Plex Sans Thai';
       ctx.textAlign = align || 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = color || '#1e293b';
       do {
-        ctx.font = `${fontWeight ? 'bold ' : ''}${size}px 'IBM Plex Sans Thai', sans-serif`;
+        ctx.font = `${fontWeight ? 'bold ' : ''}${size}px '${family}', 'IBM Plex Sans Thai', sans-serif`;
         if (ctx.measureText(text).width <= maxWidth || size <= 10) break;
         size -= 1;
       } while (size > 10);
@@ -1896,8 +1942,9 @@
     function drawDesignerCanvas() {
       const canvas = document.getElementById("designerCanvas");
       const ctx = canvas.getContext("2d");
-      const w = certTemplateImg ? certTemplateImg.width : 1200;
-      const h = certTemplateImg ? certTemplateImg.height : 850;
+      // Default to exact A4 landscape at 150 DPI (297 x 210 mm = 1754 x 1240 px).
+      const w = certTemplateImg ? certTemplateImg.width : 1754;
+      const h = certTemplateImg ? certTemplateImg.height : 1240;
       canvas.width = w;
       canvas.height = h;
 
@@ -1942,7 +1989,8 @@
         const fontSize = Math.round(f.size * (w / 1200));
         const maxW = ((f.maxWidthPct || 65) / 100) * w;
         const displayText = (f.text !== undefined ? f.text : f.sample) || "";
-        drawFittedText(ctx, displayText, px, py, fontSize, f.bold, f.color, f.align, maxW);
+        ensureCanvasFontLoaded_(f.font, f.bold);
+        drawFittedText(ctx, displayText, px, py, fontSize, f.bold, f.color, f.align, maxW, f.font);
 
         if (key === activeKey) {
           ctx.save();

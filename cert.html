@@ -7,7 +7,7 @@
   <title>ดาวน์โหลดเกียรติบัตรออนไลน์ - Open House Satit VRU 2027</title>
   <link rel="icon" type="image/png" href="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Charm:wght@400;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Kanit:wght@400;600;700&family=Mali:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Prompt:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -299,8 +299,9 @@
 
       const canvas = document.getElementById("certRenderCanvas");
       const ctx = canvas.getContext("2d");
-      const w = templateImageObj ? templateImageObj.width : 1200;
-      const h = templateImageObj ? templateImageObj.height : 850;
+      // Default to exact A4 landscape at 150 DPI (297 x 210 mm = 1754 x 1240 px).
+      const w = templateImageObj ? templateImageObj.width : 1754;
+      const h = templateImageObj ? templateImageObj.height : 1240;
       canvas.width = w;
       canvas.height = h;
 
@@ -348,19 +349,26 @@
         const py = (f.y / 100) * h;
         const fontSize = Math.round(f.size * (w / 1200));
         const maxW = ((f.maxWidthPct || 65) / 100) * w;
-        drawFittedText(ctx, val, px, py, fontSize, f.bold, f.color, f.align, maxW);
+        if (document.fonts && f.font) {
+          const spec = `${f.bold ? '700' : '400'} 24px "${f.font}"`;
+          if (!document.fonts.check(spec)) {
+            document.fonts.load(spec).then(() => { if (currentCertRecord === item) previewCertificate(item); });
+          }
+        }
+        drawFittedText(ctx, val, px, py, fontSize, f.bold, f.color, f.align, maxW, f.font);
       });
 
       document.getElementById("certPreviewSection").scrollIntoView({ behavior: 'smooth' });
     }
 
-    function drawFittedText(ctx, text, x, y, fontSize, bold, color, align, maxWidth) {
+    function drawFittedText(ctx, text, x, y, fontSize, bold, color, align, maxWidth, fontFamily) {
       let size = Math.max(10, fontSize);
+      const family = fontFamily || 'IBM Plex Sans Thai';
       ctx.fillStyle = color || '#1e293b';
       ctx.textAlign = align || 'center';
       ctx.textBaseline = 'middle';
       do {
-        ctx.font = `${bold ? 'bold ' : ''}${size}px 'IBM Plex Sans Thai', sans-serif`;
+        ctx.font = `${bold ? 'bold ' : ''}${size}px '${family}', 'IBM Plex Sans Thai', sans-serif`;
         if (ctx.measureText(text).width <= maxWidth || size <= 10) break;
         size -= 1;
       } while (size > 10);

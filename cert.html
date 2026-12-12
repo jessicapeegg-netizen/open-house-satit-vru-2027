@@ -340,11 +340,14 @@
         if (key === 'logo') return;
         const f = layout[key];
         if (!f || !f.show) return;
-        const val = fieldValues[key] || "";
+        const val = Object.prototype.hasOwnProperty.call(fieldValues, key)
+          ? (fieldValues[key] || "")
+          : (f.text || "");
+        if (!val) return;
         const px = (f.x / 100) * w;
         const py = (f.y / 100) * h;
         const fontSize = Math.round(f.size * (w / 1200));
-        const maxW = ((f.maxWidthPct || 58) / 100) * w;
+        const maxW = ((f.maxWidthPct || 65) / 100) * w;
         drawFittedText(ctx, val, px, py, fontSize, f.bold, f.color, f.align, maxW);
       });
 

@@ -1099,12 +1099,19 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
 
 function getDefaultCertLayout() {
   return {
-    name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 42, size: 36, maxWidthPct: 58, color: "#1e3a8a", bold: true, align: "center" },
-    award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 52, size: 24, maxWidthPct: 54, color: "#b45309", bold: true, align: "center" },
-    activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 59, size: 22, maxWidthPct: 58, color: "#1e293b", bold: false, align: "center" },
-    school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 66, size: 20, maxWidthPct: 58, color: "#475569", bold: false, align: "center" },
+    logo: { label: "โลโก้โรงเรียน", type: "image", show: true, x: 50, y: 12, size: 11 },
     certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 8, y: 7, size: 15, maxWidthPct: 35, color: "#334155", bold: false, align: "left" },
-    logo: { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 12, size: 11 }
+    introText: { label: "คำนำเกียรติบัตร", text: "ขอมอบเกียรติบัตรฉบับนี้ไว้เพื่อแสดงว่า", show: true, x: 50, y: 28, size: 22, maxWidthPct: 75, color: "#1e293b", bold: false, align: "center" },
+    name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 37, size: 36, maxWidthPct: 65, color: "#1e3a8a", bold: true, align: "center" },
+    award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 45, size: 24, maxWidthPct: 60, color: "#b45309", bold: true, align: "center" },
+    activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 52, size: 22, maxWidthPct: 65, color: "#1e293b", bold: false, align: "center" },
+    school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 58, size: 20, maxWidthPct: 65, color: "#475569", bold: false, align: "center" },
+    eventText: { label: "กิจกรรม", text: "กิจกรรมเปิดบ้านลูกเจ้าฟ้าวิชาการ (Open House Satit VRU 2027)", show: true, x: 50, y: 64, size: 20, maxWidthPct: 75, color: "#334155", bold: true, align: "center" },
+    blessingText: { label: "ข้อความอวยพร", text: "ขอให้มีความสุข ความเจริญ และรักษาความดีนี้ไว้สืบไป", show: true, x: 50, y: 70, size: 18, maxWidthPct: 75, color: "#334155", bold: false, align: "center" },
+    dateText: { label: "วันที่ให้ไว้", text: "ให้ไว้ ณ วันที่ .................", show: true, x: 50, y: 75, size: 18, maxWidthPct: 75, color: "#334155", bold: false, align: "center" },
+    sigLine: { label: "เส้นลายเซ็น", text: "...........................................", show: true, x: 50, y: 84, size: 18, maxWidthPct: 60, color: "#475569", bold: false, align: "center" },
+    directorName: { label: "ชื่อผู้อำนวยการ", text: "(อาจารย์ ดร................)", show: true, x: 50, y: 89, size: 18, maxWidthPct: 75, color: "#1e293b", bold: true, align: "center" },
+    directorTitle: { label: "ตำแหน่งผู้อำนวยการ", text: "ผู้อำนวยการโรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์", show: true, x: 50, y: 93, size: 16, maxWidthPct: 85, color: "#334155", bold: false, align: "center" }
   };
 }
 

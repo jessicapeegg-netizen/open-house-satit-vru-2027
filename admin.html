@@ -361,12 +361,19 @@
             <div class="pt-2 border-t space-y-3">
               <label class="block text-xs font-semibold text-slate-700">2. เลือกข้อความที่ต้องการจัดวาง (คลิกบนรูปเพื่อย้ายตำแหน่งได้)</label>
               <select id="activeFieldSelect" onchange="loadFieldControls()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-slate-50">
+                <option value="logo">โลโก้โรงเรียน (รูปภาพ)</option>
+                <option value="certNo">เลขที่เกียรติบัตร</option>
+                <option value="introText">คำนำ: ขอมอบเกียรติบัตรฉบับนี้...</option>
                 <option value="name">ชื่อ-สกุล ผู้ได้รับเกียรติบัตร</option>
                 <option value="award">รางวัล / บทบาท</option>
                 <option value="activity">รายการแข่งขัน</option>
-                <option value="school">ชื่อโรงเรียน</option>
-                <option value="certNo">เลขที่เกียรติบัตร</option>
-                <option value="logo">โลโก้เกียรติบัตร (รูปภาพ)</option>
+                <option value="school">ชื่อโรงเรียน (ผู้รับ)</option>
+                <option value="eventText">กิจกรรม......</option>
+                <option value="blessingText">ขอให้มีความสุข ความเจริญ...</option>
+                <option value="dateText">ให้ไว้ ณ วันที่ .................</option>
+                <option value="sigLine">เส้นลายเซ็น</option>
+                <option value="directorName">ชื่อผู้อำนวยการ (อาจารย์ ดร.....)</option>
+                <option value="directorTitle">ตำแหน่งผู้อำนวยการโรงเรียนสาธิตฯ</option>
               </select>
 
               <!-- Quick Show/Hide All Elements -->
@@ -389,6 +396,10 @@
                     <input type="checkbox" id="fieldShow" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600 cursor-pointer" />
                   </span>
                 </label>
+                <div id="fieldTextWrap" class="col-span-2">
+                  <span id="fieldTextLabel" class="text-slate-500 font-medium">แก้ไขข้อความ</span>
+                  <input type="text" id="fieldText" oninput="updateActiveField()" placeholder="พิมพ์ข้อความที่ต้องการแสดง..." class="w-full px-2.5 py-1.5 border border-purple-200 rounded-lg mt-0.5 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400" />
+                </div>
                 <div>
                   <span class="text-slate-500">ตำแหน่ง X (%)</span>
                   <input type="number" id="fieldX" min="0" max="100" step="0.5" oninput="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5" />
@@ -1543,13 +1554,30 @@
       if (sub === 'list') loadCertList();
     }
 
+    const DEFAULT_CERT_LAYOUT_ = {
+      logo: { label: "โลโก้โรงเรียน", type: "image", show: true, x: 50, y: 12, size: 11 },
+      certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 8, y: 7, size: 15, maxWidthPct: 35, color: "#334155", bold: false, align: "left" },
+      introText: { label: "คำนำเกียรติบัตร", text: "ขอมอบเกียรติบัตรฉบับนี้ไว้เพื่อแสดงว่า", show: true, x: 50, y: 28, size: 22, maxWidthPct: 75, color: "#1e293b", bold: false, align: "center" },
+      name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 37, size: 36, maxWidthPct: 65, color: "#1e3a8a", bold: true, align: "center" },
+      award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 45, size: 24, maxWidthPct: 60, color: "#b45309", bold: true, align: "center" },
+      activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 52, size: 22, maxWidthPct: 65, color: "#1e293b", bold: false, align: "center" },
+      school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 58, size: 20, maxWidthPct: 65, color: "#475569", bold: false, align: "center" },
+      eventText: { label: "กิจกรรม", text: "กิจกรรมเปิดบ้านลูกเจ้าฟ้าวิชาการ (Open House Satit VRU 2027)", show: true, x: 50, y: 64, size: 20, maxWidthPct: 75, color: "#334155", bold: true, align: "center" },
+      blessingText: { label: "ข้อความอวยพร", text: "ขอให้มีความสุข ความเจริญ และรักษาความดีนี้ไว้สืบไป", show: true, x: 50, y: 70, size: 18, maxWidthPct: 75, color: "#334155", bold: false, align: "center" },
+      dateText: { label: "วันที่ให้ไว้", text: "ให้ไว้ ณ วันที่ .................", show: true, x: 50, y: 75, size: 18, maxWidthPct: 75, color: "#334155", bold: false, align: "center" },
+      sigLine: { label: "เส้นลายเซ็น", text: "...........................................", show: true, x: 50, y: 84, size: 18, maxWidthPct: 60, color: "#475569", bold: false, align: "center" },
+      directorName: { label: "ชื่อผู้อำนวยการ", text: "(อาจารย์ ดร................)", show: true, x: 50, y: 89, size: 18, maxWidthPct: 75, color: "#1e293b", bold: true, align: "center" },
+      directorTitle: { label: "ตำแหน่งผู้อำนวยการ", text: "ผู้อำนวยการโรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์", show: true, x: 50, y: 93, size: 16, maxWidthPct: 85, color: "#334155", bold: false, align: "center" }
+    };
+
     function loadCertificateDesigner() {
       google.script.run
         .withSuccessHandler(res => {
-          certLayout = res.config.layout || {};
-          if (!certLayout.logo) {
-            certLayout.logo = { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 15, size: 14 };
-          }
+          const incoming = (res && res.config && res.config.layout) ? res.config.layout : {};
+          certLayout = {};
+          Object.keys(DEFAULT_CERT_LAYOUT_).forEach(k => {
+            certLayout[k] = Object.assign({}, DEFAULT_CERT_LAYOUT_[k], incoming[k] || {});
+          });
           document.getElementById("certPrefixInput").value = res.config.certPrefix;
           document.getElementById("certEnabledToggle").checked = res.config.certEnabled;
           loadFieldControls();
@@ -1701,12 +1729,19 @@
       const grid = document.getElementById("fieldVisibilityGrid");
       if (!grid) return;
       const items = [
+        { key: "logo", short: "โลโก้" },
+        { key: "certNo", short: "เลขที่" },
+        { key: "introText", short: "คำนำ" },
         { key: "name", short: "ชื่อ-สกุล" },
         { key: "award", short: "รางวัล/บทบาท" },
         { key: "activity", short: "รายการแข่งขัน" },
         { key: "school", short: "โรงเรียน" },
-        { key: "certNo", short: "เลขที่" },
-        { key: "logo", short: "โลโก้" }
+        { key: "eventText", short: "กิจกรรม" },
+        { key: "blessingText", short: "คำอวยพร" },
+        { key: "dateText", short: "วันที่" },
+        { key: "sigLine", short: "ลายเซ็น" },
+        { key: "directorName", short: "ชื่อ ผอ." },
+        { key: "directorTitle", short: "ตำแหน่ง ผอ." }
       ];
       const activeKey = document.getElementById("activeFieldSelect").value;
       grid.innerHTML = "";
@@ -1750,17 +1785,21 @@
       }
     }
 
+    const DYNAMIC_CERT_KEYS_ = new Set(["name", "award", "activity", "school", "certNo"]);
+
     function loadFieldControls() {
       const key = document.getElementById("activeFieldSelect").value;
-      if (key === 'logo' && !certLayout.logo) {
-        certLayout.logo = { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 15, size: 14 };
+      if (!certLayout[key] && DEFAULT_CERT_LAYOUT_[key]) {
+        certLayout[key] = Object.assign({}, DEFAULT_CERT_LAYOUT_[key]);
       }
       const f = certLayout[key];
       if (!f) return;
       const isLogo = key === 'logo';
+      const isDynamic = DYNAMIC_CERT_KEYS_.has(key);
       document.getElementById("activeFieldBadge").textContent = "กำลังแก้ไข: " + f.label;
       document.getElementById("fieldShowLabel").textContent = isLogo ? "แสดงโลโก้นี้บนเกียรติบัตร" : "แสดงข้อความนี้บนเกียรติบัตร";
       document.getElementById("fieldSizeLabel").textContent = isLogo ? "ขนาดโลโก้ (% ความกว้าง)" : "ขนาดตัวอักษร (px)";
+      document.getElementById("fieldTextWrap").classList.toggle("hidden", isLogo);
       document.getElementById("logoSizeRangeWrap").classList.toggle("hidden", !isLogo);
       document.getElementById("fieldColorWrap").classList.toggle("hidden", isLogo);
       document.getElementById("fieldAlignWrap").classList.toggle("hidden", isLogo);
@@ -1774,12 +1813,16 @@
       document.getElementById("fieldY").value = f.y;
       document.getElementById("fieldSize").value = f.size;
       if (isLogo) {
-        document.getElementById("logoSizeRange").value = Math.min(50, Math.max(3, f.size || 14));
+        document.getElementById("logoSizeRange").value = Math.min(50, Math.max(3, f.size || 11));
       } else {
+        document.getElementById("fieldTextLabel").textContent = isDynamic
+          ? "ข้อความตัวอย่าง (ตอนโหลดจริงดึงจากรายชื่อ)"
+          : "ข้อความที่จะแสดงบนเกียรติบัตร (แก้ไขได้)";
+        document.getElementById("fieldText").value = (f.text !== undefined ? f.text : f.sample) || "";
         document.getElementById("fieldColor").value = f.color || "#1e293b";
         document.getElementById("fieldAlign").value = f.align || "center";
         document.getElementById("fieldBold").checked = !!f.bold;
-        document.getElementById("fieldMaxWidth").value = f.maxWidthPct || 58;
+        document.getElementById("fieldMaxWidth").value = f.maxWidthPct || 65;
       }
     }
 
@@ -1787,6 +1830,7 @@
       const key = document.getElementById("activeFieldSelect").value;
       if (!certLayout[key]) return;
       const isLogo = key === 'logo';
+      const isDynamic = DYNAMIC_CERT_KEYS_.has(key);
       certLayout[key].show = document.getElementById("fieldShow").checked;
       syncFieldShowBadge_(certLayout[key].show);
       renderFieldVisibilityChips();
@@ -1796,18 +1840,21 @@
         let sz = source === 'range'
           ? parseFloat(document.getElementById("logoSizeRange").value)
           : parseFloat(document.getElementById("fieldSize").value);
-        if (isNaN(sz) || sz < 2) sz = 14;
+        if (isNaN(sz) || sz < 2) sz = 11;
         if (sz > 60) sz = 60;
         certLayout[key].size = sz;
         if (source === 'range') document.getElementById("fieldSize").value = sz;
         else document.getElementById("logoSizeRange").value = Math.min(50, Math.max(3, sz));
       } else {
+        const txt = document.getElementById("fieldText").value;
+        if (isDynamic) certLayout[key].sample = txt;
+        else certLayout[key].text = txt;
         certLayout[key].size = parseInt(document.getElementById("fieldSize").value, 10) || 24;
         certLayout[key].color = document.getElementById("fieldColor").value;
         certLayout[key].align = document.getElementById("fieldAlign").value;
         certLayout[key].bold = document.getElementById("fieldBold").checked;
         let mw = parseFloat(document.getElementById("fieldMaxWidth").value);
-        if (isNaN(mw) || mw < 20) mw = 58;
+        if (isNaN(mw) || mw < 20) mw = 65;
         if (mw > 95) mw = 95;
         certLayout[key].maxWidthPct = mw;
       }
@@ -1815,14 +1862,10 @@
     }
 
     function resetDefaultCertLayout() {
-      certLayout = {
-        name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 42, size: 36, maxWidthPct: 58, color: "#1e3a8a", bold: true, align: "center" },
-        award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 52, size: 24, maxWidthPct: 54, color: "#b45309", bold: true, align: "center" },
-        activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 59, size: 22, maxWidthPct: 58, color: "#1e293b", bold: false, align: "center" },
-        school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 66, size: 20, maxWidthPct: 58, color: "#475569", bold: false, align: "center" },
-        certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 8, y: 7, size: 15, maxWidthPct: 35, color: "#334155", bold: false, align: "left" },
-        logo: { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 12, size: 11 }
-      };
+      certLayout = {};
+      Object.keys(DEFAULT_CERT_LAYOUT_).forEach(k => {
+        certLayout[k] = Object.assign({}, DEFAULT_CERT_LAYOUT_[k]);
+      });
       loadFieldControls();
       drawDesignerCanvas();
     }
@@ -1897,8 +1940,9 @@
         const px = (f.x / 100) * w;
         const py = (f.y / 100) * h;
         const fontSize = Math.round(f.size * (w / 1200));
-        const maxW = ((f.maxWidthPct || 58) / 100) * w;
-        drawFittedText(ctx, f.sample, px, py, fontSize, f.bold, f.color, f.align, maxW);
+        const maxW = ((f.maxWidthPct || 65) / 100) * w;
+        const displayText = (f.text !== undefined ? f.text : f.sample) || "";
+        drawFittedText(ctx, displayText, px, py, fontSize, f.bold, f.color, f.align, maxW);
 
         if (key === activeKey) {
           ctx.save();

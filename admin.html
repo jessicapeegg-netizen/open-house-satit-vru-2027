@@ -151,7 +151,7 @@
           <i class="fa-solid fa-users"></i> รายชื่อผู้สมัคร & ส่งอีเมล
         </button>
         <button onclick="switchTab('operations')" id="tab-operations" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
-          <i class="fa-solid fa-clipboard-check"></i> เช็กอิน & ตัดสินรางวัล
+          <i class="fa-solid fa-medal"></i> บันทึกคะแนน & ตัดสินรางวัล
         </button>
         <button onclick="switchTab('activities')" id="tab-activities" class="nav-item px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-2">
           <i class="fa-solid fa-list-check"></i> จัดการกิจกรรม
@@ -518,64 +518,25 @@
         </div>
       </section>
 
-      <!-- ===== TAB: OPERATIONS (CHECK-IN & JUDGING) ===== -->
+      <!-- ===== TAB: OPERATIONS (JUDGING & SCORES) ===== -->
       <section id="panel-operations" class="hidden space-y-4">
-        <div class="flex flex-wrap gap-2">
-          <button onclick="switchOpsSubTab('checkin')" id="opsSub-checkin" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-sm">
-            <i class="fa-solid fa-qrcode"></i> เช็กอินหน้างาน (วันแข่ง)
-          </button>
-          <button onclick="switchOpsSubTab('judging')" id="opsSub-judging" class="px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium">
-            <i class="fa-solid fa-medal"></i> บันทึกคะแนน & ส่งเข้ารางวัลเกียรติบัตร
-          </button>
-        </div>
-
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2 flex-grow w-full lg:w-auto">
             <input type="text" id="opsSearchInput" oninput="renderOperationsPanels()" placeholder="ค้นหารหัสอ้างอิง (เช่น THA-0002), โรงเรียน, ชื่อทีม..."
-              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-72 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-72 focus:ring-2 focus:ring-purple-500 outline-none" />
             <select id="opsActivityFilter" onchange="renderOperationsPanels()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none w-full sm:max-w-xs">
               <option value="">ทุกรายการแข่งขัน</option>
             </select>
           </div>
-          <div id="opsCheckinStats" class="flex flex-wrap items-center gap-2 text-xs">
-            <div class="flex items-center gap-1.5">
-              <input type="text" id="qrQuickInput" onkeydown="if(event.key==='Enter')handleQuickQrCheckin()" placeholder="สแกน/พิมพ์รหัส เช่น SCI-0002"
-                class="px-3 py-1.5 rounded-xl border border-emerald-300 text-xs font-mono w-44 outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button onclick="handleQuickQrCheckin()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
-                <i class="fa-solid fa-check"></i> เช็กอินด่วน
-              </button>
-              <button onclick="openQrScannerModal()" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 font-semibold">
-                <i class="fa-solid fa-camera"></i> สแกนกล้อง
-              </button>
-            </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <button onclick="handleExportEventDayFormsPDF()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold">
               <i class="fa-solid fa-print"></i> ใบเซ็นชื่อ & ใบให้คะแนน (PDF)
             </button>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">เช็กอินแล้ว: <strong id="opsCheckedCount">0</strong></span>
-            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">ยังไม่มา: <strong id="opsUncheckedCount">0</strong></span>
-          </div>
-        </div>
-
-        <!-- Check-in Table -->
-        <div id="opsPanel-checkin" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left adaptive-table">
-              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th class="px-4 py-3">รหัสอ้างอิง</th>
-                  <th class="px-4 py-3">โรงเรียน / ชื่อทีม</th>
-                  <th class="px-4 py-3">รายการแข่งขัน</th>
-                  <th class="px-4 py-3">สถานะเช็กอิน</th>
-                  <th class="px-4 py-3 text-center">บันทึกหน้างาน</th>
-                </tr>
-              </thead>
-              <tbody id="opsCheckinBody" class="divide-y divide-slate-100"></tbody>
-            </table>
           </div>
         </div>
 
         <!-- Judging / Score Table -->
-        <div id="opsPanel-judging" class="hidden space-y-4">
+        <div id="opsPanel-judging" class="space-y-4">
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-amber-900">
               <strong>วิธีใช้งาน:</strong> กรอกคะแนน (0–100) ระบบจะแนะนำรางวัลให้อัตโนมัติ (80+ ทอง, 70+ เงิน, 60+ ทองแดง) แล้วกด <strong>บันทึก</strong> หรือกดปุ่มขวาเพื่อส่งรางวัลทั้งหมดเข้าชีตเกียรติบัตร
@@ -806,7 +767,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="font-bold text-slate-800 text-base"><i class="fa-solid fa-flask-vial text-indigo-600"></i> ศูนย์ทดสอบข้อมูลทุกระบบ (All-System Test Suite)</h3>
-            <p class="text-xs text-slate-500">ตรวจสอบความพร้อมทุกชีต/ทุกฟังก์ชัน สร้างข้อมูลจำลองครบวงจร (สมัคร -> สถานที่ -> เช็กอิน -> คะแนน -> เกียรติบัตร) และล้างข้อมูลทดสอบได้ในคลิกเดียว</p>
+            <p class="text-xs text-slate-500">ตรวจสอบความพร้อมทุกชีต/ทุกฟังก์ชัน สร้างข้อมูลจำลองครบวงจร (สมัคร -> สถานที่ -> คะแนน -> เกียรติบัตร) และล้างข้อมูลทดสอบได้ในคลิกเดียว</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="handleRunSystemDiagnostics()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
@@ -2420,19 +2381,8 @@
       });
     }
 
-    // --- CHECK-IN & JUDGING OPERATIONS ---
-    let opsDataCache = { checkins: {}, scores: {} };
-    function switchOpsSubTab(sub) {
-      document.getElementById('opsPanel-checkin').classList.toggle('hidden', sub !== 'checkin');
-      document.getElementById('opsPanel-judging').classList.toggle('hidden', sub !== 'judging');
-      document.getElementById('opsCheckinStats').classList.toggle('hidden', sub !== 'checkin');
-      document.getElementById('opsSub-checkin').className = sub === 'checkin'
-        ? 'px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-sm'
-        : 'px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium';
-      document.getElementById('opsSub-judging').className = sub === 'judging'
-        ? 'px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-medium shadow-sm'
-        : 'px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-medium';
-    }
+    // --- JUDGING OPERATIONS ---
+    let opsDataCache = { scores: {} };
 
     function loadOperationsTab() {
       const sel = document.getElementById('opsActivityFilter');
@@ -2445,7 +2395,7 @@
         sel.value = cur;
       }
       google.script.run
-        .withSuccessHandler(res => { opsDataCache = res || { checkins: {}, scores: {} }; renderOperationsPanels(); })
+        .withSuccessHandler(res => { opsDataCache = res || { scores: {} }; renderOperationsPanels(); })
         .withFailureHandler(handleSessionError)
         .getOperationsData(authToken);
     }
@@ -2462,39 +2412,12 @@
         return refNo.includes(kw) || r.school.toLowerCase().includes(kw) || r.team.toLowerCase().includes(kw) || r.activity.toLowerCase().includes(kw);
       });
 
-      let checkedCnt = 0;
-      const cBody = document.getElementById('opsCheckinBody');
       const jBody = document.getElementById('opsJudgingBody');
-      cBody.innerHTML = '';
       jBody.innerHTML = '';
 
       list.slice(0, 150).forEach(r => {
         const key = r.sheetName + '_' + r.rowIndex;
-        const refNo = r.sheetName.substring(0, 3).toUpperCase() + '-' + String(r.rowIndex).padStart(4, '0');
-        const cInfo = opsDataCache.checkins[key];
-        const isChecked = cInfo && cInfo.status === 'เช็กอินแล้ว';
-        if (isChecked) checkedCnt++;
-
-        cBody.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td data-label="รหัสอ้างอิง" class="px-4 py-3 text-xs font-mono text-blue-700">${escapeHtml(refNo)}</td>
-            <td data-label="โรงเรียน / ทีม" class="px-4 py-3">
-              <div class="font-semibold text-slate-800">${escapeHtml(r.school || '-')}</div>
-              ${r.team ? `<div class="text-xs text-blue-600">ทีม: ${escapeHtml(r.team)}</div>` : ''}
-            </td>
-            <td data-label="รายการ" class="px-4 py-3 text-xs text-slate-700">${escapeHtml(r.activity)}</td>
-            <td data-label="สถานะ" class="px-4 py-3 text-xs">
-              ${isChecked ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">✅ เช็กอินแล้ว (${escapeHtml(cInfo.time)})</span>` : `<span class="text-slate-400">ยังไม่เช็กอิน</span>`}
-            </td>
-            <td data-label="บันทึกหน้างาน" class="px-4 py-3 text-center">
-              <button onclick="handleToggleCheckin('${escapeHtml(r.sheetName)}', ${Number(r.rowIndex)}, ${!isChecked})"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold ${isChecked ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
-                ${isChecked ? 'ยกเลิกเช็กอิน' : 'เช็กอินเข้าร่วม'}
-              </button>
-            </td>
-          </tr>`;
-
-        const sInfo = opsDataCache.scores[key] || {};
+        const sInfo = (opsDataCache.scores && opsDataCache.scores[key]) || {};
         jBody.innerHTML += `
           <tr class="hover:bg-slate-50">
             <td data-label="โรงเรียน / ทีม" class="px-4 py-3">
@@ -2518,8 +2441,9 @@
           </tr>`;
       });
 
-      document.getElementById('opsCheckedCount').textContent = checkedCnt;
-      document.getElementById('opsUncheckedCount').textContent = Math.max(0, list.length - checkedCnt);
+      if (!list.length) {
+        jBody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400">ไม่พบข้อมูลทีม</td></tr>';
+      }
     }
 
     function autoSuggestAward(key, val) {
@@ -2531,83 +2455,6 @@
       else if (num >= 70) awardInp.value = 'ได้รับรางวัลระดับเหรียญเงิน';
       else if (num >= 60) awardInp.value = 'ได้รับรางวัลระดับเหรียญทองแดง';
       else awardInp.value = 'เข้าร่วมการแข่งขัน';
-    }
-
-    function handleQuickQrCheckin(codeOverride) {
-      const inp = document.getElementById('qrQuickInput');
-      const code = String(codeOverride || (inp && inp.value) || '').trim().toUpperCase();
-      if (!code) {
-        Swal.fire({ icon: 'warning', title: 'กรุณาระบุรหัสอ้างอิง', text: 'เช่น SCI-0002' });
-        return;
-      }
-      Swal.fire({ title: 'กำลังเช็กอิน ' + escapeHtml(code) + '...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      google.script.run
-        .withSuccessHandler(res => {
-          if (inp) inp.value = '';
-          if (res && res.checkin) opsDataCache.checkins[res.checkin.key] = res.checkin;
-          renderOperationsPanels();
-          Swal.fire({
-            icon: 'success',
-            title: 'เช็กอินสำเร็จ: ' + escapeHtml(res.refNo),
-            html: `<div class="text-sm">${escapeHtml(res.school)}${res.team ? ' • ทีม ' + escapeHtml(res.team) : ''}<br><span class="text-xs text-slate-500">${escapeHtml(res.activity)}</span></div>`,
-            timer: 2000,
-            showConfirmButton: false
-          });
-        })
-        .withFailureHandler(handleSessionError)
-        .quickCheckinByRefNo(authToken, code);
-    }
-
-    function openQrScannerModal() {
-      if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        Swal.fire({
-          icon: 'info',
-          title: 'เบราว์เซอร์นี้ไม่รองรับการสแกนกล้องอัตโนมัติ',
-          text: 'สามารถใช้เครื่องยิงบาร์โค้ด/QR หรือพิมพ์รหัสอ้างอิงในช่อง "สแกน/พิมพ์รหัส" แล้วกด Enter ได้ทันที'
-        });
-        return;
-      }
-      let activeStream = null;
-      let stopped = false;
-      const detector = new BarcodeDetector({ formats: ['qr_code'] });
-
-      Swal.fire({
-        title: 'สแกน QR Code เช็กอินหน้างาน',
-        html: '<video id="qrScanVideo" autoplay playsinline class="w-full rounded-xl bg-black max-h-72"></video><p class="text-xs text-slate-500 mt-2">ส่องกล้องไปที่ QR Code บนบัตรเช็กอินของผู้เข้าแข่งขัน</p>',
-        showConfirmButton: false,
-        showCancelButton: true,
-        cancelButtonText: 'ปิดกล้อง',
-        didOpen: async () => {
-          try {
-            activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            const video = document.getElementById('qrScanVideo');
-            if (video) video.srcObject = activeStream;
-            const scanLoop = async () => {
-              if (stopped || !video || video.readyState < 2) {
-                if (!stopped) requestAnimationFrame(scanLoop);
-                return;
-              }
-              try {
-                const codes = await detector.detect(video);
-                if (codes && codes.length && codes[0].rawValue) {
-                  stopped = true;
-                  Swal.close();
-                  handleQuickQrCheckin(codes[0].rawValue);
-                  return;
-                }
-              } catch (e) {}
-              if (!stopped) requestAnimationFrame(scanLoop);
-            };
-            requestAnimationFrame(scanLoop);
-          } catch (err) {
-            Swal.update({ html: '<p class="text-red-600 text-sm py-4">ไม่สามารถเปิดกล้องได้: ' + escapeHtml((err && err.message) || err) + '</p>' });
-          }
-        },
-        willClose: () => {
-          stopped = true;
-          if (activeStream) activeStream.getTracks().forEach(t => t.stop());
-        }
-      });
     }
 
     function handleExportEventDayFormsPDF() {
@@ -2627,17 +2474,6 @@
         })
         .withFailureHandler(handleSessionError)
         .exportEventDayFormsPDF(authToken, act);
-    }
-
-    function handleToggleCheckin(sheetName, rowIndex, checked) {
-      const reg = (dashboardData && dashboardData.registrations || []).find(r => r.sheetName === sheetName && Number(r.rowIndex) === Number(rowIndex)) || {};
-      google.script.run
-        .withSuccessHandler(res => {
-          opsDataCache.checkins[res.key] = res;
-          renderOperationsPanels();
-        })
-        .withFailureHandler(handleSessionError)
-        .setTeamCheckinStatus(authToken, { sheetName, rowIndex, checked, activity: reg.activity || '', school: reg.school || '', team: reg.team || '' });
     }
 
     function handleSaveTeamScore(sheetName, rowIndex) {
@@ -2950,7 +2786,7 @@
       Swal.fire({
         icon: 'question',
         title: 'สร้างข้อมูลทดสอบครบวงจร?',
-        text: 'ระบบจะเพิ่มชุดข้อมูล [TEST] ลงในใบสมัคร สถานที่ เช็กอิน คะแนน (95 คะแนน) และเกียรติบัตร เพื่อทดสอบทุกหน้าจอ (ไม่ส่งอีเมลจริง)',
+        text: 'ระบบจะเพิ่มชุดข้อมูล [TEST] ลงในใบสมัคร สถานที่ คะแนน (95 คะแนน) และเกียรติบัตร เพื่อทดสอบทุกหน้าจอ (ไม่ส่งอีเมลจริง)',
         showCancelButton: true,
         confirmButtonColor: '#059669',
         confirmButtonText: 'สร้างข้อมูลทดสอบ',
@@ -2968,7 +2804,6 @@
               html: `<div class="text-sm text-left space-y-1">
                 <p><strong>กิจกรรม:</strong> ${escapeHtml(r.activity)}</p>
                 <p><strong>รหัสอ้างอิงทีมทดสอบ:</strong> ${escapeHtml(r.refNo)}</p>
-                <p><strong>สถานะเช็กอิน:</strong> เช็กอินแล้ว</p>
                 <p><strong>ผลคะแนน:</strong> 95 คะแนน (รางวัลชนะเลิศ เหรียญทอง)</p>
                 <p><strong>อัปเดตเกียรติบัตร:</strong> ${Number(r.certUpdated || 0)} รายการ</p>
               </div>`
@@ -2983,7 +2818,7 @@
       Swal.fire({
         icon: 'warning',
         title: 'ล้างข้อมูลทดสอบ [TEST] ทั้งหมด?',
-        text: 'ลบเฉพาะแถวทดสอบออกจากชีตตอบกลับ ประวัติอีเมล เกียรติบัตร เช็กอิน ผลคะแนน และสถานที่ (ไม่กระทบข้อมูลผู้สมัครจริง)',
+        text: 'ลบเฉพาะแถวทดสอบออกจากชีตตอบกลับ ประวัติอีเมล เกียรติบัตร ผลคะแนน และสถานที่ (ไม่กระทบข้อมูลผู้สมัครจริง)',
         showCancelButton: true,
         confirmButtonColor: '#dc2626',
         confirmButtonText: 'ล้างข้อมูลทดสอบ',
@@ -2999,7 +2834,7 @@
             Swal.fire({
               icon: 'success',
               title: 'ล้างข้อมูลทดสอบเรียบร้อย',
-              text: `ลบใบสมัคร ${Number((r && r.regDeleted) || 0)} แถว, เช็กอิน ${Number(ex.checkins || 0)}, คะแนน ${Number(ex.scores || 0)}, สถานที่ ${Number(ex.locations || 0)} รายการ`
+              text: `ลบใบสมัคร ${Number((r && r.regDeleted) || 0)} แถว, คะแนน ${Number(ex.scores || 0)}, สถานที่ ${Number(ex.locations || 0)} รายการ`
             });
           })
           .withFailureHandler(handleSessionError)

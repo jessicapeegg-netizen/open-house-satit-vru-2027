@@ -161,8 +161,6 @@ const REMOTE_API_ALLOWLIST_ = {
   updateRegistrationRow: updateRegistrationRow,
   deleteRegistrationRow: deleteRegistrationRow,
   getOperationsData: getOperationsData,
-  setTeamCheckinStatus: setTeamCheckinStatus,
-  quickCheckinByRefNo: quickCheckinByRefNo,
   saveTeamScore: saveTeamScore,
   syncScoresToCertificates: syncScoresToCertificates,
   exportEventDayFormsPDF: exportEventDayFormsPDF,
@@ -1008,7 +1006,6 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
   const settings = getEmailSettings(null);
   const webUrl = getWebAppUrl();
   const matchedLocation = findLocationForActivity_(actName);
-  const refNo = sheetName.substring(0, 3).toUpperCase() + "-" + String(rowIndex).padStart(4, "0");
   const subject = isPending
     ? `[อยู่ระหว่างตรวจสอบการสมัคร] Open House Satit VRU 2027 - ${actName}`
     : `${settings.subjectPrefix} - ${actName}`;
@@ -1057,11 +1054,6 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
           ${safe.locationBuilding ? `<tr><td style="padding: 10px; font-weight: bold; vertical-align: top;">สถานที่ / อาคารแข่งขัน:</td><td style="padding: 10px;"><strong>${safe.locationBuilding}</strong>${safe.locationRoom ? ` (${safe.locationRoom})` : ''}${safe.locationNote ? `<br><span style="color:#475569;font-size:13px;">${safe.locationNote}</span>` : ''}${safe.locationMapUrl ? `<br><a href="${safe.locationMapUrl}" style="color:#2563eb;text-decoration:underline;font-size:13px;">เปิดแผนที่ Google Maps</a>` : ''}</td></tr>` : ''}
         </table>
         ${safe.extraNote ? `<p style="background: #eff6ff; padding: 12px; border-left: 4px solid #2563eb; border-radius: 4px;">${safe.extraNote}</p>` : ''}
-        <div style="margin: 18px 0; padding: 14px; border: 1px dashed #0f766e; border-radius: 10px; background: #f0fdfa; text-align: center;">
-          <div style="font-size: 12px; color: #0f766e; font-weight: bold; margin-bottom: 6px;">บัตรเช็กอินหน้างาน (Digital Check-in Pass)</div>
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(refNo)}" alt="QR ${escapeHtml_(refNo)}" style="width: 120px; height: 120px; margin: 0 auto 6px auto; display: block; border-radius: 6px; background: #ffffff; padding: 4px;" />
-          <div style="font-family: monospace; font-size: 15px; font-weight: bold; color: #1e3a8a;">รหัสอ้างอิง: ${escapeHtml_(refNo)}</div>
-        </div>
         <div style="text-align: center; margin-top: 24px;">
           ${safe.openChatUrl ? `<a href="${safe.openChatUrl}" style="display: inline-block; background: #06c755; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin: 4px;">เข้ากลุ่ม LINE OpenChat</a>` : ''}
           ${safe.webUrl ? `<a href="${safe.webUrl}?page=locations" style="display: inline-block; background: #0f766e; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin: 4px;">ดูสถานที่/อาคารแข่งขัน</a>` : ''}
@@ -2313,21 +2305,7 @@ function ensureScoreSheet_() {
 
 function getOperationsData(token) {
   requireSession_(token);
-  const checkins = {};
   const scores = {};
-
-  const cSheet = ensureCheckinSheet_();
-  const cData = cSheet.getDataRange().getDisplayValues();
-  for (let i = 1; i < cData.length; i++) {
-    const key = String(cData[i][0] || "").trim();
-    if (!key) continue;
-    checkins[key] = {
-      refNo: cData[i][1],
-      status: cData[i][7],
-      time: cData[i][8],
-      by: cData[i][9]
-    };
-  }
 
   const sSheet = ensureScoreSheet_();
   const sData = sSheet.getDataRange().getDisplayValues();
@@ -2343,39 +2321,7 @@ function getOperationsData(token) {
     };
   }
 
-  return { checkins: checkins, scores: scores };
-}
-
-function setTeamCheckinStatus(token, payload) {
-  const user = requireSession_(token);
-  payload = payload || {};
-  const sheetName = String(payload.sheetName || "").trim();
-  const rowIndex = Number(payload.rowIndex || 0);
-  if (!sheetName || rowIndex < 2) throw new Error("ข้อมูลทีมไม่ถูกต้อง");
-
-  const key = sheetName + "_" + rowIndex;
-  const refNo = sheetName.substring(0, 3).toUpperCase() + "-" + String(rowIndex).padStart(4, "0");
-  const status = payload.checked ? "เช็กอินแล้ว" : "ยังไม่เช็กอิน";
-  const nowStr = Utilities.formatDate(new Date(), "Asia/Bangkok", "dd/MM/yyyy HH:mm:ss");
-
-  const sheet = ensureCheckinSheet_();
-  const data = sheet.getDataRange().getDisplayValues();
-  const rowValues = [
-    key, refNo, sheetName, rowIndex,
-    safeCellText_(payload.activity, 200),
-    safeCellText_(payload.school, 200),
-    safeCellText_(payload.team, 150),
-    status, nowStr, user.name || user.username
-  ];
-
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0] || "").trim() === key) {
-      sheet.getRange(i + 1, 1, 1, rowValues.length).setValues([rowValues]);
-      return { success: true, key: key, status: status, time: nowStr, by: user.name || user.username };
-    }
-  }
-  sheet.appendRow(rowValues);
-  return { success: true, key: key, status: status, time: nowStr, by: user.name || user.username };
+  return { scores: scores };
 }
 
 function saveTeamScore(token, payload) {
@@ -2778,18 +2724,7 @@ function runFullSystemDiagnostics(token) {
     detail: `${mailNote} • ส่งอัตโนมัติ: ${emailCfg.autoEnabled ? "เปิด" : "ปิด"}`
   });
 
-  // 4. เช็กอินหน้างาน
-  const cSheet = ensureCheckinSheet_();
-  const cCount = Math.max(0, cSheet.getLastRow() - 1);
-  checks.push({
-    key: "checkins",
-    title: "ระบบเช็กอินหน้างาน",
-    status: "pass",
-    summary: `บันทึกเช็กอิน ${cCount} รายการ`,
-    detail: `ชีต "${SHEET_CHECKINS}" พร้อมใช้งาน`
-  });
-
-  // 5. ผลคะแนน & PDF
+  // 4. ผลคะแนน & PDF
   const sSheet = ensureScoreSheet_();
   const sCount = Math.max(0, sSheet.getLastRow() - 1);
   const pubRes = getPublicActivityResults("ALL");
@@ -2839,17 +2774,7 @@ function seedDemoDataAllSystems(token) {
     locationAdded = true;
   }
 
-  // 3. เช็กอินทีมทดสอบ
-  setTeamCheckinStatus(token, {
-    sheetName: regRes.sheetName,
-    rowIndex: regRes.rowIndex,
-    activity: regRes.activity,
-    school: "[TEST] โรงเรียนทดสอบระบบ Open House",
-    team: "[TEST] ทีมทดสอบอัตโนมัติ",
-    checked: true
-  });
-
-  // 4. บันทึกผลคะแนนทดสอบ
+  // 3. บันทึกผลคะแนนทดสอบ
   saveTeamScore(token, {
     sheetName: regRes.sheetName,
     rowIndex: regRes.rowIndex,
@@ -2906,39 +2831,8 @@ function cleanupDemoDataAllSystems(token) {
 
 
 // ============================================================================
-// 16. เช็กอินด่วนด้วย QR / RefNo และเอกสารวันงานสำหรับกรรมการ (PDF)
+// 16. เอกสารวันงานสำหรับกรรมการ (PDF)
 // ============================================================================
-
-function quickCheckinByRefNo(token, refNoInput) {
-  requireSession_(token);
-  const targetRef = String(refNoInput || "").trim().toUpperCase();
-  if (!targetRef) throw new Error("กรุณาระบุหรือสแกนรหัสอ้างอิง (เช่น SCI-0002)");
-
-  const dash = getDashboardData(token);
-  const regs = dash.registrations || [];
-  const found = regs.find(r => {
-    const ref = (String(r.sheetName || "").substring(0, 3).toUpperCase() + "-" + String(r.rowIndex).padStart(4, "0"));
-    return ref === targetRef;
-  });
-  if (!found) throw new Error("ไม่พบข้อมูลทีมสำหรับรหัส " + targetRef);
-
-  const res = setTeamCheckinStatus(token, {
-    sheetName: found.sheetName,
-    rowIndex: found.rowIndex,
-    activity: found.activity || "",
-    school: found.school || "",
-    team: found.team || "",
-    checked: true
-  });
-  return {
-    success: true,
-    refNo: targetRef,
-    school: found.school || "-",
-    team: found.team || "",
-    activity: found.activity || "-",
-    checkin: res
-  };
-}
 
 function exportEventDayFormsPDF(token, activityName) {
   const dash = getDashboardData(token);

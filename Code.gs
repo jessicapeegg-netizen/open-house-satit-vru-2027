@@ -1099,12 +1099,12 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
 
 function getDefaultCertLayout() {
   return {
-    name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 45, size: 38, color: "#1e3a8a", bold: true, align: "center" },
-    award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 55, size: 26, color: "#b45309", bold: true, align: "center" },
-    activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 63, size: 24, color: "#1e293b", bold: false, align: "center" },
-    school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 70, size: 22, color: "#475569", bold: false, align: "center" },
-    certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 88, y: 8, size: 16, color: "#334155", bold: false, align: "right" },
-    logo: { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 15, size: 14 }
+    name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 42, size: 36, maxWidthPct: 58, color: "#1e3a8a", bold: true, align: "center" },
+    award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 52, size: 24, maxWidthPct: 54, color: "#b45309", bold: true, align: "center" },
+    activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 59, size: 22, maxWidthPct: 58, color: "#1e293b", bold: false, align: "center" },
+    school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 66, size: 20, maxWidthPct: 58, color: "#475569", bold: false, align: "center" },
+    certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 8, y: 7, size: 15, maxWidthPct: 35, color: "#334155", bold: false, align: "left" },
+    logo: { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 12, size: 11 }
   };
 }
 

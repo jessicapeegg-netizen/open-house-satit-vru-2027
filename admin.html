@@ -422,12 +422,24 @@
                     <input type="checkbox" id="fieldBold" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600" /> ตัวหนา (Bold)
                   </label>
                 </div>
+                <div id="fieldMaxWidthWrap" class="col-span-2">
+                  <div class="flex items-center justify-between text-slate-500">
+                    <span>ความกว้างกรอบข้อความสูงสุด (%)</span>
+                    <span class="text-[10px] text-slate-400">ป้องกันข้อความล้นทับกราฟิกซ้าย-ขวา</span>
+                  </div>
+                  <input type="number" id="fieldMaxWidth" min="20" max="95" step="1" oninput="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5" />
+                </div>
               </div>
             </div>
 
-            <button onclick="saveCertConfigToServer()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow-sm transition">
-              <i class="fa-solid fa-floppy-disk"></i> บันทึกแม่แบบและตำแหน่ง
-            </button>
+            <div class="space-y-2">
+              <button onclick="saveCertConfigToServer()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow-sm transition">
+                <i class="fa-solid fa-floppy-disk"></i> บันทึกแม่แบบและตำแหน่ง
+              </button>
+              <button type="button" onclick="resetDefaultCertLayout()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition">
+                <i class="fa-solid fa-rotate-left"></i> รีเซ็ตตำแหน่งมาตรฐาน VRU
+              </button>
+            </div>
           </div>
 
           <!-- Interactive Canvas Preview -->
@@ -1753,6 +1765,7 @@
       document.getElementById("fieldColorWrap").classList.toggle("hidden", isLogo);
       document.getElementById("fieldAlignWrap").classList.toggle("hidden", isLogo);
       document.getElementById("fieldBoldWrap").classList.toggle("hidden", isLogo);
+      document.getElementById("fieldMaxWidthWrap").classList.toggle("hidden", isLogo);
 
       document.getElementById("fieldShow").checked = !!f.show;
       syncFieldShowBadge_(!!f.show);
@@ -1766,6 +1779,7 @@
         document.getElementById("fieldColor").value = f.color || "#1e293b";
         document.getElementById("fieldAlign").value = f.align || "center";
         document.getElementById("fieldBold").checked = !!f.bold;
+        document.getElementById("fieldMaxWidth").value = f.maxWidthPct || 58;
       }
     }
 
@@ -1792,7 +1806,24 @@
         certLayout[key].color = document.getElementById("fieldColor").value;
         certLayout[key].align = document.getElementById("fieldAlign").value;
         certLayout[key].bold = document.getElementById("fieldBold").checked;
+        let mw = parseFloat(document.getElementById("fieldMaxWidth").value);
+        if (isNaN(mw) || mw < 20) mw = 58;
+        if (mw > 95) mw = 95;
+        certLayout[key].maxWidthPct = mw;
       }
+      drawDesignerCanvas();
+    }
+
+    function resetDefaultCertLayout() {
+      certLayout = {
+        name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 42, size: 36, maxWidthPct: 58, color: "#1e3a8a", bold: true, align: "center" },
+        award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 52, size: 24, maxWidthPct: 54, color: "#b45309", bold: true, align: "center" },
+        activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 59, size: 22, maxWidthPct: 58, color: "#1e293b", bold: false, align: "center" },
+        school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 66, size: 20, maxWidthPct: 58, color: "#475569", bold: false, align: "center" },
+        certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 8, y: 7, size: 15, maxWidthPct: 35, color: "#334155", bold: false, align: "left" },
+        logo: { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 12, size: 11 }
+      };
+      loadFieldControls();
       drawDesignerCanvas();
     }
 
@@ -1866,15 +1897,21 @@
         const px = (f.x / 100) * w;
         const py = (f.y / 100) * h;
         const fontSize = Math.round(f.size * (w / 1200));
-        drawFittedText(ctx, f.sample, px, py, fontSize, f.bold, f.color, f.align, w * 0.9);
+        const maxW = ((f.maxWidthPct || 58) / 100) * w;
+        drawFittedText(ctx, f.sample, px, py, fontSize, f.bold, f.color, f.align, maxW);
 
         if (key === activeKey) {
           ctx.save();
           ctx.strokeStyle = "#9333ea";
-          ctx.lineWidth = 2;
+          ctx.lineWidth = Math.max(2, Math.round(w / 500));
           ctx.beginPath();
-          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.arc(px, py, Math.max(6, Math.round(w / 180)), 0, Math.PI * 2);
           ctx.stroke();
+          // Show safe-width guide around the active text field
+          const boxH = Math.max(fontSize * 1.4, 24);
+          const boxX = f.align === 'left' ? px : (f.align === 'right' ? px - maxW : px - maxW / 2);
+          ctx.setLineDash([6, 6]);
+          ctx.strokeRect(boxX, py - boxH / 2, maxW, boxH);
           ctx.restore();
         }
       });

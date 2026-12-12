@@ -2668,22 +2668,43 @@
       });
     }
 
+    const VRU_BUILDING_ROOMS_ = {
+      "อาคาร 1 (โซนขวา)": ["ชั้น 1 ห้อง 111", "ชั้น 1 ห้อง 112", "ชั้น 1 ห้อง 113", "ชั้น 1 ห้อง 114", "ชั้น 1 ห้อง 115", "ชั้น 1 ห้องสมุด", "ชั้น 1 ห้องวิชาการ 2 (ปกครอง)", "ชั้น 1 ห้องหมวดภาษาต่างประเทศ", "ชั้น 1 ห้องพยาบาล"],
+      "อาคาร 2 (โซนบน)": ["ชั้น 2 ห้องดนตรีสากล", "ชั้น 2 ห้อง 216 (ม.6/4)", "ชั้น 2 ห้อง 215 (ม.5/3)", "ชั้น 2 ห้อง 214 (ม.4/3)", "ชั้น 2 ห้อง 213 (ม.3/5)", "ชั้น 2 ห้อง 212 (ม.3/6)", "ชั้น 2 ห้อง 211"],
+      "อาคาร 3 (วิทย์-คอมฯ)": ["ชั้น 1 ห้อง 1", "ชั้น 1 ห้อง 2", "ชั้น 1 ห้อง 3", "ชั้น 1 ห้อง 4", "ชั้น 2 ห้อง 1", "ชั้น 2 ห้อง 2", "ชั้น 2 ห้อง 3", "ชั้น 2 ห้อง 4", "ชั้น 3 ห้อง 1", "ชั้น 3 ห้อง 2", "ชั้น 3 ห้อง 3", "ชั้น 3 ห้อง 4"],
+      "อาคาร 4 (โซนซ้าย)": ["ชั้น 1 ห้องดนตรีไทย", "ชั้น 1 ห้อง 412 (ม.6/6)", "ชั้น 1 ห้อง 411 (ม.6/5)", "ชั้น 1 ห้องวิชาการ", "ชั้น 2 ห้อง 423 (ม.5/5)", "ชั้น 2 ห้อง 422 (ม.4/6)", "ชั้น 2 ห้อง 421 (ม.4/5)", "ชั้น 2 หมวดสังคม", "ชั้น 2 ห้อง Active Learning", "ชั้น 3 ห้อง 435 (ม.5/6)", "ชั้น 3 หมวดศิลปะ", "ชั้น 3 ห้อง 434 (ม.4/2)", "ชั้น 3 ห้อง 433 (ม.5/2)", "ชั้น 3 ห้อง 432 (ม.4/4)", "ชั้น 3 ห้อง 431 (ม.5/4)"],
+      "โดมสนามฟุตซอล": ["ลานกิจกรรม / เวทีกลาง (โดมสนามฟุตซอล)", "จุดลงทะเบียน & ประชาสัมพันธ์"],
+      "หอประชุม 4 / สหการ": ["หอประชุม 4", "สหการโรงเรียน"]
+    };
+
+    function updateLocRoomSuggestions_() {
+      const bVal = (document.getElementById("locBuilding") && document.getElementById("locBuilding").value.trim()) || "";
+      const dl = document.getElementById("locRoomSuggestions");
+      if (!dl) return;
+      const matchedKey = Object.keys(VRU_BUILDING_ROOMS_).find(k => k === bVal || k.includes(bVal) && bVal.length >= 4);
+      const list = matchedKey ? VRU_BUILDING_ROOMS_[matchedKey] : Object.values(VRU_BUILDING_ROOMS_).flat();
+      dl.innerHTML = list.map(r => `<option value="${escapeHtml(r)}"></option>`).join("");
+    }
+
     function openLocationFormModal(rowIndex, prefillMapUrl) {
       const item = rowIndex ? adminLocationsList.find(x => Number(x.rowIndex) === Number(rowIndex)) : null;
       const sourceActs = (adminActivitiesCache && adminActivitiesCache.length)
         ? adminActivitiesCache
         : ((dashboardData && dashboardData.byActivity) || []);
       const actOptions = sourceActs.map(a => `<option value="${escapeHtml(a["ชื่อกิจกรรม"] || a.activity || a.name || "")}"></option>`).join("");
+      const buildingOptions = Object.keys(VRU_BUILDING_ROOMS_).map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
       const initialMap = item ? (item.mapUrl || "") : (prefillMapUrl || "");
       Swal.fire({
         title: item ? 'แก้ไขข้อมูลสถานที่ / อาคาร' : 'เพิ่มสถานที่ / อาคารแข่งขัน',
         width: 600,
         html: `
           <div class="text-left space-y-2.5 text-sm">
-            <div><label class="text-xs font-semibold text-slate-600">ชื่ออาคาร *</label>
-              <input id="locBuilding" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เช่น อาคาร 100 ปี สมเด็จพระศรีนครินทร์" value="${escapeHtml(item ? item.building : '')}"></div>
+            <div><label class="text-xs font-semibold text-slate-600">ชื่ออาคาร / โซน *</label>
+              <input id="locBuilding" list="locBuildingSuggestions" oninput="updateLocRoomSuggestions_()" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เลือกหรือพิมพ์ เช่น อาคาร 4 (โซนซ้าย)" value="${escapeHtml(item ? item.building : '')}">
+              <datalist id="locBuildingSuggestions">${buildingOptions}</datalist></div>
             <div><label class="text-xs font-semibold text-slate-600">ชั้น / ห้องแข่งขัน</label>
-              <input id="locRoom" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เช่น ชั้น 3 ห้อง 302" value="${escapeHtml(item ? item.room : '')}"></div>
+              <input id="locRoom" list="locRoomSuggestions" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เลือกหรือพิมพ์ เช่น ชั้น 2 ห้อง 421" value="${escapeHtml(item ? item.room : '')}">
+              <datalist id="locRoomSuggestions"></datalist></div>
             <div><label class="text-xs font-semibold text-slate-600">กิจกรรมที่จัดแข่งขัน</label>
               <input id="locActivity" list="locActivitySuggestions" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="เลือกหรือพิมพ์ชื่อกิจกรรม" value="${escapeHtml(item ? item.activity : '')}">
               <datalist id="locActivitySuggestions">${actOptions}</datalist></div>
@@ -2700,6 +2721,7 @@
             </div>
           </div>`,
         didOpen: () => {
+          updateLocRoomSuggestions_();
           if (initialMap) previewModalGoogleMap();
         },
         showCancelButton: true,

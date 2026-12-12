@@ -34,7 +34,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
   <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-teal-700 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-[1440px] mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="h-12 w-12 rounded-full bg-white p-1 object-contain shadow">
         <div>
@@ -48,11 +48,11 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow space-y-6">
-    <!-- Interactive 3-Level Wayfinder -->
-    <section id="wayfinderSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+  <main class="max-w-[1440px] mx-auto px-4 py-6 w-full flex-grow space-y-6">
+    <!-- Interactive 3-Level Wayfinder + Top-Right Locations List -->
+    <section id="wayfinderSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
       <!-- Left: Search & Quick Pick -->
-      <div class="lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+      <div class="lg:col-span-3 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
@@ -95,8 +95,8 @@
         </div>
       </div>
 
-      <!-- Right: Interactive 3-Level Map -->
-      <div class="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-3">
+      <!-- Center: Interactive 3-Level Map -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="text-[11px] text-slate-400 font-medium">ผังโรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</div>
@@ -141,27 +141,23 @@
           <span>คลิกที่อาคารหรือห้องบนผังเพื่อดูรายละเอียดได้ทันที</span>
         </div>
       </div>
-    </section>
-
-    <!-- Existing Google Sheets Locations Section -->
-    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
-          <i class="fa-solid fa-list-ul text-blue-700"></i> รายการสถานที่แข่งขันทั้งหมด
-        </h2>
-        <span id="countLabel" class="text-xs sm:text-sm text-slate-500 font-medium">กำลังโหลดข้อมูล...</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="relative flex-grow min-w-[240px]">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input id="searchInput" type="text" oninput="renderLocations()" placeholder="ค้นหาชื่อกิจกรรม, อาคาร, ห้องแข่งขัน หรือเวลา..."
-            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 outline-none">
+      <!-- Top-Right: All Competition Locations -->
+      <div class="lg:col-span-3 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-list-ul text-blue-700"></i> รายการสถานที่แข่งขันทั้งหมด
+          </h2>
+          <span id="countLabel" class="text-[11px] text-teal-700 font-semibold whitespace-nowrap">กำลังโหลด...</span>
         </div>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input id="searchInput" type="text" oninput="renderLocations()" placeholder="ค้นหากิจกรรม, อาคาร, ห้อง..."
+            class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 outline-none">
+        </div>
+        <div id="buildingChips" class="flex flex-wrap gap-1.5"></div>
+        <div id="locationsGrid" class="flex-grow max-h-[430px] overflow-y-auto space-y-2.5 pr-1"></div>
       </div>
-      <div id="buildingChips" class="flex flex-wrap gap-2"></div>
     </section>
-
-    <section id="locationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
 
     <!-- Embedded School Google Map (Fixed School Pin) -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
@@ -683,7 +679,7 @@
 
     function loadLocations() {
       const grid = document.getElementById("locationsGrid");
-      grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">กำลังโหลดข้อมูลสถานที่แข่งขัน...</div>';
+      grid.innerHTML = '<div class="bg-slate-50 rounded-xl p-6 text-center text-xs text-slate-400 border border-slate-200">กำลังโหลดข้อมูลสถานที่แข่งขัน...</div>';
 
       const hasGas = typeof google !== "undefined" && google.script && google.script.run;
       if (!hasGas) {
@@ -746,38 +742,29 @@
       document.getElementById("countLabel").textContent = `พบ ${filtered.length} สถานที่`;
       const grid = document.getElementById("locationsGrid");
       if (!filtered.length) {
-        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">ยังไม่มีข้อมูลสถานที่ที่ตรงกับเงื่อนไข</div>';
+        grid.innerHTML = '<div class="bg-slate-50 rounded-xl p-6 text-center text-xs text-slate-400 border border-slate-200">ยังไม่มีข้อมูลสถานที่ที่ตรงกับเงื่อนไข</div>';
         return;
       }
 
       grid.innerHTML = filtered.map((loc, idx) => {
         const origIdx = allLocations.indexOf(loc);
-        const embedUrl = buildEmbedMapUrl(loc.mapUrl);
-        const mapBtn = `
-          <div class="mt-3 flex flex-wrap gap-2">
-            <button type="button" onclick="event.stopPropagation(); focusLocationOnMap(${origIdx})" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">
-              <i class="fa-solid fa-route"></i> ดูบนผังโรงเรียน
-            </button>
-            ${loc.mapUrl ? `<a href="${escapeHtml(loc.mapUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition shadow-sm"><i class="fa-solid fa-map-location-dot"></i> Maps</a>` : ''}
-            ${embedUrl ? `<button type="button" onclick="event.stopPropagation(); toggleInlineMap(${idx}, '${escapeHtml(embedUrl).replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-eye"></i></button>` : ''}
-          </div>
-          ${embedUrl ? `<div id="inlineMap-${idx}" onclick="event.stopPropagation()" class="hidden mt-3 rounded-xl overflow-hidden border border-slate-200"></div>` : ''}`;
         return `
-          <article onclick="focusLocationOnMap(${origIdx})" title="คลิกเพื่อแสดงตำแหน่งบนแผนผังโรงเรียน" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-teal-400 hover:ring-2 hover:ring-teal-100 cursor-pointer transition flex flex-col justify-between">
-            <div class="space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-semibold">
-                  <i class="fa-solid fa-building"></i> ${escapeHtml(loc.building || "-")}
-                </span>
-                ${loc.code ? `<span class="text-[11px] font-mono text-slate-400">${escapeHtml(loc.code)}</span>` : ''}
-              </div>
-              <h2 class="font-bold text-slate-800 text-base leading-snug">${escapeHtml(loc.activity || "กิจกรรมทั่วไป")}</h2>
-              <div class="text-xs text-slate-600 space-y-1">
-                ${loc.room ? `<p><i class="fa-solid fa-door-open text-blue-600 w-4"></i> <strong>ห้อง/ชั้น:</strong> ${escapeHtml(loc.room)}</p>` : ''}
-                ${loc.note ? `<p><i class="fa-regular fa-clock text-amber-600 w-4"></i> <strong>เวลา/หมายเหตุ:</strong> ${escapeHtml(loc.note)}</p>` : ''}
-              </div>
+          <article onclick="focusLocationOnMap(${origIdx})" title="คลิกเพื่อแสดงตำแหน่งบนแผนผังโรงเรียน" class="bg-slate-50 hover:bg-white rounded-xl p-3 border border-slate-200 hover:border-teal-400 hover:shadow-sm cursor-pointer transition space-y-1.5">
+            <div class="flex items-start justify-between gap-1.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[11px] font-semibold">
+                <i class="fa-solid fa-building"></i> ${escapeHtml(loc.building || "-")}
+              </span>
+              ${loc.code ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtml(loc.code)}</span>` : ''}
             </div>
-            ${mapBtn}
+            <h3 class="font-bold text-slate-800 text-xs leading-snug">${escapeHtml(loc.activity || "กิจกรรมทั่วไป")}</h3>
+            <div class="text-[11px] text-slate-600 space-y-0.5">
+              ${loc.room ? `<p><i class="fa-solid fa-door-open text-blue-600 w-3.5"></i> ${escapeHtml(loc.room)}</p>` : ''}
+              ${loc.note ? `<p><i class="fa-regular fa-clock text-amber-600 w-3.5"></i> ${escapeHtml(loc.note)}</p>` : ''}
+            </div>
+            <div class="pt-1 flex items-center justify-between text-[11px] font-semibold text-blue-600">
+              <span><i class="fa-solid fa-route mr-1"></i>คลิกเพื่อดูบนแผนผัง</span>
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </div>
           </article>`;
       }).join("");
     }

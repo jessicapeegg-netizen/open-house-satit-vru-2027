@@ -369,9 +369,25 @@
                 <option value="logo">โลโก้เกียรติบัตร (รูปภาพ)</option>
               </select>
 
+              <!-- Quick Show/Hide All Elements -->
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+                <div class="text-[11px] font-semibold text-slate-500 mb-1.5 flex items-center justify-between">
+                  <span>เปิด/ปิดการแสดงผลแต่ละรายการ</span>
+                  <span class="text-[10px] font-normal text-slate-400">คลิกเพื่อสลับแสดง/ซ่อน</span>
+                </div>
+                <div id="fieldVisibilityGrid" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
               <div class="grid grid-cols-2 gap-2 text-xs">
-                <label class="col-span-2 flex items-center gap-2 font-medium">
-                  <input type="checkbox" id="fieldShow" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600" /> <span id="fieldShowLabel">แสดงข้อความนี้บนเกียรติบัตร</span>
+                <label class="col-span-2 flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100 transition">
+                  <span class="flex items-center gap-2 font-semibold text-slate-700">
+                    <i id="fieldShowIcon" class="fa-solid fa-eye text-purple-600"></i>
+                    <span id="fieldShowLabel">แสดงข้อความนี้บนเกียรติบัตร</span>
+                  </span>
+                  <span class="flex items-center gap-2">
+                    <span id="fieldShowStateBadge" class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">แสดง</span>
+                    <input type="checkbox" id="fieldShow" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600 cursor-pointer" />
+                  </span>
                 </label>
                 <div>
                   <span class="text-slate-500">ตำแหน่ง X (%)</span>
@@ -1669,6 +1685,59 @@
       });
     }
 
+    function renderFieldVisibilityChips() {
+      const grid = document.getElementById("fieldVisibilityGrid");
+      if (!grid) return;
+      const items = [
+        { key: "name", short: "ชื่อ-สกุล" },
+        { key: "award", short: "รางวัล/บทบาท" },
+        { key: "activity", short: "รายการแข่งขัน" },
+        { key: "school", short: "โรงเรียน" },
+        { key: "certNo", short: "เลขที่" },
+        { key: "logo", short: "โลโก้" }
+      ];
+      const activeKey = document.getElementById("activeFieldSelect").value;
+      grid.innerHTML = "";
+      items.forEach(item => {
+        const f = certLayout[item.key];
+        if (!f) return;
+        const isShown = !!f.show;
+        const isActive = item.key === activeKey;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition " +
+          (isShown
+            ? "bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100"
+            : "bg-white text-slate-400 border-slate-200 line-through hover:bg-slate-100") +
+          (isActive ? " ring-2 ring-purple-400" : "");
+        btn.innerHTML = `<i class="fa-solid ${isShown ? 'fa-eye text-purple-600' : 'fa-eye-slash text-slate-400'}"></i><span>${item.short}</span>`;
+        btn.onclick = () => {
+          certLayout[item.key].show = !certLayout[item.key].show;
+          if (item.key === document.getElementById("activeFieldSelect").value) {
+            loadFieldControls();
+          } else {
+            renderFieldVisibilityChips();
+          }
+          drawDesignerCanvas();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function syncFieldShowBadge_(isShown) {
+      const badge = document.getElementById("fieldShowStateBadge");
+      const icon = document.getElementById("fieldShowIcon");
+      if (badge) {
+        badge.textContent = isShown ? "แสดง" : "ไม่แสดง";
+        badge.className = isShown
+          ? "text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full"
+          : "text-[11px] font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded-full";
+      }
+      if (icon) {
+        icon.className = isShown ? "fa-solid fa-eye text-purple-600" : "fa-solid fa-eye-slash text-slate-400";
+      }
+    }
+
     function loadFieldControls() {
       const key = document.getElementById("activeFieldSelect").value;
       if (key === 'logo' && !certLayout.logo) {
@@ -1685,7 +1754,9 @@
       document.getElementById("fieldAlignWrap").classList.toggle("hidden", isLogo);
       document.getElementById("fieldBoldWrap").classList.toggle("hidden", isLogo);
 
-      document.getElementById("fieldShow").checked = f.show;
+      document.getElementById("fieldShow").checked = !!f.show;
+      syncFieldShowBadge_(!!f.show);
+      renderFieldVisibilityChips();
       document.getElementById("fieldX").value = f.x;
       document.getElementById("fieldY").value = f.y;
       document.getElementById("fieldSize").value = f.size;
@@ -1703,6 +1774,8 @@
       if (!certLayout[key]) return;
       const isLogo = key === 'logo';
       certLayout[key].show = document.getElementById("fieldShow").checked;
+      syncFieldShowBadge_(certLayout[key].show);
+      renderFieldVisibilityChips();
       certLayout[key].x = parseFloat(document.getElementById("fieldX").value) || 0;
       certLayout[key].y = parseFloat(document.getElementById("fieldY").value) || 0;
       if (isLogo) {

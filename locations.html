@@ -615,7 +615,7 @@
 
         rowRooms.forEach((rm, c) => {
           const rx = rowStartX + c * (cardW + gap);
-          const isTarget = activeRoomId && rm.id.toLowerCase() === activeRoomId.toLowerCase();
+          const isTarget = !rm.util && activeRoomId && rm.id.toLowerCase() === activeRoomId.toLowerCase();
           if (isTarget) targetRect = { x: rx, y: ry, w: cardW, h: cardH };
 
           const fill = isTarget ? "#fef08a" : (rm.util ? "#e0f2fe" : "#ffffff");
@@ -626,8 +626,11 @@
           const stairSteps = rm.stairs
             ? `<path d="M ${rx + 28} ${ry + 122} L ${rx + 48} ${ry + 122} L ${rx + 48} ${ry + 108} L ${rx + 68} ${ry + 108} L ${rx + 68} ${ry + 94} L ${rx + 88} ${ry + 94} L ${rx + 88} ${ry + 80} L ${rx + 108} ${ry + 80}" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />`
             : '';
+          const clickAttr = rm.util
+            ? ''
+            : `onclick="activeRoomId='${escapeHtml(rm.id).replace(/'/g, "\\'")}';activeTargetTitle='${escapeHtml(rm.label).replace(/'/g, "\\'")}';renderMapSvg();renderQuickRoomList();"`;
           roomsSvg += `
-            <g class="map-building ${isTarget ? 'target-room-glow' : ''}" onclick="activeRoomId='${escapeHtml(rm.id).replace(/'/g, "\\'")}';activeTargetTitle='${escapeHtml(rm.label).replace(/'/g, "\\'")}';renderMapSvg();renderQuickRoomList();">
+            <g class="${rm.util ? '' : 'map-building'} ${isTarget ? 'target-room-glow' : ''}" ${clickAttr}>
               <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 4 : 2.5}" rx="12" />
               <rect x="${rx + badgePad}" y="${ry + 16}" width="${cardW - badgePad * 2}" height="32" fill="${isTarget ? '#f59e0b' : (rm.util ? '#7dd3fc' : '#facc15')}" rx="6" />
               <text x="${rx + cardW / 2}" y="${ry + 37}" text-anchor="middle" fill="#1e293b" font-size="${idFontSize}" font-weight="bold">${escapeHtml(rm.id)}</text>

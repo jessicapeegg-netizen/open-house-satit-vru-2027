@@ -226,23 +226,30 @@
       },
       b3: {
         id: "b3", name: "อาคาร 3 (วิทย์-คอมฯ)", short: "อาคาร 3", color: "#0d9488",
+        singleRow: true,
         box: { x: 445, y: 165, w: 335, h: 175 },
         route: "M 425 500 L 425 360 L 610 360 L 610 340",
         floors: {
           "3": [
-            { id: "เคมี", label: "Lab วิทย์ (เคมี)" }, { id: "331", label: "331 (ม.3/1)" },
-            { id: "332", label: "332 (ม.3/2)" }, { id: "333", label: "333 (ม.3/8)" },
-            { id: "คอม2", label: "Lab คอมพิวเตอร์ 2" }
+            { id: "ชั้น3-ห้อง1", label: "รอใส่ห้อง" },
+            { id: "ชั้น3-ห้อง2", label: "รอใส่ห้อง" },
+            { id: "ชั้น3-ห้อง3", label: "รอใส่ห้อง" },
+            { id: "บันได", label: "บันได", util: true, stairs: true },
+            { id: "ชั้น3-ห้อง4", label: "รอใส่ห้อง" }
           ],
           "2": [
-            { id: "วิทย์ทั่วไป2", label: "Lab วิทย์ทั่วไป" }, { id: "321", label: "321 (ม.3/7)" },
-            { id: "322", label: "322 (ม.4/1)" }, { id: "323", label: "323 (ม.5/1)" },
-            { id: "คอม1", label: "Lab คอมพิวเตอร์ 1" }
+            { id: "ชั้น2-ห้อง1", label: "รอใส่ห้อง" },
+            { id: "ชั้น2-ห้อง2", label: "รอใส่ห้อง" },
+            { id: "ชั้น2-ห้อง3", label: "รอใส่ห้อง" },
+            { id: "บันได", label: "บันได", util: true, stairs: true },
+            { id: "ชั้น2-ห้อง4", label: "รอใส่ห้อง" }
           ],
           "1": [
-            { id: "วิทย์ทั่วไป1", label: "Lab วิทย์ทั่วไป" }, { id: "311", label: "311 (ม.6/1)" },
-            { id: "312", label: "312 (ม.6/2)" }, { id: "313", label: "313 (ม.6/3)" },
-            { id: "STEM", label: "ห้อง STEM Robotic" }
+            { id: "ชั้น1-ห้อง1", label: "รอใส่ห้อง" },
+            { id: "ชั้น1-ห้อง2", label: "รอใส่ห้อง" },
+            { id: "ชั้น1-ห้อง3", label: "รอใส่ห้อง" },
+            { id: "บันได", label: "บันได", util: true, stairs: true },
+            { id: "ชั้น1-ห้อง4", label: "รอใส่ห้อง" }
           ]
         }
       },
@@ -339,12 +346,12 @@
         }
       }
       if (/อาคาร\s*4|ศิลปะ|ดนตรีไทย|active\s*learning|วิชาการ/.test(hay)) return { bId: "b4", floor: "1", roomId: "411" };
-      if (/อาคาร\s*3|คอมพิวเตอร์|เคมี|วิทย์|stem|robot/.test(hay)) return { bId: "b3", floor: "1", roomId: "STEM" };
+      if (/อาคาร\s*3|คอมพิวเตอร์|เคมี|วิทย์|stem|robot/.test(hay)) return { bId: "b3", floor: "1", roomId: "ชั้น1-ห้อง1" };
       if (/อาคาร\s*2|ดนตรีสากล/.test(hay)) return { bId: "b2", floor: "2", roomId: "211" };
       if (/อาคาร\s*1|ห้องสมุด|ภาษาต่างประเทศ|พยาบาล|วิชาการ\s*2|ปกครอง/.test(hay)) return { bId: "b1", floor: "1", roomId: "111" };
       if (/โดม|ฟุตซอล|เวที/.test(hay)) return { bId: "dome", floor: "1", roomId: "โดมสนามฟุตซอล" };
       if (/หอประชุม|สหการ/.test(hay)) return { bId: "hall4", floor: "1", roomId: "หอประชุม4" };
-      return { bId: "b3", floor: "1", roomId: "STEM" };
+      return { bId: "b3", floor: "1", roomId: "ชั้น1-ห้อง1" };
     }
 
     function buildWayfinderItems() {
@@ -616,12 +623,15 @@
           const badgePad = cardW < 160 ? 8 : 18;
           const idFontSize = cardW < 160 ? 12 : 14;
           const lblFontSize = cardW < 160 ? 10.5 : 12;
+          const stairSteps = rm.stairs
+            ? `<path d="M ${rx + 28} ${ry + 122} L ${rx + 48} ${ry + 122} L ${rx + 48} ${ry + 108} L ${rx + 68} ${ry + 108} L ${rx + 68} ${ry + 94} L ${rx + 88} ${ry + 94} L ${rx + 88} ${ry + 80} L ${rx + 108} ${ry + 80}" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />`
+            : '';
           roomsSvg += `
             <g class="map-building ${isTarget ? 'target-room-glow' : ''}" onclick="activeRoomId='${escapeHtml(rm.id).replace(/'/g, "\\'")}';activeTargetTitle='${escapeHtml(rm.label).replace(/'/g, "\\'")}';renderMapSvg();renderQuickRoomList();">
               <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 4 : 2.5}" rx="12" />
               <rect x="${rx + badgePad}" y="${ry + 16}" width="${cardW - badgePad * 2}" height="32" fill="${isTarget ? '#f59e0b' : (rm.util ? '#7dd3fc' : '#facc15')}" rx="6" />
               <text x="${rx + cardW / 2}" y="${ry + 37}" text-anchor="middle" fill="#1e293b" font-size="${idFontSize}" font-weight="bold">${escapeHtml(rm.id)}</text>
-              <text x="${rx + cardW / 2}" y="${ry + 82}" text-anchor="middle" fill="#334155" font-size="${lblFontSize}" font-weight="600">${escapeHtml(rm.label)}</text>
+              ${rm.stairs ? stairSteps : `<text x="${rx + cardW / 2}" y="${ry + 82}" text-anchor="middle" fill="#334155" font-size="${lblFontSize}" font-weight="600">${escapeHtml(rm.label)}</text>`}
               ${isTarget ? `<text x="${rx + cardW / 2}" y="${ry + 112}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">★ ห้องเป้าหมาย</text>` : ''}
             </g>`;
         });

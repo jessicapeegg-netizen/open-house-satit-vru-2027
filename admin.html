@@ -619,30 +619,17 @@
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-map text-emerald-600"></i> แผนที่ Google Maps (ค้นหา / ตั้งค่าพิกัด / เพิ่ม-แก้ไขจากแผนที่)</h4>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="useGpsOnAdminMap()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                <i class="fa-solid fa-location-crosshairs"></i> ใช้พิกัด GPS ปัจจุบัน
-              </button>
-              <button type="button" onclick="openLocationFormModal(0, currentAdminMapUrl)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-                <i class="fa-solid fa-plus"></i> เพิ่มสถานที่จากพิกัดนี้
-              </button>
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-map text-emerald-600"></i> แผนที่ Google Maps (ปักหมุดสถานที่จัดงาน ณ โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ)</h4>
+              <p class="text-[11px] text-slate-500">ใช้หมุดโรงเรียนเป็นหลัก ส่วนอาคาร/ห้องแข่งขันใช้ระบบแผนผังโรงเรียนที่สร้างไว้</p>
             </div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <input type="text" id="adminMapSearchInput" onkeydown="if(event.key==='Enter')searchAdminGoogleMap()" placeholder="พิมพ์ชื่ออาคาร, โรงเรียน, หรือพิกัด เช่น 14.1327,100.6166"
-              value="โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์"
-              class="flex-grow min-w-[220px] px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none">
-            <button type="button" onclick="searchAdminGoogleMap()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
-              <i class="fa-solid fa-magnifying-glass-location"></i> ค้นหาบนแผนที่
-            </button>
+            <a href="https://maps.google.com/?cid=15619535060902422435&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAFKgTjoIYz" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-up-right-from-square"></i> เปิดใน Google Maps
+            </a>
           </div>
           <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-            <iframe id="adminLiveMapFrame" src="https://maps.google.com/maps?q=14.1327,100.6166&output=embed" class="w-full h-64 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          </div>
-          <div class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
-            <span>ลิงก์พิกัดที่เลือก: <code id="adminMapCurrentUrlLabel" class="text-blue-700 font-mono">https://maps.google.com/?q=14.1327,100.6166</code></span>
-            <span>คลิก "ดูบนแผนที่" ในตารางด้านล่างเพื่อตรวจเช็กหมุดของแต่ละอาคารได้ทันที</span>
+            <iframe id="adminLiveMapFrame" src="https://maps.google.com/maps?cid=15619535060902422435&output=embed" class="w-full h-64 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div>
         </div>
 
@@ -2523,15 +2510,24 @@
         .syncScoresToCertificates(authToken, act);
     }
 
+    const FIXED_SCHOOL_MAP_URL = "https://maps.google.com/?cid=15619535060902422435&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAFKgTjoIYz";
+    const FIXED_SCHOOL_EMBED_URL = "https://maps.google.com/maps?cid=15619535060902422435&output=embed";
     let adminLocationsList = [];
-    let currentAdminMapUrl = "https://maps.google.com/?q=14.1327,100.6166";
+    let currentAdminMapUrl = FIXED_SCHOOL_MAP_URL;
 
     function buildGoogleEmbedFromInput(raw) {
       const val = String(raw || "").trim();
-      if (!val) return { mapUrl: "https://maps.google.com/?q=14.1327,100.6166", embedUrl: "https://maps.google.com/maps?q=14.1327,100.6166&output=embed" };
+      if (!val) return { mapUrl: FIXED_SCHOOL_MAP_URL, embedUrl: FIXED_SCHOOL_EMBED_URL };
       try {
         if (new RegExp("^https?://", "i").test(val)) {
           const u = new URL(val);
+          const cid = u.searchParams.get("cid");
+          if (cid) {
+            return {
+              mapUrl: val,
+              embedUrl: "https://maps.google.com/maps?cid=" + encodeURIComponent(cid) + "&output=embed"
+            };
+          }
           const q = u.searchParams.get("q") || u.searchParams.get("query");
           if (q) {
             return {
@@ -2541,7 +2537,7 @@
           }
           return {
             mapUrl: val,
-            embedUrl: "https://maps.google.com/maps?q=" + encodeURIComponent(val) + "&output=embed"
+            embedUrl: FIXED_SCHOOL_EMBED_URL
           };
         }
       } catch (e) {}
@@ -2693,7 +2689,7 @@
         : ((dashboardData && dashboardData.byActivity) || []);
       const actOptions = sourceActs.map(a => `<option value="${escapeHtml(a["ชื่อกิจกรรม"] || a.activity || a.name || "")}"></option>`).join("");
       const buildingOptions = Object.keys(VRU_BUILDING_ROOMS_).map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
-      const initialMap = item ? (item.mapUrl || "") : (prefillMapUrl || "");
+      const initialMap = (item && item.mapUrl) ? item.mapUrl : (prefillMapUrl || FIXED_SCHOOL_MAP_URL);
       Swal.fire({
         title: item ? 'แก้ไขข้อมูลสถานที่ / อาคาร' : 'เพิ่มสถานที่ / อาคารแข่งขัน',
         width: 600,

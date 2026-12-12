@@ -293,21 +293,6 @@
             { id: "หอประชุม4", label: "หอประชุม 4" }
           ]
         }
-      },
-      sci: {
-        id: "sci", name: "ตึกเรียนรวมวิทย์ (ม.1–3)", short: "ตึกเรียนรวมวิทย์", color: "#059669",
-        box: { x: 40, y: 40, w: 310, h: 100 },
-        route: "M 425 500 L 425 152 L 200 152 L 200 140",
-        floors: {
-          "1": [
-            { id: "ม.1/2", label: "ม.1/2" }, { id: "ม.2/2", label: "ม.2/2" },
-            { id: "ม.3/2", label: "ม.3/2" }, { id: "ห้องพักครู", label: "ห้องพักครู" },
-            { id: "ม.3/3", label: "ม.3/3" }, { id: "ม.2/3", label: "ม.2/3" }, { id: "ม.1/3", label: "ม.1/3" },
-            { id: "ม.1/1", label: "ม.1/1" }, { id: "ม.2/1", label: "ม.2/1" },
-            { id: "ม.3/1", label: "ม.3/1" }, { id: "ม.3/4", label: "ม.3/4" },
-            { id: "ม.2/4", label: "ม.2/4" }, { id: "ม.1/4", label: "ม.1/4" }
-          ]
-        }
       }
     };
 
@@ -354,7 +339,6 @@
       if (/อาคาร\s*1|ห้องสมุด|ภาษาต่างประเทศ|พยาบาล/.test(hay)) return { bId: "b1", floor: "1", roomId: "111" };
       if (/โดม|ฟุตซอล|เวที/.test(hay)) return { bId: "dome", floor: "1", roomId: "โดมสนามฟุตซอล" };
       if (/หอประชุม|สหการ/.test(hay)) return { bId: "hall4", floor: "1", roomId: "หอประชุม4" };
-      if (/ตึกเรียนรวม|ม\.1|ม\.2|ม\.3/.test(hay)) return { bId: "sci", floor: "1", roomId: "ห้องพักครู" };
       return { bId: "b3", floor: "1", roomId: "STEM" };
     }
 
@@ -402,8 +386,7 @@
         { id: "b2", label: "อาคาร 2" },
         { id: "b1", label: "อาคาร 1" },
         { id: "dome", label: "โดม" },
-        { id: "hall4", label: "หอประชุม 4" },
-        { id: "sci", label: "ตึกเรียนรวมวิทย์" }
+        { id: "hall4", label: "หอประชุม 4" }
       ];
       el.innerHTML = zones.map(z => {
         const active = currentZoneFilter === z.id;
@@ -523,7 +506,9 @@
           <rect x="385" y="476" width="80" height="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" rx="6" />
           <text x="425" y="494" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">ประตูหน้า รร.</text>
 
-          <!-- Canteen 1 (Center) -->
+          <!-- Canteen 1 & 2 -->
+          <rect x="40" y="40" width="310" height="100" fill="#ffedd5" stroke="#fb923c" stroke-width="2" rx="10" />
+          <text x="195" y="95" text-anchor="middle" fill="#9a3412" font-size="16" font-weight="bold">โรงอาหาร 2</text>
           <rect x="378" y="165" width="54" height="175" fill="#ffedd5" stroke="#fb923c" stroke-width="2" rx="8" />
           <text x="405" y="253" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="bold" transform="rotate(-90 405 253)">โรงอาหาร 1</text>
         `;

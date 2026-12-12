@@ -248,14 +248,15 @@
       },
       b2: {
         id: "b2", name: "อาคาร 2 (โซนบน)", short: "อาคาร 2", color: "#7c3aed",
+        singleRow: true,
         box: { x: 375, y: 40, w: 405, h: 100 },
         route: "M 425 500 L 425 152 L 580 152 L 580 140",
         floors: {
           "2": [
-            { id: "ดนตรีสากล", label: "ห้องดนตรีสากล" }, { id: "216", label: "216 (ม.6/4)" },
-            { id: "215", label: "215 (ม.5/3)" }, { id: "214", label: "214 (ม.4/3)" },
-            { id: "213", label: "213 (ม.3/5)" }, { id: "212", label: "212 (ม.3/6)" },
-            { id: "211", label: "211" }
+            { id: "ดนตรีสากล", label: "ดนตรีสากล" }, { id: "216", label: "ม.6/4" },
+            { id: "215", label: "ม.5/3" }, { id: "214", label: "ม.4/3" },
+            { id: "213", label: "ม.3/5" }, { id: "212", label: "ม.3/6" },
+            { id: "211", label: "ห้อง 211" }, { id: "ห้องน้ำ", label: "ห้องน้ำ", util: true }
           ]
         }
       },
@@ -509,9 +510,11 @@
           <rect x="756" y="476" width="44" height="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" rx="6" />
           <text x="778" y="494" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">ประตู 2</text>
 
-          <!-- Canteen 1 & 2 -->
+          <!-- Canteen 1 & 2 & Restroom next to Building 2 -->
           <rect x="40" y="40" width="310" height="100" fill="#ffedd5" stroke="#fb923c" stroke-width="2" rx="10" />
           <text x="195" y="95" text-anchor="middle" fill="#9a3412" font-size="16" font-weight="bold">โรงอาหาร 2</text>
+          <rect x="795" y="40" width="90" height="100" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" rx="10" />
+          <text x="840" y="95" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="bold">ห้องน้ำ</text>
           <rect x="378" y="165" width="54" height="175" fill="#ffedd5" stroke="#fb923c" stroke-width="2" rx="8" />
           <text x="405" y="253" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="bold" transform="rotate(-90 405 253)">โรงอาหาร 1</text>
         `;
@@ -567,12 +570,13 @@
           class="px-2.5 py-1 rounded-lg font-semibold transition ${active ? 'bg-amber-500 text-white' : 'bg-white text-slate-700 border border-amber-200 hover:bg-amber-100'}">ชั้น ${fl}</button>`;
       }).join("");
 
-      const cols = Math.min(4, Math.max(2, Math.ceil(rooms.length / 2)));
-      const cardW = 190;
-      const cardH = 120;
-      const gap = 20;
+      const isSingleRow = !!b.singleRow;
+      const cols = isSingleRow ? rooms.length : Math.min(4, Math.max(2, Math.ceil(rooms.length / 2)));
+      const gap = isSingleRow ? 10 : 20;
+      const cardW = isSingleRow ? Math.floor((820 - (cols - 1) * gap) / cols) : 190;
+      const cardH = isSingleRow ? 145 : 120;
       const startX = (920 - (cols * cardW + (cols - 1) * gap)) / 2;
-      const startY = 110;
+      const startY = isSingleRow ? 140 : 110;
 
       let targetRect = null;
       let roomsSvg = "";
@@ -586,13 +590,16 @@
 
         const fill = isTarget ? "#fef08a" : (rm.util ? "#e0f2fe" : "#ffffff");
         const stroke = isTarget ? "#d97706" : (rm.util ? "#38bdf8" : "#16a34a");
+        const badgePad = isSingleRow ? 8 : 18;
+        const idFontSize = isSingleRow ? 12 : 14;
+        const lblFontSize = isSingleRow ? 11 : 12;
         roomsSvg += `
           <g class="map-building ${isTarget ? 'target-room-glow' : ''}" onclick="activeRoomId='${escapeHtml(rm.id).replace(/'/g, "\\'")}';activeTargetTitle='${escapeHtml(rm.label).replace(/'/g, "\\'")}';renderMapSvg();renderQuickRoomList();">
             <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 4 : 2.5}" rx="12" />
-            <rect x="${rx + 18}" y="${ry + 16}" width="${cardW - 36}" height="32" fill="${isTarget ? '#f59e0b' : '#facc15'}" rx="6" />
-            <text x="${rx + cardW / 2}" y="${ry + 37}" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="bold">${escapeHtml(rm.id)}</text>
-            <text x="${rx + cardW / 2}" y="${ry + 78}" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">${escapeHtml(rm.label)}</text>
-            ${isTarget ? `<text x="${rx + cardW / 2}" y="${ry + 102}" text-anchor="middle" fill="#b45309" font-size="11" font-weight="bold">★ ห้องเป้าหมาย</text>` : ''}
+            <rect x="${rx + badgePad}" y="${ry + 16}" width="${cardW - badgePad * 2}" height="32" fill="${isTarget ? '#f59e0b' : (rm.util ? '#7dd3fc' : '#facc15')}" rx="6" />
+            <text x="${rx + cardW / 2}" y="${ry + 37}" text-anchor="middle" fill="#1e293b" font-size="${idFontSize}" font-weight="bold">${escapeHtml(rm.id)}</text>
+            <text x="${rx + cardW / 2}" y="${ry + 82}" text-anchor="middle" fill="#334155" font-size="${lblFontSize}" font-weight="600">${escapeHtml(rm.label)}</text>
+            ${isTarget ? `<text x="${rx + cardW / 2}" y="${ry + 112}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">★ ห้องเป้าหมาย</text>` : ''}
           </g>`;
       });
 
@@ -604,13 +611,14 @@
         svg.setAttribute("viewBox", "0 0 920 560");
       }
 
+      const corridorY = isSingleRow ? 320 : 250;
       svg.innerHTML = `
         <rect x="0" y="0" width="920" height="560" fill="#f1f5f9" rx="12" />
         <rect x="30" y="30" width="860" height="500" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" rx="14" />
         <rect x="30" y="30" width="860" height="48" fill="${b.color}" rx="14" />
         <text x="460" y="60" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="bold">${escapeHtml(b.name)} — แผนผังห้องชั้น ${escapeHtml(activeFloor)}</text>
-        <line x1="60" y1="250" x2="860" y2="250" stroke="#e2e8f0" stroke-width="22" stroke-linecap="round" />
-        <text x="460" y="254" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">ทางเดินกลางอาคาร (Corridor)</text>
+        <line x1="60" y1="${corridorY}" x2="860" y2="${corridorY}" stroke="#e2e8f0" stroke-width="22" stroke-linecap="round" />
+        <text x="460" y="${corridorY + 4}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">ทางเดินกลางอาคาร (Corridor)</text>
         ${roomsSvg}
       `;
     }

@@ -522,7 +522,7 @@
       <section id="panel-operations" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2 flex-grow w-full lg:w-auto">
-            <input type="text" id="opsSearchInput" oninput="renderOperationsPanels()" placeholder="ค้นหารหัสอ้างอิง (เช่น THA-0002), โรงเรียน, ชื่อทีม..."
+            <input type="text" id="opsSearchInput" oninput="renderOperationsPanels()" placeholder="ค้นหาชื่อนักเรียน, โรงเรียน, ชื่อทีม, รหัสอ้างอิง..."
               class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-72 focus:ring-2 focus:ring-purple-500 outline-none" />
             <select id="opsActivityFilter" onchange="renderOperationsPanels()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none w-full sm:max-w-xs">
               <option value="">ทุกรายการแข่งขัน</option>
@@ -555,7 +555,7 @@
               <table class="w-full text-sm text-left adaptive-table">
                 <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
                   <tr>
-                    <th class="px-4 py-3">โรงเรียน / ชื่อทีม</th>
+                    <th class="px-4 py-3">โรงเรียน / ชื่อทีม / นักเรียน</th>
                     <th class="px-4 py-3">รายการแข่งขัน</th>
                     <th class="px-4 py-3 w-28">คะแนน (0-100)</th>
                     <th class="px-4 py-3">รางวัลที่ได้รับ</th>
@@ -2409,7 +2409,8 @@
         if (act && r.activity !== act) return false;
         if (!kw) return true;
         const refNo = (r.sheetName.substring(0, 3).toUpperCase() + '-' + String(r.rowIndex).padStart(4, '0')).toLowerCase();
-        return refNo.includes(kw) || r.school.toLowerCase().includes(kw) || r.team.toLowerCase().includes(kw) || r.activity.toLowerCase().includes(kw);
+        const studentStr = (r.students || []).join(' ').toLowerCase();
+        return refNo.includes(kw) || r.school.toLowerCase().includes(kw) || r.team.toLowerCase().includes(kw) || r.activity.toLowerCase().includes(kw) || studentStr.includes(kw);
       });
 
       const jBody = document.getElementById('opsJudgingBody');
@@ -2418,11 +2419,13 @@
       list.slice(0, 150).forEach(r => {
         const key = r.sheetName + '_' + r.rowIndex;
         const sInfo = (opsDataCache.scores && opsDataCache.scores[key]) || {};
+        const studentsList = (r.students || []).filter(Boolean);
         jBody.innerHTML += `
           <tr class="hover:bg-slate-50">
-            <td data-label="โรงเรียน / ทีม" class="px-4 py-3">
+            <td data-label="โรงเรียน / ทีม / นักเรียน" class="px-4 py-3">
               <div class="font-semibold text-slate-800">${escapeHtml(r.school || '-')}</div>
               ${r.team ? `<div class="text-xs text-blue-600">ทีม: ${escapeHtml(r.team)}</div>` : ''}
+              ${studentsList.length ? `<div class="text-xs text-slate-600 mt-1 space-y-0.5">${studentsList.map((st, idx) => `<div><i class="fa-solid fa-user text-[10px] text-slate-400 mr-1"></i>${idx + 1}. ${escapeHtml(st)}</div>`).join('')}</div>` : ''}
             </td>
             <td data-label="รายการ" class="px-4 py-3 text-xs text-slate-700">${escapeHtml(r.activity)}</td>
             <td data-label="คะแนน" class="px-4 py-3">

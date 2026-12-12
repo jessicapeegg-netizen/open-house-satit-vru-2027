@@ -9,16 +9,37 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     body { font-family: 'Kanit', 'Sarabun', sans-serif; }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -36; }
+    }
+    .route-dash {
+      stroke-dasharray: 10 8;
+      animation: dashMove 1.1s linear infinite;
+    }
+    @keyframes pulseRoom {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.7)); }
+      50% { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 1)); }
+    }
+    .target-room-glow {
+      animation: pulseRoom 1.6s ease-in-out infinite;
+    }
+    .map-building {
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .map-building:hover {
+      opacity: 0.92;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
   <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-teal-700 text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="h-12 w-12 rounded-full bg-white p-1 object-contain shadow">
         <div>
           <h1 class="text-lg sm:text-xl font-bold leading-tight">แผนผังและสถานที่แข่งขัน</h1>
-          <p class="text-xs sm:text-sm text-blue-100">Open House Satit VRU 2027 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
+          <p class="text-xs sm:text-sm text-blue-100">Open House Satit VRU 2027 | โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์</p>
         </div>
       </div>
       <a id="backHomeBtn" href="index.html" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium backdrop-blur transition flex items-center gap-2">
@@ -27,15 +48,115 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-grow space-y-5">
+  <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow space-y-6">
+    <!-- Interactive 3-Level Wayfinder -->
+    <section id="wayfinderSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- Left: Search & Quick Pick -->
+      <div class="lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+              <i class="fa-solid fa-route text-teal-600"></i> ค้นหาห้องและเส้นทาง
+            </h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-semibold border border-teal-200">3 ระดับ</span>
+          </div>
+          <p class="text-xs text-slate-500">ดูทางจากประตูหน้าโรงเรียน ไปยังอาคารและห้องแข่งขัน</p>
+
+          <form onsubmit="handleWayfinderSearch(event)" class="flex gap-2">
+            <div class="relative flex-grow">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input id="wayfinderInput" type="text" oninput="renderQuickRoomList()" placeholder="เช่น 412, 331, STEM, หอประชุม, โดม..."
+                class="w-full pl-8 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none">
+            </div>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm whitespace-nowrap transition">
+              พาไปที่ห้อง
+            </button>
+          </form>
+
+          <!-- Zone Filter Pills -->
+          <div id="zoneFilterPills" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- Quick Pick Rooms / Activities -->
+          <div class="border border-slate-200 rounded-xl bg-slate-50 p-2.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold mb-2">
+              <span>เลือกห้อง / จุดแข่งขันด่วน</span>
+              <span id="quickRoomCount" class="text-teal-700"></span>
+            </div>
+            <div id="quickRoomList" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+        </div>
+
+        <div id="selectedTargetInfo" class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 space-y-1">
+          <div class="font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-location-dot text-amber-500"></i>
+            <span id="selectedTargetTitle">ยังไม่ได้เลือกห้องเป้าหมาย</span>
+          </div>
+          <p id="selectedTargetDesc" class="text-[11px] text-blue-700">คลิกเลือกอาคารบนผัง หรือเลือกห้องจากรายการด้านบนเพื่อแสดงเส้นทาง</p>
+        </div>
+      </div>
+
+      <!-- Right: Interactive 3-Level Map -->
+      <div class="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-slate-400 font-medium">ผังโรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</div>
+            <div id="mapBreadcrumb" class="text-sm font-bold text-slate-800 flex flex-wrap items-center gap-1.5">
+              <span>โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ ในพระบรมราชูปถัมภ์</span>
+            </div>
+          </div>
+
+          <!-- 3-Level Zoom Switcher -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+            <button type="button" onclick="setMapLevel('campus')" id="lvlBtn-campus" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white shadow-sm transition">
+              โรงเรียน
+            </button>
+            <button type="button" onclick="setMapLevel('building')" id="lvlBtn-building" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              อาคาร/โซน
+            </button>
+            <button type="button" onclick="setMapLevel('room')" id="lvlBtn-room" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              ห้อง/ชั้น
+            </button>
+          </div>
+        </div>
+
+        <!-- Room Level Controls -->
+        <div id="roomLevelBar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs">
+          <div id="roomFloorTabs" class="flex flex-wrap items-center gap-1.5"></div>
+          <button type="button" onclick="toggleRoomZoom()" id="roomZoomBtn" class="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-semibold hover:bg-amber-100 transition">
+            <i class="fa-solid fa-magnifying-glass-plus"></i> ซูมห้องเป้าหมาย
+          </button>
+        </div>
+
+        <!-- SVG Map Canvas -->
+        <div class="relative bg-slate-100 rounded-xl border border-slate-200 overflow-hidden flex-grow flex items-center justify-center min-h-[340px] sm:min-h-[430px]">
+          <svg id="vruMapSvg" viewBox="0 0 920 560" class="w-full h-auto select-none"></svg>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-teal-600 inline-block"></span> อาคารเป้าหมาย</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> ห้องเป้าหมาย</span>
+            <span class="inline-flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-rose-600 inline-block"></span> เส้นทางจากประตูหน้า รร.</span>
+          </div>
+          <span>คลิกที่อาคารหรือห้องบนผังเพื่อดูรายละเอียดได้ทันที</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Existing Google Sheets Locations Section -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+          <i class="fa-solid fa-list-ul text-blue-700"></i> รายการสถานที่แข่งขันทั้งหมด
+        </h2>
+        <span id="countLabel" class="text-xs sm:text-sm text-slate-500 font-medium">กำลังโหลดข้อมูล...</span>
+      </div>
       <div class="flex flex-wrap items-center gap-3">
         <div class="relative flex-grow min-w-[240px]">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
           <input id="searchInput" type="text" oninput="renderLocations()" placeholder="ค้นหาชื่อกิจกรรม, อาคาร, ห้องแข่งขัน หรือเวลา..."
             class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 outline-none">
         </div>
-        <span id="countLabel" class="text-xs sm:text-sm text-slate-500 font-medium">กำลังโหลดข้อมูล...</span>
       </div>
       <div id="buildingChips" class="flex flex-wrap gap-2"></div>
     </section>
@@ -78,8 +199,128 @@
       })();
     }
 
+    // --- SATIT VRU CAMPUS & ROOM DIRECTORY (Matched to Canva Map + Satellite View) ---
+    const BUILDINGS = {
+      b4: {
+        id: "b4", name: "อาคาร 4 (โซนซ้าย)", short: "อาคาร 4", color: "#2563eb",
+        box: { x: 40, y: 165, w: 325, h: 175 },
+        route: "M 425 500 L 425 415 L 220 415 L 220 340",
+        floors: {
+          "3": [
+            { id: "435", label: "435 (ม.5/6)" }, { id: "ศิลปะ", label: "หมวดศิลปะ" },
+            { id: "434", label: "434 (ม.4/2)" }, { id: "433", label: "433 (ม.5/2)" },
+            { id: "432", label: "432 (ม.4/4)" }, { id: "431", label: "431 (ม.5/4)" }
+          ],
+          "2": [
+            { id: "ห้องน้ำ2", label: "ห้องน้ำ", util: true },
+            { id: "423", label: "423 (ม.5/5)" }, { id: "422", label: "422 (ม.4/6)" },
+            { id: "421", label: "421 (ม.4/5)" }, { id: "สังคม", label: "หมวดสังคม" },
+            { id: "ActiveLearning", label: "Active Learning" }
+          ],
+          "1": [
+            { id: "ห้องน้ำ1", label: "ห้องน้ำ", util: true },
+            { id: "ดนตรีไทย", label: "ห้องดนตรีไทย" }, { id: "412", label: "412 (ม.6/6)" },
+            { id: "411", label: "411 (ม.6/5)" }, { id: "วิชาการ", label: "ห้องวิชาการ" }
+          ]
+        }
+      },
+      b3: {
+        id: "b3", name: "อาคาร 3 (วิทย์-คอมฯ)", short: "อาคาร 3", color: "#0d9488",
+        box: { x: 445, y: 165, w: 335, h: 175 },
+        route: "M 425 500 L 425 360 L 610 360 L 610 340",
+        floors: {
+          "3": [
+            { id: "เคมี", label: "Lab วิทย์ (เคมี)" }, { id: "331", label: "331 (ม.3/1)" },
+            { id: "332", label: "332 (ม.3/2)" }, { id: "333", label: "333 (ม.3/8)" },
+            { id: "คอม2", label: "Lab คอมพิวเตอร์ 2" }
+          ],
+          "2": [
+            { id: "วิทย์ทั่วไป2", label: "Lab วิทย์ทั่วไป" }, { id: "321", label: "321 (ม.3/7)" },
+            { id: "322", label: "322 (ม.4/1)" }, { id: "323", label: "323 (ม.5/1)" },
+            { id: "คอม1", label: "Lab คอมพิวเตอร์ 1" }
+          ],
+          "1": [
+            { id: "วิทย์ทั่วไป1", label: "Lab วิทย์ทั่วไป" }, { id: "311", label: "311 (ม.6/1)" },
+            { id: "312", label: "312 (ม.6/2)" }, { id: "313", label: "313 (ม.6/3)" },
+            { id: "STEM", label: "ห้อง STEM Robotic" }
+          ]
+        }
+      },
+      b2: {
+        id: "b2", name: "อาคาร 2 (โซนบน)", short: "อาคาร 2", color: "#7c3aed",
+        box: { x: 375, y: 40, w: 405, h: 100 },
+        route: "M 425 500 L 425 152 L 580 152 L 580 140",
+        floors: {
+          "2": [
+            { id: "ดนตรีสากล", label: "ห้องดนตรีสากล" }, { id: "216", label: "216 (ม.6/4)" },
+            { id: "215", label: "215 (ม.5/3)" }, { id: "214", label: "214 (ม.4/3)" },
+            { id: "213", label: "213 (ม.3/5)" }, { id: "212", label: "212 (ม.3/6)" },
+            { id: "211", label: "211" }
+          ]
+        }
+      },
+      b1: {
+        id: "b1", name: "อาคาร 1 (โซนขวา)", short: "อาคาร 1", color: "#0284c7",
+        box: { x: 800, y: 165, w: 85, h: 315 },
+        route: "M 425 500 L 425 495 L 775 495 L 775 320 L 800 320",
+        floors: {
+          "1": [
+            { id: "115", label: "115" }, { id: "114", label: "114" },
+            { id: "113", label: "113" }, { id: "112", label: "112" },
+            { id: "111", label: "111" }, { id: "ห้องสมุด", label: "ห้องสมุด" },
+            { id: "ห้องพยาบาล", label: "ห้องพยาบาล" }, { id: "ภาษาต่างประเทศ", label: "หมวดภาษาต่างประเทศ" }
+          ]
+        }
+      },
+      dome: {
+        id: "dome", name: "โดมสนามฟุตซอล", short: "โดมฟุตซอล", color: "#0369a1",
+        box: { x: 475, y: 365, w: 280, h: 115 },
+        route: "M 425 500 L 425 430 L 475 430",
+        floors: {
+          "1": [
+            { id: "โดมสนามฟุตซอล", label: "ลานกิจกรรม / เวทีกลาง (โดมสนามฟุตซอล)" },
+            { id: "จุดลงทะเบียนกลาง", label: "จุดลงทะเบียน & ประชาสัมพันธ์" }
+          ]
+        }
+      },
+      hall4: {
+        id: "hall4", name: "หอประชุม 4 / สหการ", short: "หอประชุม 4", color: "#b45309",
+        box: { x: 40, y: 365, w: 110, h: 115 },
+        route: "M 425 500 L 425 490 L 95 490 L 95 480",
+        floors: {
+          "1": [
+            { id: "สหการ", label: "สหการโรงเรียน" },
+            { id: "หอประชุม4", label: "หอประชุม 4" }
+          ]
+        }
+      },
+      sci: {
+        id: "sci", name: "ตึกเรียนรวมวิทย์ (ม.1–3)", short: "ตึกเรียนรวมวิทย์", color: "#059669",
+        box: { x: 40, y: 40, w: 310, h: 100 },
+        route: "M 425 500 L 425 152 L 200 152 L 200 140",
+        floors: {
+          "1": [
+            { id: "ม.1/2", label: "ม.1/2" }, { id: "ม.2/2", label: "ม.2/2" },
+            { id: "ม.3/2", label: "ม.3/2" }, { id: "ห้องพักครู", label: "ห้องพักครู" },
+            { id: "ม.3/3", label: "ม.3/3" }, { id: "ม.2/3", label: "ม.2/3" }, { id: "ม.1/3", label: "ม.1/3" },
+            { id: "ม.1/1", label: "ม.1/1" }, { id: "ม.2/1", label: "ม.2/1" },
+            { id: "ม.3/1", label: "ม.3/1" }, { id: "ม.3/4", label: "ม.3/4" },
+            { id: "ม.2/4", label: "ม.2/4" }, { id: "ม.1/4", label: "ม.1/4" }
+          ]
+        }
+      }
+    };
+
     let allLocations = [];
     let selectedBuilding = "ALL";
+    let currentZoneFilter = "ALL";
+    let currentMapLevel = "campus"; // campus | building | room
+    let activeBuildingId = "b3";
+    let activeFloor = "1";
+    let activeRoomId = "";
+    let activeTargetTitle = "";
+    let activeTargetNote = "";
+    let roomZoomedIn = false;
 
     function escapeHtml(str) {
       if (!str) return "";
@@ -95,18 +336,307 @@
       }).getWebAppUrl();
     }
 
+    function matchLocationToBuildingAndRoom(loc) {
+      const hay = [loc.building, loc.room, loc.activity, loc.note].join(" ").toLowerCase();
+      for (const bId of Object.keys(BUILDINGS)) {
+        const b = BUILDINGS[bId];
+        for (const fl of Object.keys(b.floors)) {
+          for (const rm of b.floors[fl]) {
+            if (hay.includes(rm.id.toLowerCase()) || hay.includes(rm.label.toLowerCase())) {
+              return { bId, floor: fl, roomId: rm.id };
+            }
+          }
+        }
+      }
+      if (/อาคาร\s*4|ศิลปะ|ดนตรีไทย|active\s*learning|วิชาการ/.test(hay)) return { bId: "b4", floor: "1", roomId: "411" };
+      if (/อาคาร\s*3|คอมพิวเตอร์|เคมี|วิทย์|stem|robot/.test(hay)) return { bId: "b3", floor: "1", roomId: "STEM" };
+      if (/อาคาร\s*2|ดนตรีสากล/.test(hay)) return { bId: "b2", floor: "2", roomId: "211" };
+      if (/อาคาร\s*1|ห้องสมุด|ภาษาต่างประเทศ|พยาบาล/.test(hay)) return { bId: "b1", floor: "1", roomId: "111" };
+      if (/โดม|ฟุตซอล|เวที/.test(hay)) return { bId: "dome", floor: "1", roomId: "โดมสนามฟุตซอล" };
+      if (/หอประชุม|สหการ/.test(hay)) return { bId: "hall4", floor: "1", roomId: "หอประชุม4" };
+      if (/ตึกเรียนรวม|ม\.1|ม\.2|ม\.3/.test(hay)) return { bId: "sci", floor: "1", roomId: "ห้องพักครู" };
+      return { bId: "b3", floor: "1", roomId: "STEM" };
+    }
+
+    function buildWayfinderItems() {
+      const items = [];
+      allLocations.forEach(loc => {
+        const mapped = matchLocationToBuildingAndRoom(loc);
+        items.push({
+          title: loc.activity || loc.room || loc.building,
+          sub: `${loc.building || BUILDINGS[mapped.bId].short}${loc.room ? " · " + loc.room : ""}`,
+          bId: mapped.bId,
+          floor: mapped.floor,
+          roomId: mapped.roomId,
+          note: loc.note || "",
+          isSheet: true
+        });
+      });
+
+      Object.keys(BUILDINGS).forEach(bId => {
+        const b = BUILDINGS[bId];
+        Object.keys(b.floors).forEach(fl => {
+          b.floors[fl].forEach(rm => {
+            if (rm.util) return;
+            items.push({
+              title: rm.label,
+              sub: `${b.short} · ชั้น ${fl}`,
+              bId,
+              floor: fl,
+              roomId: rm.id,
+              note: "",
+              isSheet: false
+            });
+          });
+        });
+      });
+      return items;
+    }
+
+    function renderZoneFilterPills() {
+      const el = document.getElementById("zoneFilterPills");
+      const zones = [
+        { id: "ALL", label: "ทั้งหมด" },
+        { id: "b4", label: "อาคาร 4" },
+        { id: "b3", label: "อาคาร 3" },
+        { id: "b2", label: "อาคาร 2" },
+        { id: "b1", label: "อาคาร 1" },
+        { id: "dome", label: "โดม" },
+        { id: "hall4", label: "หอประชุม 4" },
+        { id: "sci", label: "ตึกเรียนรวมวิทย์" }
+      ];
+      el.innerHTML = zones.map(z => {
+        const active = currentZoneFilter === z.id;
+        return `<button type="button" onclick="currentZoneFilter='${z.id}';renderQuickRoomList();renderZoneFilterPills();"
+          class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${z.label}</button>`;
+      }).join("");
+    }
+
+    function renderQuickRoomList() {
+      const q = (document.getElementById("wayfinderInput").value || "").trim().toLowerCase();
+      const items = buildWayfinderItems().filter(it => {
+        if (currentZoneFilter !== "ALL" && it.bId !== currentZoneFilter) return false;
+        if (!q) return true;
+        return (it.title + " " + it.sub + " " + it.roomId).toLowerCase().includes(q);
+      });
+
+      document.getElementById("quickRoomCount").textContent = `${items.length} จุด`;
+      const container = document.getElementById("quickRoomList");
+      if (!items.length) {
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">ไม่พบห้องหรือกิจกรรมที่ค้นหา</div>';
+        return;
+      }
+
+      container.innerHTML = items.slice(0, 40).map((it, i) => {
+        const isSelected = activeBuildingId === it.bId && activeRoomId === it.roomId && activeTargetTitle === it.title;
+        return `
+          <button type="button" onclick="selectWayfinderTarget('${it.bId}', '${it.floor}', '${escapeHtml(it.roomId).replace(/'/g, "\\'")}', '${escapeHtml(it.title).replace(/'/g, "\\'")}', '${escapeHtml(it.note).replace(/'/g, "\\'")}')"
+            class="w-full text-left px-3 py-2 rounded-lg border text-xs transition flex items-center justify-between gap-2 ${isSelected ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white hover:bg-teal-50 text-slate-700 border-slate-200'}">
+            <div class="min-w-0">
+              <div class="font-semibold truncate">${it.isSheet ? '<i class="fa-solid fa-star text-amber-400 mr-1"></i>' : ''}${escapeHtml(it.title)}</div>
+              <div class="text-[11px] truncate ${isSelected ? 'text-teal-100' : 'text-slate-400'}">${escapeHtml(it.sub)}</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-[10px] opacity-70 flex-shrink-0"></i>
+          </button>`;
+      }).join("");
+    }
+
+    function handleWayfinderSearch(e) {
+      e.preventDefault();
+      const q = (document.getElementById("wayfinderInput").value || "").trim().toLowerCase();
+      const items = buildWayfinderItems();
+      const hit = items.find(it => (it.title + " " + it.sub + " " + it.roomId).toLowerCase().includes(q));
+      if (hit) {
+        selectWayfinderTarget(hit.bId, hit.floor, hit.roomId, hit.title, hit.note);
+      }
+    }
+
+    function selectWayfinderTarget(bId, floor, roomId, title, note) {
+      activeBuildingId = bId;
+      activeFloor = floor || Object.keys(BUILDINGS[bId].floors)[0];
+      activeRoomId = roomId;
+      activeTargetTitle = title || roomId;
+      activeTargetNote = note || "";
+      roomZoomedIn = false;
+
+      document.getElementById("selectedTargetTitle").textContent = activeTargetTitle;
+      document.getElementById("selectedTargetDesc").textContent =
+        `${BUILDINGS[bId].name} · ชั้น ${activeFloor} · ห้อง ${roomId}${activeTargetNote ? " (" + activeTargetNote + ")" : ""}`;
+
+      renderQuickRoomList();
+      // Progressive zoom: Building Route -> Room Plan
+      setMapLevel("building");
+      setTimeout(() => {
+        if (currentMapLevel === "building") setMapLevel("room");
+      }, 950);
+    }
+
+    function setMapLevel(lvl) {
+      currentMapLevel = lvl;
+      ["campus", "building", "room"].forEach(k => {
+        const btn = document.getElementById("lvlBtn-" + k);
+        btn.className = k === lvl
+          ? "px-3 py-1.5 rounded-lg bg-teal-600 text-white shadow-sm transition"
+          : "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      });
+      document.getElementById("roomLevelBar").classList.toggle("hidden", lvl !== "room");
+      renderMapSvg();
+    }
+
+    function toggleRoomZoom() {
+      roomZoomedIn = !roomZoomedIn;
+      const btn = document.getElementById("roomZoomBtn");
+      btn.innerHTML = roomZoomedIn
+        ? '<i class="fa-solid fa-magnifying-glass-minus"></i> ดูทั้งชั้น'
+        : '<i class="fa-solid fa-magnifying-glass-plus"></i> ซูมห้องเป้าหมาย';
+      renderMapSvg();
+    }
+
+    function renderMapSvg() {
+      const svg = document.getElementById("vruMapSvg");
+      const bc = document.getElementById("mapBreadcrumb");
+      const b = BUILDINGS[activeBuildingId];
+
+      if (currentMapLevel === "campus" || currentMapLevel === "building") {
+        svg.setAttribute("viewBox", "0 0 920 560");
+        const isBuildingMode = currentMapLevel === "building";
+        bc.innerHTML = isBuildingMode
+          ? `<span>โรงเรียนสาธิตฯ</span> <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i> <span class="text-teal-700">${escapeHtml(b.name)}</span>`
+          : `<span>โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์</span>`;
+
+        let html = `
+          <!-- Campus Grounds -->
+          <rect x="0" y="0" width="920" height="560" fill="#e2e8f0" rx="12" />
+          <rect x="20" y="20" width="880" height="475" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" rx="10" />
+          <!-- Roads & Walkways -->
+          <rect x="0" y="505" width="920" height="55" fill="#334155" />
+          <line x1="20" y1="532" x2="900" y2="532" stroke="#f8fafc" stroke-width="3" stroke-dasharray="18 14" />
+          <text x="460" y="548" text-anchor="middle" fill="#f1f5f9" font-size="13" font-weight="bold">ถนนหน้าโรงเรียน</text>
+
+          <!-- Garden & Motorcycle Parking (Bottom Left-Center) -->
+          <rect x="165" y="365" width="160" height="115" fill="#bbf7d0" stroke="#4ade80" stroke-width="2" rx="8" />
+          <text x="245" y="425" text-anchor="middle" fill="#166534" font-size="14" font-weight="bold">สวนพักผ่อน</text>
+          <rect x="335" y="365" width="40" height="115" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5" rx="6" />
+          <text x="355" y="423" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="bold" transform="rotate(-90 355 423)">จอดรถมอเตอร์ไซค์</text>
+
+          <!-- Main Gate & Flagpole -->
+          <rect x="385" y="476" width="80" height="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" rx="6" />
+          <text x="425" y="494" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">ประตูหน้า รร.</text>
+
+          <!-- Canteen 1 (Center) -->
+          <rect x="378" y="165" width="54" height="175" fill="#ffedd5" stroke="#fb923c" stroke-width="2" rx="8" />
+          <text x="405" y="253" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="bold" transform="rotate(-90 405 253)">โรงอาหาร 1</text>
+        `;
+
+        // Buildings
+        Object.keys(BUILDINGS).forEach(k => {
+          const item = BUILDINGS[k];
+          const isTarget = isBuildingMode && k === activeBuildingId;
+          const opacity = isBuildingMode && !isTarget ? 0.35 : 1;
+          const fill = isTarget ? item.color : "#ffffff";
+          const stroke = isTarget ? "#f59e0b" : item.color;
+          const textColor = isTarget ? "#ffffff" : "#1e293b";
+          const subColor = isTarget ? "#fef3c7" : "#64748b";
+          const cx = item.box.x + item.box.w / 2;
+          const cy = item.box.y + item.box.h / 2;
+
+          html += `
+            <g class="map-building" opacity="${opacity}" onclick="activeBuildingId='${k}';activeFloor=Object.keys(BUILDINGS['${k}'].floors)[0];setMapLevel('room');">
+              <rect x="${item.box.x + 5}" y="${item.box.y + 6}" width="${item.box.w}" height="${item.box.h}" fill="#94a3b8" opacity="0.25" rx="10" />
+              <rect x="${item.box.x}" y="${item.box.y}" width="${item.box.w}" height="${item.box.h}" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 4 : 2.5}" rx="10" />
+              <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="${textColor}" font-size="14" font-weight="bold">${escapeHtml(item.short)}</text>
+              <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${subColor}" font-size="11">คลิกดูผังห้อง</text>
+            </g>`;
+        });
+
+        // Animated Navigation Path in Building Mode
+        if (isBuildingMode && b.route) {
+          html += `
+            <path d="${b.route}" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="route-dash" />
+            <circle cx="425" cy="495" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+          `;
+        }
+
+        svg.innerHTML = html;
+        return;
+      }
+
+      // ROOM LEVEL VIEW
+      const floors = Object.keys(b.floors);
+      if (!b.floors[activeFloor]) activeFloor = floors[0];
+      const rooms = b.floors[activeFloor] || [];
+
+      bc.innerHTML = `<span>โรงเรียนสาธิตฯ</span> <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+        <button type="button" onclick="setMapLevel('building')" class="text-teal-700 hover:underline">${escapeHtml(b.short)}</button>
+        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+        <span class="text-amber-700">ชั้น ${escapeHtml(activeFloor)}${activeRoomId ? " · ห้อง " + escapeHtml(activeRoomId) : ""}</span>`;
+
+      document.getElementById("roomFloorTabs").innerHTML = floors.map(fl => {
+        const active = fl === activeFloor;
+        return `<button type="button" onclick="activeFloor='${fl}';renderMapSvg();"
+          class="px-2.5 py-1 rounded-lg font-semibold transition ${active ? 'bg-amber-500 text-white' : 'bg-white text-slate-700 border border-amber-200 hover:bg-amber-100'}">ชั้น ${fl}</button>`;
+      }).join("");
+
+      const cols = Math.min(4, Math.max(2, Math.ceil(rooms.length / 2)));
+      const cardW = 190;
+      const cardH = 120;
+      const gap = 20;
+      const startX = (920 - (cols * cardW + (cols - 1) * gap)) / 2;
+      const startY = 110;
+
+      let targetRect = null;
+      let roomsSvg = "";
+      rooms.forEach((rm, idx) => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const rx = startX + c * (cardW + gap);
+        const ry = startY + r * (cardH + gap + 35);
+        const isTarget = activeRoomId && rm.id.toLowerCase() === activeRoomId.toLowerCase();
+        if (isTarget) targetRect = { x: rx, y: ry, w: cardW, h: cardH };
+
+        const fill = isTarget ? "#fef08a" : (rm.util ? "#e0f2fe" : "#ffffff");
+        const stroke = isTarget ? "#d97706" : (rm.util ? "#38bdf8" : "#16a34a");
+        roomsSvg += `
+          <g class="map-building ${isTarget ? 'target-room-glow' : ''}" onclick="activeRoomId='${escapeHtml(rm.id).replace(/'/g, "\\'")}';activeTargetTitle='${escapeHtml(rm.label).replace(/'/g, "\\'")}';renderMapSvg();renderQuickRoomList();">
+            <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 4 : 2.5}" rx="12" />
+            <rect x="${rx + 18}" y="${ry + 16}" width="${cardW - 36}" height="32" fill="${isTarget ? '#f59e0b' : '#facc15'}" rx="6" />
+            <text x="${rx + cardW / 2}" y="${ry + 37}" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="bold">${escapeHtml(rm.id)}</text>
+            <text x="${rx + cardW / 2}" y="${ry + 78}" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">${escapeHtml(rm.label)}</text>
+            ${isTarget ? `<text x="${rx + cardW / 2}" y="${ry + 102}" text-anchor="middle" fill="#b45309" font-size="11" font-weight="bold">★ ห้องเป้าหมาย</text>` : ''}
+          </g>`;
+      });
+
+      if (roomZoomedIn && targetRect) {
+        const vx = Math.max(0, targetRect.x - 110);
+        const vy = Math.max(0, targetRect.y - 80);
+        svg.setAttribute("viewBox", `${vx} ${vy} ${targetRect.w + 220} ${targetRect.h + 160}`);
+      } else {
+        svg.setAttribute("viewBox", "0 0 920 560");
+      }
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="920" height="560" fill="#f1f5f9" rx="12" />
+        <rect x="30" y="30" width="860" height="500" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" rx="14" />
+        <rect x="30" y="30" width="860" height="48" fill="${b.color}" rx="14" />
+        <text x="460" y="60" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="bold">${escapeHtml(b.name)} — แผนผังห้องชั้น ${escapeHtml(activeFloor)}</text>
+        <line x1="60" y1="250" x2="860" y2="250" stroke="#e2e8f0" stroke-width="22" stroke-linecap="round" />
+        <text x="460" y="254" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">ทางเดินกลางอาคาร (Corridor)</text>
+        ${roomsSvg}
+      `;
+    }
+
     function loadLocations() {
       const grid = document.getElementById("locationsGrid");
       grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">กำลังโหลดข้อมูลสถานที่แข่งขัน...</div>';
 
       const hasGas = typeof google !== "undefined" && google.script && google.script.run;
       if (!hasGas) {
-        allLocations = [
-          { code: "LOC-001", building: "อาคาร 100 ปี สมเด็จพระศรีนครินทร์", room: "ชั้น 3 ห้อง 302", activity: "การแข่งขันตอบปัญหาวิทยาศาสตร์", note: "ลงทะเบียนหน้าห้อง 08.00 น. เริ่มแข่ง 09.00 น.", mapUrl: "https://maps.google.com/?q=14.1327,100.6166" },
-          { code: "LOC-002", building: "อาคารเรียนรวมสาธิตฯ", room: "ชั้น 2 ห้องปฏิบัติการคอมพิวเตอร์", activity: "การแข่งขันหุ่นยนต์และเขียนโปรแกรม", note: "ตรวจอุปกรณ์ 08.30 น.", mapUrl: "https://maps.google.com/?q=14.1327,100.6166" }
-        ];
+        allLocations = [];
         renderBuildingChips();
         renderLocations();
+        renderZoneFilterPills();
+        renderQuickRoomList();
+        renderMapSvg();
         return;
       }
 
@@ -115,6 +645,9 @@
           allLocations = Array.isArray(list) ? list : [];
           renderBuildingChips();
           renderLocations();
+          renderZoneFilterPills();
+          renderQuickRoomList();
+          renderMapSvg();
         })
         .withFailureHandler(err => {
           grid.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 rounded-2xl p-6 text-center border border-red-200">โหลดข้อมูลไม่สำเร็จ: ${escapeHtml((err && err.message) || err)}</div>`;
@@ -138,6 +671,14 @@
       }).join("");
     }
 
+    function focusLocationOnMap(idx) {
+      const loc = allLocations[idx];
+      if (!loc) return;
+      const mapped = matchLocationToBuildingAndRoom(loc);
+      selectWayfinderTarget(mapped.bId, mapped.floor, mapped.roomId, loc.activity || loc.room || loc.building, loc.note || "");
+      document.getElementById("wayfinderSection").scrollIntoView({ behavior: "smooth" });
+    }
+
     function renderLocations() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const filtered = allLocations.filter(loc => {
@@ -154,14 +695,17 @@
       }
 
       grid.innerHTML = filtered.map((loc, idx) => {
+        const origIdx = allLocations.indexOf(loc);
         const embedUrl = buildEmbedMapUrl(loc.mapUrl);
-        const mapBtn = loc.mapUrl
-          ? `<div class="mt-3 flex flex-wrap gap-2">
-              <a href="${escapeHtml(loc.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition shadow-sm"><i class="fa-solid fa-map-location-dot"></i> เปิด Google Maps</a>
-              ${embedUrl ? `<button type="button" onclick="toggleInlineMap(${idx}, '${escapeHtml(embedUrl).replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-eye"></i> ดูในหน้านี้</button>` : ''}
-            </div>
-            <div id="inlineMap-${idx}" class="hidden mt-3 rounded-xl overflow-hidden border border-slate-200"></div>`
-          : '';
+        const mapBtn = `
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="focusLocationOnMap(${origIdx})" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">
+              <i class="fa-solid fa-route"></i> ดูบนผังโรงเรียน
+            </button>
+            ${loc.mapUrl ? `<a href="${escapeHtml(loc.mapUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition shadow-sm"><i class="fa-solid fa-map-location-dot"></i> Maps</a>` : ''}
+            ${embedUrl ? `<button type="button" onclick="toggleInlineMap(${idx}, '${escapeHtml(embedUrl).replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-eye"></i></button>` : ''}
+          </div>
+          ${embedUrl ? `<div id="inlineMap-${idx}" class="hidden mt-3 rounded-xl overflow-hidden border border-slate-200"></div>` : ''}`;
         return `
           <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
             <div class="space-y-2.5">
@@ -205,6 +749,9 @@
     }
 
     initHomeLink();
+    renderZoneFilterPills();
+    renderQuickRoomList();
+    renderMapSvg();
     loadLocations();
   </script>
 </body>

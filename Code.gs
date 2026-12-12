@@ -209,13 +209,14 @@ function getWebAppUrl() {
 function authorizeAppPermissions() {
   const ssName = SpreadsheetApp.getActiveSpreadsheet().getName();
   const mailQuota = MailApp.getRemainingDailyQuota();
-  const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
-  const hasFolder = folders.hasNext();
+  const templateFolder = getOrCreateTemplateFolder();
+  const rulesFolder = getOrCreateRulesFolder_();
   const triggerCount = ScriptApp.getProjectTriggers().length;
   const summary = {
     spreadsheet: ssName,
     remainingEmailQuota: mailQuota,
-    driveTemplateFolderExists: hasFolder,
+    driveTemplateFolder: templateFolder.getName(),
+    driveRulesFolder: rulesFolder.getName(),
     triggers: triggerCount
   };
   Logger.log("Permissions authorized: " + JSON.stringify(summary));
@@ -1151,6 +1152,19 @@ function setCertConfigValue(key, value) {
   sheet.appendRow([key, value]);
 }
 
+function saveDriveFileToFolder_(folderFn, blob) {
+  try {
+    const folder = folderFn();
+    return folder.createFile(blob);
+  } catch (e) {
+    const msg = String(e && e.message ? e.message : e);
+    if (/auth\/drive|DriveApp|ไม่ได้รับอนุญาต/i.test(msg)) {
+      throw new Error("ยังไม่ได้อนุญาตสิทธิ์ Google Drive — กรุณาเปิด Apps Script Editor แล้วเลือกฟังก์ชัน authorizeAppPermissions กด Run เพื่ออนุญาตสิทธิ์ จากนั้น Deploy เวอร์ชันใหม่");
+    }
+    throw e;
+  }
+}
+
 function getOrCreateTemplateFolder() {
   const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
   if (folders.hasNext()) return folders.next();
@@ -1173,8 +1187,7 @@ function uploadCertificateTemplate(token, base64DataUrl, fileName) {
   const baseName = String(fileName || 'certificate_template').replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9ก-๙._-]/g, '_').slice(0, 80) || 'certificate_template';
   const blob = Utilities.newBlob(bytes, mimeType, baseName + extension);
 
-  const folder = getOrCreateTemplateFolder();
-  const file = folder.createFile(blob);
+  const file = saveDriveFileToFolder_(getOrCreateTemplateFolder, blob);
 
   setCertConfigValue("TEMPLATE_FILE_ID", file.getId());
   CacheService.getScriptCache().remove("CERT_TEMPLATE_BASE64");
@@ -1219,8 +1232,7 @@ function uploadActivityRuleFile(token, base64DataUrl, fileName, activityName) {
   const finalName = (cleanAct ? ('กติกา_' + cleanAct + '_') : '') + cleanBase + ext;
   const blob = Utilities.newBlob(bytes, mimeType, finalName);
 
-  const folder = getOrCreateRulesFolder_();
-  const file = folder.createFile(blob);
+  const file = saveDriveFileToFolder_(getOrCreateRulesFolder_, blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
   return { success: true, fileId: file.getId(), url: file.getUrl(), fileName: file.getName() };

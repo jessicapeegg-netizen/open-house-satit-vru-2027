@@ -267,10 +267,13 @@
         route: "M 778 500 L 778 320 L 800 320",
         floors: {
           "1": [
-            { id: "115", label: "115" }, { id: "114", label: "114" },
-            { id: "113", label: "113" }, { id: "112", label: "112" },
-            { id: "111", label: "111" }, { id: "ห้องสมุด", label: "ห้องสมุด" },
-            { id: "ห้องพยาบาล", label: "ห้องพยาบาล" }, { id: "ภาษาต่างประเทศ", label: "หมวดภาษาต่างประเทศ" }
+            { id: "111", label: "ห้อง 111", row: 0 }, { id: "112", label: "ห้อง 112", row: 0 },
+            { id: "113", label: "ห้อง 113", row: 0 }, { id: "114", label: "ห้อง 114", row: 0 },
+            { id: "115", label: "ห้อง 115", row: 0 },
+            { id: "ห้องสมุด", label: "ห้องสมุด", row: 1 },
+            { id: "วิชาการ 2", label: "ห้องวิชาการ 2 (ปกครอง)", row: 1 },
+            { id: "ภาษาต่างประเทศ", label: "ห้องหมวดภาษาต่างประเทศ", row: 1 },
+            { id: "ห้องพยาบาล", label: "ห้องพยาบาล", row: 1 }
           ]
         }
       },
@@ -338,7 +341,7 @@
       if (/อาคาร\s*4|ศิลปะ|ดนตรีไทย|active\s*learning|วิชาการ/.test(hay)) return { bId: "b4", floor: "1", roomId: "411" };
       if (/อาคาร\s*3|คอมพิวเตอร์|เคมี|วิทย์|stem|robot/.test(hay)) return { bId: "b3", floor: "1", roomId: "STEM" };
       if (/อาคาร\s*2|ดนตรีสากล/.test(hay)) return { bId: "b2", floor: "2", roomId: "211" };
-      if (/อาคาร\s*1|ห้องสมุด|ภาษาต่างประเทศ|พยาบาล/.test(hay)) return { bId: "b1", floor: "1", roomId: "111" };
+      if (/อาคาร\s*1|ห้องสมุด|ภาษาต่างประเทศ|พยาบาล|วิชาการ\s*2|ปกครอง/.test(hay)) return { bId: "b1", floor: "1", roomId: "111" };
       if (/โดม|ฟุตซอล|เวที/.test(hay)) return { bId: "dome", floor: "1", roomId: "โดมสนามฟุตซอล" };
       if (/หอประชุม|สหการ/.test(hay)) return { bId: "hall4", floor: "1", roomId: "หอประชุม4" };
       return { bId: "b3", floor: "1", roomId: "STEM" };
@@ -571,36 +574,57 @@
       }).join("");
 
       const isSingleRow = !!b.singleRow;
-      const cols = isSingleRow ? rooms.length : Math.min(4, Math.max(2, Math.ceil(rooms.length / 2)));
-      const gap = isSingleRow ? 10 : 20;
-      const cardW = isSingleRow ? Math.floor((820 - (cols - 1) * gap) / cols) : 190;
+      const hasCustomRows = rooms.some(rm => rm.row !== undefined);
+      const defaultCols = isSingleRow ? rooms.length : Math.min(4, Math.max(2, Math.ceil(rooms.length / 2)));
+      const gap = (isSingleRow || hasCustomRows) ? 12 : 20;
       const cardH = isSingleRow ? 145 : 120;
-      const startX = (920 - (cols * cardW + (cols - 1) * gap)) / 2;
       const startY = isSingleRow ? 140 : 110;
+
+      const rowsGrouped = [];
+      if (hasCustomRows) {
+        rooms.forEach(rm => {
+          const rIdx = rm.row || 0;
+          if (!rowsGrouped[rIdx]) rowsGrouped[rIdx] = [];
+          rowsGrouped[rIdx].push(rm);
+        });
+      } else {
+        rooms.forEach((rm, idx) => {
+          const rIdx = Math.floor(idx / defaultCols);
+          if (!rowsGrouped[rIdx]) rowsGrouped[rIdx] = [];
+          rowsGrouped[rIdx].push(rm);
+        });
+      }
 
       let targetRect = null;
       let roomsSvg = "";
-      rooms.forEach((rm, idx) => {
-        const r = Math.floor(idx / cols);
-        const c = idx % cols;
-        const rx = startX + c * (cardW + gap);
+      rowsGrouped.forEach((rowRooms, r) => {
+        if (!rowRooms || !rowRooms.length) return;
+        const rowCols = rowRooms.length;
+        const cardW = (isSingleRow || rowCols > 4 || hasCustomRows)
+          ? Math.min(190, Math.floor((820 - (rowCols - 1) * gap) / rowCols))
+          : 190;
+        const rowStartX = (920 - (rowCols * cardW + (rowCols - 1) * gap)) / 2;
         const ry = startY + r * (cardH + gap + 35);
-        const isTarget = activeRoomId && rm.id.toLowerCase() === activeRoomId.toLowerCase();
-        if (isTarget) targetRect = { x: rx, y: ry, w: cardW, h: cardH };
 
-        const fill = isTarget ? "#fef08a" : (rm.util ? "#e0f2fe" : "#ffffff");
-        const stroke = isTarget ? "#d97706" : (rm.util ? "#38bdf8" : "#16a34a");
-        const badgePad = isSingleRow ? 8 : 18;
-        const idFontSize = isSingleRow ? 12 : 14;
-        const lblFontSize = isSingleRow ? 11 : 12;
-        roomsSvg += `
-          <g class="map-building ${isTarget ? 'target-room-glow' : ''}" onclick="activeRoomId='${escapeHtml(rm.id).replace(/'/g, "\\'")}';activeTargetTitle='${escapeHtml(rm.label).replace(/'/g, "\\'")}';renderMapSvg();renderQuickRoomList();">
-            <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 4 : 2.5}" rx="12" />
-            <rect x="${rx + badgePad}" y="${ry + 16}" width="${cardW - badgePad * 2}" height="32" fill="${isTarget ? '#f59e0b' : (rm.util ? '#7dd3fc' : '#facc15')}" rx="6" />
-            <text x="${rx + cardW / 2}" y="${ry + 37}" text-anchor="middle" fill="#1e293b" font-size="${idFontSize}" font-weight="bold">${escapeHtml(rm.id)}</text>
-            <text x="${rx + cardW / 2}" y="${ry + 82}" text-anchor="middle" fill="#334155" font-size="${lblFontSize}" font-weight="600">${escapeHtml(rm.label)}</text>
-            ${isTarget ? `<text x="${rx + cardW / 2}" y="${ry + 112}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">★ ห้องเป้าหมาย</text>` : ''}
-          </g>`;
+        rowRooms.forEach((rm, c) => {
+          const rx = rowStartX + c * (cardW + gap);
+          const isTarget = activeRoomId && rm.id.toLowerCase() === activeRoomId.toLowerCase();
+          if (isTarget) targetRect = { x: rx, y: ry, w: cardW, h: cardH };
+
+          const fill = isTarget ? "#fef08a" : (rm.util ? "#e0f2fe" : "#ffffff");
+          const stroke = isTarget ? "#d97706" : (rm.util ? "#38bdf8" : "#16a34a");
+          const badgePad = cardW < 160 ? 8 : 18;
+          const idFontSize = cardW < 160 ? 12 : 14;
+          const lblFontSize = cardW < 160 ? 10.5 : 12;
+          roomsSvg += `
+            <g class="map-building ${isTarget ? 'target-room-glow' : ''}" onclick="activeRoomId='${escapeHtml(rm.id).replace(/'/g, "\\'")}';activeTargetTitle='${escapeHtml(rm.label).replace(/'/g, "\\'")}';renderMapSvg();renderQuickRoomList();">
+              <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 4 : 2.5}" rx="12" />
+              <rect x="${rx + badgePad}" y="${ry + 16}" width="${cardW - badgePad * 2}" height="32" fill="${isTarget ? '#f59e0b' : (rm.util ? '#7dd3fc' : '#facc15')}" rx="6" />
+              <text x="${rx + cardW / 2}" y="${ry + 37}" text-anchor="middle" fill="#1e293b" font-size="${idFontSize}" font-weight="bold">${escapeHtml(rm.id)}</text>
+              <text x="${rx + cardW / 2}" y="${ry + 82}" text-anchor="middle" fill="#334155" font-size="${lblFontSize}" font-weight="600">${escapeHtml(rm.label)}</text>
+              ${isTarget ? `<text x="${rx + cardW / 2}" y="${ry + 112}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">★ ห้องเป้าหมาย</text>` : ''}
+            </g>`;
+        });
       });
 
       if (roomZoomedIn && targetRect) {

@@ -173,6 +173,7 @@
 
     let certConfig = null;
     let templateImageObj = null;
+    let logoImageObj = null;
     let currentCertRecord = null;
 
     document.addEventListener("DOMContentLoaded", function() {
@@ -181,8 +182,19 @@
           certConfig = res.config;
           if (res.hasTemplate && res.base64) {
             const img = new Image();
-            img.onload = () => { templateImageObj = img; };
+            img.onload = () => {
+              templateImageObj = img;
+              if (currentCertRecord) previewCertificate(currentCertRecord);
+            };
             img.src = res.base64;
+          }
+          if (res.hasLogo && res.logoBase64) {
+            const logoImg = new Image();
+            logoImg.onload = () => {
+              logoImageObj = logoImg;
+              if (currentCertRecord) previewCertificate(currentCertRecord);
+            };
+            logoImg.src = res.logoBase64;
           }
         })
         .getCertificateTemplateBase64();
@@ -307,6 +319,15 @@
       }
 
       const layout = (certConfig && certConfig.layout) ? certConfig.layout : {};
+      const logoCfg = layout.logo;
+      if (logoImageObj && logoCfg && logoCfg.show) {
+        const logoW = ((logoCfg.size || 14) / 100) * w;
+        const logoH = logoW * (logoImageObj.height / logoImageObj.width);
+        const lx = ((logoCfg.x ?? 50) / 100) * w - logoW / 2;
+        const ly = ((logoCfg.y ?? 15) / 100) * h - logoH / 2;
+        ctx.drawImage(logoImageObj, lx, ly, logoW, logoH);
+      }
+
       const fieldValues = {
         name: item.name,
         award: item.award,
@@ -316,6 +337,7 @@
       };
 
       Object.keys(layout).forEach(key => {
+        if (key === 'logo') return;
         const f = layout[key];
         if (!f || !f.show) return;
         const val = fieldValues[key] || "";

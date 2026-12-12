@@ -145,6 +145,8 @@ const REMOTE_API_ALLOWLIST_ = {
   sendBulkConfirmationEmails: sendBulkConfirmationEmails,
   saveCertificateLayout: saveCertificateLayout,
   uploadCertificateTemplate: uploadCertificateTemplate,
+  uploadCertificateLogo: uploadCertificateLogo,
+  removeCertificateLogo: removeCertificateLogo,
   uploadActivityRuleFile: uploadActivityRuleFile,
   syncCertificatesFromResponses: syncCertificatesFromResponses,
   getAdminCertificates: getAdminCertificates,
@@ -1101,7 +1103,8 @@ function getDefaultCertLayout() {
     award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 55, size: 26, color: "#b45309", bold: true, align: "center" },
     activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 63, size: 24, color: "#1e293b", bold: false, align: "center" },
     school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 70, size: 22, color: "#475569", bold: false, align: "center" },
-    certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 88, y: 8, size: 16, color: "#334155", bold: false, align: "right" }
+    certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 88, y: 8, size: 16, color: "#334155", bold: false, align: "right" },
+    logo: { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 15, size: 14 }
   };
 }
 
@@ -1112,6 +1115,7 @@ function ensureCertConfigSheet() {
     sheet = ss.insertSheet(SHEET_CERT_CONFIG);
     sheet.appendRow(["Key", "Value"]);
     sheet.appendRow(["TEMPLATE_FILE_ID", ""]);
+    sheet.appendRow(["LOGO_FILE_ID", ""]);
     sheet.appendRow(["LAYOUT_JSON", JSON.stringify(getDefaultCertLayout())]);
     sheet.appendRow(["CERT_PREFIX", "VRU-2027-"]);
     sheet.appendRow(["CERT_ENABLED", "true"]);
@@ -1128,12 +1132,20 @@ function getCertConfig() {
   for (let i = 1; i < data.length; i++) {
     map[data[i][0]] = data[i][1];
   }
-  let layout = getDefaultCertLayout();
+  const layout = getDefaultCertLayout();
   if (map["LAYOUT_JSON"]) {
-    try { layout = JSON.parse(map["LAYOUT_JSON"]); } catch (e) {}
+    try {
+      const parsed = JSON.parse(map["LAYOUT_JSON"]);
+      if (parsed && typeof parsed === "object") {
+        Object.keys(parsed).forEach(k => {
+          layout[k] = Object.assign({}, layout[k] || {}, parsed[k]);
+        });
+      }
+    } catch (e) {}
   }
   return {
     templateFileId: map["TEMPLATE_FILE_ID"] || "",
+    logoFileId: map["LOGO_FILE_ID"] || "",
     layout: layout,
     certPrefix: map["CERT_PREFIX"] || "VRU-2027-",
     certEnabled: map["CERT_ENABLED"] !== "false"
@@ -1171,28 +1183,50 @@ function getOrCreateTemplateFolder() {
   return DriveApp.createFolder(DRIVE_FOLDER_NAME);
 }
 
+function decodeImageUpload_(base64DataUrl, fileName, defaultName, maxEncodedLength, maxSizeLabel) {
+  if (!base64DataUrl || base64DataUrl.length > maxEncodedLength) {
+    throw new Error("ไฟล์มีขนาดใหญ่เกินไป กรุณาใช้ไฟล์ไม่เกิน " + maxSizeLabel);
+  }
+  const parts = String(base64DataUrl).split(',');
+  if (parts.length < 2) throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+  const mimeMatch = parts[0].match(/:(.*?);/);
+  const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
+  if (!/^image\/(png|jpe?g|webp)$/i.test(mimeType)) {
+    throw new Error("รองรับเฉพาะไฟล์ภาพ PNG, JPG หรือ WebP");
+  }
+  const bytes = Utilities.base64Decode(parts[1]);
+  const lowerMime = mimeType.toLowerCase();
+  const extension = (lowerMime.includes('jpeg') || lowerMime.includes('jpg')) ? '.jpg' : (lowerMime.includes('webp') ? '.webp' : '.png');
+  const baseName = String(fileName || defaultName).replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9ก-๙._-]/g, '_').slice(0, 80) || defaultName;
+  return Utilities.newBlob(bytes, mimeType, baseName + extension);
+}
+
 function uploadCertificateTemplate(token, base64DataUrl, fileName) {
   requireSystemAdmin_(token);
 
-  if (!base64DataUrl || base64DataUrl.length > 18 * 1024 * 1024) {
-    throw new Error("ไฟล์แม่แบบมีขนาดใหญ่เกินไป กรุณาใช้ไฟล์ไม่เกิน 12 MB");
-  }
-
-  const parts = base64DataUrl.split(',');
-  const mimeMatch = parts[0].match(/:(.*?);/);
-  const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
-  if (!/^image\/(png|jpe?g|webp)$/i.test(mimeType)) throw new Error("รองรับเฉพาะไฟล์ภาพ PNG, JPG หรือ WebP");
-  const bytes = Utilities.base64Decode(parts[1]);
-  const extension = mimeType.toLowerCase().includes('jpeg') || mimeType.toLowerCase().includes('jpg') ? '.jpg' : (mimeType.toLowerCase().includes('webp') ? '.webp' : '.png');
-  const baseName = String(fileName || 'certificate_template').replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9ก-๙._-]/g, '_').slice(0, 80) || 'certificate_template';
-  const blob = Utilities.newBlob(bytes, mimeType, baseName + extension);
-
+  const blob = decodeImageUpload_(base64DataUrl, fileName, 'certificate_template', 18 * 1024 * 1024, '12 MB');
   const file = saveDriveFileToFolder_(getOrCreateTemplateFolder, blob);
 
   setCertConfigValue("TEMPLATE_FILE_ID", file.getId());
   CacheService.getScriptCache().remove("CERT_TEMPLATE_BASE64");
 
   return { success: true, fileId: file.getId() };
+}
+
+function uploadCertificateLogo(token, base64DataUrl, fileName) {
+  requireSystemAdmin_(token);
+
+  const blob = decodeImageUpload_(base64DataUrl, fileName, 'certificate_logo', 8 * 1024 * 1024, '5 MB');
+  const file = saveDriveFileToFolder_(getOrCreateTemplateFolder, blob);
+
+  setCertConfigValue("LOGO_FILE_ID", file.getId());
+  return { success: true, fileId: file.getId() };
+}
+
+function removeCertificateLogo(token) {
+  requireSystemAdmin_(token);
+  setCertConfigValue("LOGO_FILE_ID", "");
+  return { success: true };
 }
 
 function getOrCreateRulesFolder_() {
@@ -1238,19 +1272,42 @@ function uploadActivityRuleFile(token, base64DataUrl, fileName, activityName) {
   return { success: true, fileId: file.getId(), url: file.getUrl(), fileName: file.getName() };
 }
 
-function getCertificateTemplateBase64() {
-  const cache = CacheService.getScriptCache();
-  const config = getCertConfig();
-  if (!config.templateFileId) return { hasTemplate: false, base64: "", config: config };
+function readDriveImageBase64_(fileId) {
+  if (!fileId) return "";
+  const file = DriveApp.getFileById(fileId);
+  const blob = file.getBlob();
+  return "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes());
+}
 
-  try {
-    const file = DriveApp.getFileById(config.templateFileId);
-    const blob = file.getBlob();
-    const base64 = "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes());
-    return { hasTemplate: true, base64: base64, config: config };
-  } catch (e) {
-    return { hasTemplate: false, base64: "", config: config, error: e.message };
+function getCertificateTemplateBase64() {
+  const config = getCertConfig();
+  const result = {
+    hasTemplate: false,
+    base64: "",
+    hasLogo: false,
+    logoBase64: "",
+    config: config
+  };
+
+  if (config.templateFileId) {
+    try {
+      result.base64 = readDriveImageBase64_(config.templateFileId);
+      result.hasTemplate = !!result.base64;
+    } catch (e) {
+      result.error = e.message;
+    }
   }
+
+  if (config.logoFileId) {
+    try {
+      result.logoBase64 = readDriveImageBase64_(config.logoFileId);
+      result.hasLogo = !!result.logoBase64;
+    } catch (e) {
+      result.logoError = e.message;
+    }
+  }
+
+  return result;
 }
 
 function saveCertificateLayout(token, layoutObj, certPrefix, certEnabled) {

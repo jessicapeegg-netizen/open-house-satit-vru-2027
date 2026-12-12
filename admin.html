@@ -331,6 +331,19 @@
               <p class="text-[11px] text-slate-400 mt-1">แนะนำแนวนอน A4 ขนาด 3508 × 2480 px (300 DPI) และไม่เกิน 12 MB</p>
             </div>
 
+            <!-- Upload Logo -->
+            <div class="pt-2 border-t">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">1.1 โลโก้เกียรติบัตร (PNG/JPG/WebP โปร่งใสได้)</label>
+                <button type="button" id="removeLogoBtn" onclick="handleRemoveLogo()" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-700">
+                  <i class="fa-solid fa-trash-can"></i> ลบโลโก้
+                </button>
+              </div>
+              <input type="file" id="logoUploadInput" accept="image/*" onchange="handleLogoUpload(event)"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100" />
+              <p class="text-[11px] text-slate-400 mt-1">แนะนำ PNG พื้นหลังโปร่งใส ไม่เกิน 5 MB (เลือก "โลโก้เกียรติบัตร" ด้านล่างเพื่อจัดวางและปรับขนาด)</p>
+            </div>
+
             <!-- Global Cert Config -->
             <div class="grid grid-cols-2 gap-3 pt-2 border-t">
               <div>
@@ -353,11 +366,12 @@
                 <option value="activity">รายการแข่งขัน</option>
                 <option value="school">ชื่อโรงเรียน</option>
                 <option value="certNo">เลขที่เกียรติบัตร</option>
+                <option value="logo">โลโก้เกียรติบัตร (รูปภาพ)</option>
               </select>
 
               <div class="grid grid-cols-2 gap-2 text-xs">
                 <label class="col-span-2 flex items-center gap-2 font-medium">
-                  <input type="checkbox" id="fieldShow" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600" /> แสดงข้อความนี้บนเกียรติบัตร
+                  <input type="checkbox" id="fieldShow" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600" /> <span id="fieldShowLabel">แสดงข้อความนี้บนเกียรติบัตร</span>
                 </label>
                 <div>
                   <span class="text-slate-500">ตำแหน่ง X (%)</span>
@@ -367,15 +381,19 @@
                   <span class="text-slate-500">ตำแหน่ง Y (%)</span>
                   <input type="number" id="fieldY" min="0" max="100" step="0.5" oninput="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5" />
                 </div>
-                <div>
-                  <span class="text-slate-500">ขนาดตัวอักษร (px)</span>
-                  <input type="number" id="fieldSize" min="10" max="120" oninput="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5" />
+                <div id="fieldSizeWrap">
+                  <span id="fieldSizeLabel" class="text-slate-500">ขนาดตัวอักษร (px)</span>
+                  <input type="number" id="fieldSize" min="3" max="120" step="0.5" oninput="updateActiveField('number')" class="w-full px-2 py-1 border rounded mt-0.5" />
                 </div>
-                <div>
+                <div id="logoSizeRangeWrap" class="hidden flex flex-col justify-end">
+                  <span class="text-slate-500">ปรับขนาดโลโก้ (%)</span>
+                  <input type="range" id="logoSizeRange" min="3" max="50" step="0.5" oninput="updateActiveField('range')" class="w-full accent-purple-600 mt-1.5 cursor-pointer" />
+                </div>
+                <div id="fieldColorWrap">
                   <span class="text-slate-500">สีตัวอักษร</span>
                   <input type="color" id="fieldColor" oninput="updateActiveField()" class="w-full h-7 p-0.5 border rounded mt-0.5 cursor-pointer" />
                 </div>
-                <div>
+                <div id="fieldAlignWrap">
                   <span class="text-slate-500">การจัดวาง</span>
                   <select id="fieldAlign" onchange="updateActiveField()" class="w-full px-2 py-1 border rounded mt-0.5">
                     <option value="center">กึ่งกลาง</option>
@@ -383,7 +401,7 @@
                     <option value="right">ชิดขวา</option>
                   </select>
                 </div>
-                <div class="flex items-end pb-1">
+                <div id="fieldBoldWrap" class="flex items-end pb-1">
                   <label class="flex items-center gap-1.5 font-medium">
                     <input type="checkbox" id="fieldBold" onchange="updateActiveField()" class="w-4 h-4 accent-purple-600" /> ตัวหนา (Bold)
                   </label>
@@ -795,6 +813,7 @@
     // Certificate Designer State
     let certLayout = {};
     let certTemplateImg = null;
+    let certLogoImg = null;
     let certList = [];
 
     function completeAdminSignIn(res) {
@@ -1499,7 +1518,10 @@
     function loadCertificateDesigner() {
       google.script.run
         .withSuccessHandler(res => {
-          certLayout = res.config.layout;
+          certLayout = res.config.layout || {};
+          if (!certLayout.logo) {
+            certLayout.logo = { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 15, size: 14 };
+          }
           document.getElementById("certPrefixInput").value = res.config.certPrefix;
           document.getElementById("certEnabledToggle").checked = res.config.certEnabled;
           loadFieldControls();
@@ -1510,6 +1532,18 @@
             img.src = res.base64;
           } else {
             certTemplateImg = null;
+            drawDesignerCanvas();
+          }
+
+          const removeBtn = document.getElementById("removeLogoBtn");
+          if (res.hasLogo && res.logoBase64) {
+            if (removeBtn) removeBtn.classList.remove("hidden");
+            const logoImg = new Image();
+            logoImg.onload = () => { certLogoImg = logoImg; drawDesignerCanvas(); };
+            logoImg.src = res.logoBase64;
+          } else {
+            certLogoImg = null;
+            if (removeBtn) removeBtn.classList.add("hidden");
             drawDesignerCanvas();
           }
         })
@@ -1560,30 +1594,132 @@
       reader.readAsDataURL(file);
     }
 
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        Swal.fire({ icon: 'warning', title: 'ไฟล์ไม่ถูกต้อง', text: 'กรุณาเลือกไฟล์ภาพ PNG, JPG หรือ WebP' });
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        Swal.fire({ icon: 'warning', title: 'ไฟล์มีขนาดใหญ่เกินไป', text: 'กรุณาใช้ไฟล์โลโก้ไม่เกิน 5 MB' });
+        return;
+      }
+      Swal.fire({ title: 'กำลังอัปโหลดโลโก้...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = 1200;
+          let w = img.width, h = img.height;
+          const scale = Math.min(1, maxSide / Math.max(w, h));
+          w = Math.round(w * scale); h = Math.round(h * scale);
+          const off = document.createElement('canvas');
+          off.width = w; off.height = h;
+          const offCtx = off.getContext('2d');
+          offCtx.drawImage(img, 0, 0, w, h);
+          const dataUrl = off.toDataURL('image/png');
+
+          google.script.run
+            .withSuccessHandler(() => {
+              Swal.fire({ icon: 'success', title: 'อัปโหลดโลโก้สำเร็จ' });
+              certLogoImg = off;
+              const removeBtn = document.getElementById("removeLogoBtn");
+              if (removeBtn) removeBtn.classList.remove("hidden");
+              if (!certLayout.logo) {
+                certLayout.logo = { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 15, size: 14 };
+              }
+              certLayout.logo.show = true;
+              document.getElementById("activeFieldSelect").value = "logo";
+              loadFieldControls();
+              drawDesignerCanvas();
+            })
+            .withFailureHandler(handleSessionError)
+            .uploadCertificateLogo(authToken, dataUrl, file.name);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleRemoveLogo() {
+      Swal.fire({
+        title: 'ต้องการลบโลโก้เกียรติบัตร?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        confirmButtonText: 'ลบโลโก้',
+        cancelButtonText: 'ยกเลิก'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        Swal.fire({ title: 'กำลังลบโลโก้...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(() => {
+            Swal.fire({ icon: 'success', title: 'ลบโลโก้เรียบร้อยแล้ว' });
+            certLogoImg = null;
+            const input = document.getElementById("logoUploadInput");
+            if (input) input.value = "";
+            const removeBtn = document.getElementById("removeLogoBtn");
+            if (removeBtn) removeBtn.classList.add("hidden");
+            drawDesignerCanvas();
+          })
+          .withFailureHandler(handleSessionError)
+          .removeCertificateLogo(authToken);
+      });
+    }
+
     function loadFieldControls() {
       const key = document.getElementById("activeFieldSelect").value;
+      if (key === 'logo' && !certLayout.logo) {
+        certLayout.logo = { label: "โลโก้เกียรติบัตร", type: "image", show: true, x: 50, y: 15, size: 14 };
+      }
       const f = certLayout[key];
       if (!f) return;
+      const isLogo = key === 'logo';
       document.getElementById("activeFieldBadge").textContent = "กำลังแก้ไข: " + f.label;
+      document.getElementById("fieldShowLabel").textContent = isLogo ? "แสดงโลโก้นี้บนเกียรติบัตร" : "แสดงข้อความนี้บนเกียรติบัตร";
+      document.getElementById("fieldSizeLabel").textContent = isLogo ? "ขนาดโลโก้ (% ความกว้าง)" : "ขนาดตัวอักษร (px)";
+      document.getElementById("logoSizeRangeWrap").classList.toggle("hidden", !isLogo);
+      document.getElementById("fieldColorWrap").classList.toggle("hidden", isLogo);
+      document.getElementById("fieldAlignWrap").classList.toggle("hidden", isLogo);
+      document.getElementById("fieldBoldWrap").classList.toggle("hidden", isLogo);
+
       document.getElementById("fieldShow").checked = f.show;
       document.getElementById("fieldX").value = f.x;
       document.getElementById("fieldY").value = f.y;
       document.getElementById("fieldSize").value = f.size;
-      document.getElementById("fieldColor").value = f.color;
-      document.getElementById("fieldAlign").value = f.align;
-      document.getElementById("fieldBold").checked = f.bold;
+      if (isLogo) {
+        document.getElementById("logoSizeRange").value = Math.min(50, Math.max(3, f.size || 14));
+      } else {
+        document.getElementById("fieldColor").value = f.color || "#1e293b";
+        document.getElementById("fieldAlign").value = f.align || "center";
+        document.getElementById("fieldBold").checked = !!f.bold;
+      }
     }
 
-    function updateActiveField() {
+    function updateActiveField(source) {
       const key = document.getElementById("activeFieldSelect").value;
       if (!certLayout[key]) return;
+      const isLogo = key === 'logo';
       certLayout[key].show = document.getElementById("fieldShow").checked;
       certLayout[key].x = parseFloat(document.getElementById("fieldX").value) || 0;
       certLayout[key].y = parseFloat(document.getElementById("fieldY").value) || 0;
-      certLayout[key].size = parseInt(document.getElementById("fieldSize").value, 10) || 24;
-      certLayout[key].color = document.getElementById("fieldColor").value;
-      certLayout[key].align = document.getElementById("fieldAlign").value;
-      certLayout[key].bold = document.getElementById("fieldBold").checked;
+      if (isLogo) {
+        let sz = source === 'range'
+          ? parseFloat(document.getElementById("logoSizeRange").value)
+          : parseFloat(document.getElementById("fieldSize").value);
+        if (isNaN(sz) || sz < 2) sz = 14;
+        if (sz > 60) sz = 60;
+        certLayout[key].size = sz;
+        if (source === 'range') document.getElementById("fieldSize").value = sz;
+        else document.getElementById("logoSizeRange").value = Math.min(50, Math.max(3, sz));
+      } else {
+        certLayout[key].size = parseInt(document.getElementById("fieldSize").value, 10) || 24;
+        certLayout[key].color = document.getElementById("fieldColor").value;
+        certLayout[key].align = document.getElementById("fieldAlign").value;
+        certLayout[key].bold = document.getElementById("fieldBold").checked;
+      }
       drawDesignerCanvas();
     }
 
@@ -1633,9 +1769,27 @@
       }
 
       const activeKey = document.getElementById("activeFieldSelect").value;
+      const logoCfg = certLayout.logo;
+      if (certLogoImg && logoCfg && logoCfg.show) {
+        const logoW = ((logoCfg.size || 14) / 100) * w;
+        const logoH = logoW * (certLogoImg.height / certLogoImg.width);
+        const lx = ((logoCfg.x ?? 50) / 100) * w - logoW / 2;
+        const ly = ((logoCfg.y ?? 15) / 100) * h - logoH / 2;
+        ctx.drawImage(certLogoImg, lx, ly, logoW, logoH);
+        if (activeKey === 'logo') {
+          ctx.save();
+          ctx.strokeStyle = "#9333ea";
+          ctx.lineWidth = Math.max(2, Math.round(w / 400));
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(lx, ly, logoW, logoH);
+          ctx.restore();
+        }
+      }
+
       Object.keys(certLayout).forEach(key => {
+        if (key === 'logo') return;
         const f = certLayout[key];
-        if (!f.show) return;
+        if (!f || !f.show) return;
         const px = (f.x / 100) * w;
         const py = (f.y / 100) * h;
         const fontSize = Math.round(f.size * (w / 1200));

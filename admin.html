@@ -233,31 +233,31 @@
       </div>
 
       <!-- Floating Pill Navigation Tabs -->
-      <div class="max-w-7xl mx-auto px-4 pb-3">
-        <div class="v15-pill-nav rounded-full p-1.5 flex gap-1 overflow-x-auto no-scrollbar">
-          <button onclick="switchTab('overview')" id="tab-overview" class="nav-item active px-4 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-chart-pie"></i> ภาพรวมสรุปยอด
+      <div class="max-w-7xl mx-auto px-4 pb-3 flex justify-center">
+        <div class="v15-pill-nav rounded-full p-1 inline-flex items-center gap-1 max-w-full overflow-x-auto no-scrollbar">
+          <button onclick="switchTab('overview')" id="tab-overview" title="ภาพรวมสรุปยอด" class="nav-item active px-3.5 py-1.5 text-xs sm:text-[13px] font-medium whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-pie"></i> ภาพรวม
           </button>
-          <button onclick="switchTab('registrations')" id="tab-registrations" class="nav-item px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-users"></i> รายชื่อผู้สมัคร & ส่งอีเมล
+          <button onclick="switchTab('registrations')" id="tab-registrations" title="รายชื่อผู้สมัคร & ส่งอีเมล" class="nav-item px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-users"></i> ผู้สมัคร & อีเมล
           </button>
-          <button onclick="switchTab('operations')" id="tab-operations" class="nav-item px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-medal"></i> บันทึกคะแนน & ตัดสินรางวัล
+          <button onclick="switchTab('operations')" id="tab-operations" title="บันทึกคะแนน & ตัดสินรางวัล" class="nav-item px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-medal"></i> คะแนน & รางวัล
           </button>
-          <button onclick="switchTab('activities')" id="tab-activities" class="nav-item px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-list-check"></i> จัดการกิจกรรม
+          <button onclick="switchTab('activities')" id="tab-activities" title="จัดการกิจกรรม" class="nav-item px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check"></i> กิจกรรม
           </button>
-          <button onclick="switchTab('locations')" id="tab-locations" class="nav-item px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-location-dot"></i> สถานที่ / อาคาร
+          <button onclick="switchTab('locations')" id="tab-locations" title="สถานที่ / อาคาร" class="nav-item px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-location-dot"></i> สถานที่
           </button>
-          <button onclick="switchTab('certificates')" id="tab-certificates" class="nav-item px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-award"></i> ออกแบบ & จัดการเกียรติบัตร
+          <button onclick="switchTab('certificates')" id="tab-certificates" title="ออกแบบ & จัดการเกียรติบัตร" class="nav-item px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-award"></i> เกียรติบัตร
           </button>
-          <button onclick="switchTab('settings')" id="tab-settings" class="nav-item px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-gear"></i> ตั้งค่าอีเมล & ผู้ใช้งาน
+          <button onclick="switchTab('settings')" id="tab-settings" title="ตั้งค่าอีเมล & ผู้ใช้งาน" class="nav-item px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-gear"></i> ตั้งค่า & ผู้ใช้
           </button>
-          <button onclick="switchTab('testing')" id="tab-testing" class="nav-item px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
-            <i class="fa-solid fa-flask-vial"></i> ทดสอบทุกระบบ
+          <button onclick="switchTab('testing')" id="tab-testing" title="ทดสอบทุกระบบ" class="nav-item px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5">
+            <i class="fa-solid fa-flask-vial"></i> ทดสอบระบบ
           </button>
         </div>
       </div>

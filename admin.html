@@ -492,15 +492,40 @@
         <div id="certPanel-list" class="hidden space-y-4">
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-              <input type="text" id="certSearchInput" oninput="renderCertTable()" placeholder="ค้นหาชื่อ, โรงเรียน, เลขที่..."
+              <input type="text" id="certSearchInput" oninput="renderCertTable()" placeholder="ค้นหาชื่อ, โรงเรียน, กิจกรรม, เลขที่..."
                 class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 outline-none focus:ring-2 focus:ring-purple-500" />
             </div>
-            <button onclick="handleSyncCertificates()" class="w-full sm:w-auto justify-center px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-sm flex items-center gap-2">
-              <i class="fa-solid fa-arrows-rotate"></i> ซิงค์รายชื่อนักเรียน & ครูจากชีตตอบกลับทั้งหมด
-            </button>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <button onclick="handleBuildCertGroupsFromScores()" class="flex-1 sm:flex-none justify-center px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> สร้างกลุ่มรายการจากผลคะแนนที่ตัดสินแล้ว
+              </button>
+              <button onclick="handleSyncCertificates()" class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-arrows-rotate"></i> ซิงค์รายชื่อทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <!-- Grouped by Competition Activity -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-layer-group text-purple-600"></i> กลุ่มรายการแข่งขัน (จากผลคะแนน & เกียรติบัตร)
+                </h3>
+                <p class="text-[11px] text-slate-500">คลิกที่กลุ่มรายการเพื่อดูรายชื่อผู้รับเกียรติบัตรเฉพาะรายการ หรือกด "พรีวิวบนแม่แบบ" เพื่อดูตัวอย่างจริง</p>
+              </div>
+              <button type="button" id="certClearGroupBtn" onclick="selectCertGroup('ALL')" class="hidden px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                <i class="fa-solid fa-xmark mr-1"></i> แสดงทุกรายการ
+              </button>
+            </div>
+            <div id="certActivityGroupsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="certActiveGroupBanner" class="font-bold text-slate-700">รายชื่อผู้รับเกียรติบัตรทั้งหมด</span>
+              <span id="certFilteredCount" class="text-slate-500 font-medium"></span>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left adaptive-table">
                 <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
@@ -511,7 +536,7 @@
                     <th class="px-4 py-3">โรงเรียน</th>
                     <th class="px-4 py-3">กิจกรรม</th>
                     <th class="px-4 py-3">รางวัลที่ได้รับ</th>
-                    <th class="px-4 py-3 text-center">บันทึก</th>
+                    <th class="px-4 py-3 text-center">จัดการ</th>
                   </tr>
                 </thead>
                 <tbody id="certTableBody" class="divide-y divide-slate-100"></tbody>
@@ -2030,11 +2055,31 @@
         .saveCertificateLayout(authToken, certLayout, prefix, enabled);
     }
 
+    let selectedCertGroupActivity = "ALL";
+
     function loadCertList() {
       google.script.run
         .withSuccessHandler(list => { certList = list || []; renderCertTable(); })
         .withFailureHandler(handleSessionError)
         .getAdminCertificates(authToken);
+    }
+
+    function handleBuildCertGroupsFromScores() {
+      Swal.fire({ title: 'กำลังดึงผลคะแนนและสร้างกลุ่มรายการแข่งขัน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.fire({
+            icon: 'success',
+            title: 'สร้างกลุ่มรายการจากผลคะแนนสำเร็จ',
+            text: `อัปเดตรายชื่อผู้รับเกียรติบัตรจากผลตัดสินแล้ว ${Number((res && res.updated) || 0)} รายการ`,
+            timer: 1800,
+            showConfirmButton: false
+          });
+          selectedCertGroupActivity = "ALL";
+          loadCertList();
+        })
+        .withFailureHandler(handleSessionError)
+        .syncScoresToCertificates(authToken, "ALL");
     }
 
     function handleSyncCertificates() {
@@ -2048,13 +2093,104 @@
         .syncCertificatesFromResponses(authToken);
     }
 
+    function selectCertGroup(activityName) {
+      selectedCertGroupActivity = activityName || "ALL";
+      renderCertTable();
+    }
+
+    function previewCertRecordOnDesigner(rowIndex) {
+      const rec = certList.find(c => Number(c.rowIndex) === Number(rowIndex));
+      if (!rec) return;
+      if (certLayout.name) certLayout.name.sample = rec.name || certLayout.name.sample;
+      if (certLayout.award) certLayout.award.sample = rec.award || rec.role || certLayout.award.sample;
+      if (certLayout.activity) certLayout.activity.sample = rec.activity || certLayout.activity.sample;
+      if (certLayout.school) certLayout.school.sample = rec.school || certLayout.school.sample;
+      if (certLayout.certNo) certLayout.certNo.sample = rec.certNo ? ("เลขที่ " + rec.certNo) : certLayout.certNo.sample;
+      switchCertSubTab('designer');
+      loadFieldControls();
+      drawDesignerCanvas();
+      Swal.fire({
+        icon: 'info',
+        title: 'โหลดตัวอย่างข้อมูลจริงแล้ว',
+        text: `${rec.name} (${rec.activity})`,
+        timer: 1400,
+        showConfirmButton: false
+      });
+    }
+
+    function renderCertActivityGroups_() {
+      const grid = document.getElementById("certActivityGroupsGrid");
+      const clearBtn = document.getElementById("certClearGroupBtn");
+      if (!grid) return;
+
+      const groupMap = {};
+      certList.forEach(c => {
+        const act = (c.activity || "ทั่วไป").trim();
+        if (!groupMap[act]) {
+          groupMap[act] = { activity: act, items: [], schools: new Set(), awardedCount: 0 };
+        }
+        groupMap[act].items.push(c);
+        if (c.school) groupMap[act].schools.add(c.school);
+        if (c.award && !/เข้าร่วม/i.test(c.award)) groupMap[act].awardedCount++;
+      });
+
+      const groups = Object.values(groupMap).sort((a, b) => b.items.length - a.items.length);
+      if (clearBtn) clearBtn.classList.toggle("hidden", selectedCertGroupActivity === "ALL");
+
+      if (!groups.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">ยังไม่มีกลุ่มรายการเกียรติบัตร — กดปุ่ม "สร้างกลุ่มรายการจากผลคะแนนที่ตัดสินแล้ว" ด้านบนเพื่อเริ่มต้น</div>';
+        return;
+      }
+
+      grid.innerHTML = groups.map(g => {
+        const active = selectedCertGroupActivity === g.activity;
+        const sampleRec = g.items.find(x => x.award) || g.items[0];
+        const safeAct = escapeHtml(g.activity).replace(/'/g, "\\'");
+        return `
+          <div onclick="selectCertGroup('${safeAct}')" class="rounded-xl p-3.5 border cursor-pointer transition flex flex-col justify-between gap-2.5 ${active ? 'bg-purple-50 border-purple-400 ring-2 ring-purple-200 shadow-sm' : 'bg-slate-50/70 hover:bg-white border-slate-200 hover:border-purple-300'}">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">${escapeHtml(g.activity)}</h4>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${active ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-700'}">${g.items.length} คน</span>
+              </div>
+              <div class="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span><i class="fa-solid fa-school text-slate-400 mr-1"></i>${g.schools.size} โรงเรียน</span>
+                <span><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>มีรางวัล ${g.awardedCount} คน</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+              <span class="text-[11px] font-semibold ${active ? 'text-purple-700' : 'text-slate-500'}">${active ? 'กำลังแสดงกลุ่มนี้' : 'คลิกดูรายชื่อ'}</span>
+              ${sampleRec ? `<button type="button" onclick="event.stopPropagation(); previewCertRecordOnDesigner(${sampleRec.rowIndex})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 text-purple-700 border border-purple-200 text-[11px] font-semibold transition"><i class="fa-solid fa-eye mr-1"></i>พรีวิวบนแม่แบบ</button>` : ''}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
     function renderCertTable() {
+      renderCertActivityGroups_();
       const kw = (document.getElementById("certSearchInput").value || "").toLowerCase().trim();
-      const filtered = certList.filter(c =>
-        !kw || c.name.toLowerCase().includes(kw) || c.school.toLowerCase().includes(kw) || c.certNo.toLowerCase().includes(kw)
-      );
+      const filtered = certList.filter(c => {
+        if (selectedCertGroupActivity !== "ALL" && (c.activity || "ทั่วไป").trim() !== selectedCertGroupActivity) return false;
+        if (!kw) return true;
+        return [c.name, c.school, c.certNo, c.activity, c.award].join(" ").toLowerCase().includes(kw);
+      });
+
+      const banner = document.getElementById("certActiveGroupBanner");
+      const countEl = document.getElementById("certFilteredCount");
+      if (banner) {
+        banner.textContent = selectedCertGroupActivity === "ALL"
+          ? "รายชื่อผู้รับเกียรติบัตรทั้งหมด"
+          : `กลุ่มรายการ: ${selectedCertGroupActivity}`;
+      }
+      if (countEl) countEl.textContent = `แสดง ${filtered.length} คน`;
+
       const tbody = document.getElementById("certTableBody");
       tbody.innerHTML = "";
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-xs text-slate-400">ไม่พบรายชื่อผู้รับเกียรติบัตร</td></tr>';
+        return;
+      }
 
       filtered.slice(0, 150).forEach(c => {
         tbody.innerHTML += `
@@ -2067,8 +2203,9 @@
             <td data-label="รางวัล" class="px-4 py-2.5">
               <input type="text" id="award-${c.rowIndex}" value="${escapeHtml(c.award)}" class="px-2 py-1 border rounded text-xs w-44" />
             </td>
-            <td data-label="บันทึก" class="px-4 py-2.5 text-center">
+            <td data-label="จัดการ" class="px-4 py-2.5 text-center whitespace-nowrap space-x-1">
               <button onclick="saveSingleAward(${c.rowIndex})" class="px-2.5 py-1 rounded bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-medium">บันทึก</button>
+              <button onclick="previewCertRecordOnDesigner(${c.rowIndex})" title="พรีวิวบนแม่แบบ" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs"><i class="fa-solid fa-eye"></i></button>
             </td>
           </tr>`;
       });

@@ -975,16 +975,20 @@
           </div>
           <div class="form-row">
             <label>ระดับชั้น <span class="req">*</span></label>
-            <select id="f-level">
+            <select id="f-level" onchange="updateLevelDetailPlaceholder()">
               <option value="">-- เลือกระดับชั้น --</option>
-              <option>ประถมศึกษา</option>
-              <option>มัธยมศึกษาตอนต้น</option>
-              <option>มัธยมศึกษาตอนปลาย</option>
-              <option>ประถม-มัธยมต้น</option>
-              <option>มัธยมต้น-ปลาย</option>
-              <option>ทุกระดับ</option>
+              <option value="ประถมต้น ป.1-3">ประถมต้น ป.1-3</option>
+              <option value="ประถมปลาย ป.4-6">ประถมปลาย ป.4-6</option>
+              <option value="ประถมศึกษา ป.1-6">ประถมศึกษา ป.1-6</option>
+              <option value="มัธยมต้น ม.1-3">มัธยมต้น ม.1-3</option>
+              <option value="มัธยมปลาย ม.4-6">มัธยมปลาย ม.4-6</option>
+              <option value="มัธยมศึกษา ม.1-6">มัธยมศึกษา ม.1-6</option>
             </select>
           </div>
+        </div>
+        <div class="form-row">
+          <label>ระบุชั้นปี (ป... / ม...) <span class="req">*</span></label>
+          <input type="text" id="f-level-detail" placeholder="เช่น ป.5 หรือ ม.2 (หากคละชั้นระบุเช่น ป.5-ป.6)" />
         </div>
         <div class="form-row">
           <label>ชื่อทีม (ถ้ามี)</label>
@@ -1720,10 +1724,11 @@ function openRegModalWithActivity(a) {
   // Reset form
   regStep = 1;
   memberCount = Math.min(1, maxMembers);
-  ['f-school','f-province','f-level','f-team','f-email'].forEach(function(id) {
+  ['f-school','f-province','f-level','f-level-detail','f-team','f-email'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.value = '';
   });
+  updateLevelDetailPlaceholder();
   document.querySelectorAll('#advisorFields input').forEach(function(el) { el.value = ''; });
 
   buildMemberFields();
@@ -1842,13 +1847,35 @@ function regPrev() {
   if (regStep > 1) { regStep--; updateRegStepUI(); }
 }
 
+function updateLevelDetailPlaceholder() {
+  var lvl = (document.getElementById('f-level') && document.getElementById('f-level').value) || '';
+  var detailEl = document.getElementById('f-level-detail');
+  if (!detailEl) return;
+  if (lvl.includes('ป.1-3')) detailEl.placeholder = 'เช่น ป.1, ป.2, ป.3';
+  else if (lvl.includes('ป.4-6')) detailEl.placeholder = 'เช่น ป.4, ป.5, ป.6';
+  else if (lvl.includes('ป.1-6')) detailEl.placeholder = 'เช่น ป.1 - ป.6 (ระบุชั้น เช่น ป.5)';
+  else if (lvl.includes('ม.1-3')) detailEl.placeholder = 'เช่น ม.1, ม.2, ม.3';
+  else if (lvl.includes('ม.4-6')) detailEl.placeholder = 'เช่น ม.4, ม.5, ม.6';
+  else if (lvl.includes('ม.1-6')) detailEl.placeholder = 'เช่น ม.1 - ม.6 (ระบุชั้น เช่น ม.2)';
+  else detailEl.placeholder = 'เช่น ป.5 หรือ ม.2 (หากคละชั้นระบุเช่น ป.5-ป.6)';
+}
+
+function getFormattedRegLevel_() {
+  var lvl = (document.getElementById('f-level') && document.getElementById('f-level').value) || '';
+  var detail = (document.getElementById('f-level-detail') && document.getElementById('f-level-detail').value.trim()) || '';
+  if (!lvl) return '';
+  return detail ? (lvl + ' (' + detail + ')') : lvl;
+}
+
 function validateStep(step) {
   if (step === 1) {
     var school = document.getElementById('f-school').value.trim();
     var email = document.getElementById('f-email').value.trim();
     var level = document.getElementById('f-level').value;
+    var levelDetail = document.getElementById('f-level-detail').value.trim();
     if (!school) { showFieldError('f-school', 'กรุณากรอกชื่อโรงเรียน'); return false; }
     if (!level) { showFieldError('f-level', 'กรุณาเลือกระดับชั้น'); return false; }
+    if (!levelDetail) { showFieldError('f-level-detail', 'กรุณาระบุชั้นปี เช่น ป.5 หรือ ม.2'); return false; }
     if (!email || !email.includes('@')) { showFieldError('f-email', 'กรุณากรอกอีเมลที่ถูกต้อง'); return false; }
     return true;
   }
@@ -1884,7 +1911,7 @@ function showFieldError(id, msg) {
 function buildSummary() {
   var school = document.getElementById('f-school').value.trim();
   var province = document.getElementById('f-province').value.trim();
-  var level = document.getElementById('f-level').value;
+  var level = getFormattedRegLevel_();
   var team = document.getElementById('f-team').value.trim();
   var email = document.getElementById('f-email').value.trim();
   var members = getMembers().filter(function(m) { return m.name; });
@@ -1912,7 +1939,7 @@ function submitReg() {
 
   var school = document.getElementById('f-school').value.trim();
   var province = document.getElementById('f-province').value.trim();
-  var level = document.getElementById('f-level').value;
+  var level = getFormattedRegLevel_();
   var team = document.getElementById('f-team').value.trim();
   var email = document.getElementById('f-email').value.trim();
   var members = getMembers().filter(function(m) { return m.name; });

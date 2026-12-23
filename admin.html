@@ -398,6 +398,9 @@
                 </label>
                 <div id="fieldTextWrap" class="col-span-2">
                   <span id="fieldTextLabel" class="text-slate-500 font-medium">แก้ไขข้อความ</span>
+                  <select id="fieldActivitySampleSelect" onchange="applyActivitySampleSelect()" class="hidden w-full px-2.5 py-1.5 border border-purple-200 rounded-lg mt-0.5 mb-1.5 bg-purple-50/50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                    <option value="">-- เลือกรายการแข่งขันจากระบบ --</option>
+                  </select>
                   <input type="text" id="fieldText" oninput="updateActiveField()" placeholder="พิมพ์ข้อความที่ต้องการแสดง..." class="w-full px-2.5 py-1.5 border border-purple-200 rounded-lg mt-0.5 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400" />
                 </div>
                 <div>
@@ -1539,6 +1542,16 @@
     };
 
     function loadCertificateDesigner() {
+      if (!adminActivitiesCache.length && authToken) {
+        google.script.run
+          .withSuccessHandler(list => {
+            adminActivitiesCache = Array.isArray(list) ? list : [];
+            if (document.getElementById("activeFieldSelect").value === "activity") {
+              populateActivitySampleDropdown_();
+            }
+          })
+          .getAdminActivitiesList(authToken);
+      }
       google.script.run
         .withSuccessHandler(res => {
           const incoming = (res && res.config && res.config.layout) ? res.config.layout : {};
@@ -1755,6 +1768,52 @@
 
     const DYNAMIC_CERT_KEYS_ = new Set(["name", "award", "activity", "school", "certNo"]);
 
+    function getCertActivityOptions_() {
+      const names = [];
+      const seen = new Set();
+      const pushName = raw => {
+        const s = String(raw || "").trim();
+        if (s && !seen.has(s)) { seen.add(s); names.push(s); }
+      };
+      (adminActivitiesCache || []).forEach(a => pushName(a["ชื่อกิจกรรม"] || a.activity || a.name));
+      ((dashboardData && dashboardData.byActivity) || []).forEach(a => pushName(a.activity || a.name));
+      return names;
+    }
+
+    function populateActivitySampleDropdown_() {
+      const sel = document.getElementById("fieldActivitySampleSelect");
+      if (!sel) return;
+      const names = getCertActivityOptions_();
+      const currentVal = (certLayout.activity && certLayout.activity.sample) || "";
+      if (!names.length) {
+        sel.innerHTML = '<option value="">-- กำลังโหลดรายการแข่งขันจากระบบ... --</option>';
+        return;
+      }
+      sel.innerHTML = '<option value="">-- เลือกรายการแข่งขันจริงจากระบบ (' + names.length + ' รายการ) --</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if (names.includes(currentVal)) {
+        sel.value = currentVal;
+      } else if (!currentVal || currentVal === DEFAULT_CERT_LAYOUT_.activity.sample) {
+        // Auto-pick the first real activity when still using the placeholder sample
+        sel.value = names[0];
+        if (certLayout.activity) {
+          certLayout.activity.sample = names[0];
+          const txtInp = document.getElementById("fieldText");
+          if (txtInp) txtInp.value = names[0];
+          drawDesignerCanvas();
+        }
+      }
+    }
+
+    function applyActivitySampleSelect() {
+      const sel = document.getElementById("fieldActivitySampleSelect");
+      const val = sel ? sel.value : "";
+      if (!val) return;
+      const txtInp = document.getElementById("fieldText");
+      if (txtInp) txtInp.value = val;
+      updateActiveField();
+    }
+
     function loadFieldControls() {
       const key = document.getElementById("activeFieldSelect").value;
       if (!certLayout[key] && DEFAULT_CERT_LAYOUT_[key]) {
@@ -1764,10 +1823,12 @@
       if (!f) return;
       const isLogo = key === 'logo';
       const isDynamic = DYNAMIC_CERT_KEYS_.has(key);
+      const isActivity = key === 'activity';
       document.getElementById("activeFieldBadge").textContent = "กำลังแก้ไข: " + f.label;
       document.getElementById("fieldShowLabel").textContent = isLogo ? "แสดงโลโก้นี้บนเกียรติบัตร" : "แสดงข้อความนี้บนเกียรติบัตร";
       document.getElementById("fieldSizeLabel").textContent = isLogo ? "ขนาดโลโก้ (% ความกว้าง)" : "ขนาดตัวอักษร (px)";
       document.getElementById("fieldTextWrap").classList.toggle("hidden", isLogo);
+      document.getElementById("fieldActivitySampleSelect").classList.toggle("hidden", !isActivity);
       document.getElementById("fieldFontWrap").classList.toggle("hidden", isLogo);
       document.getElementById("logoSizeRangeWrap").classList.toggle("hidden", !isLogo);
       document.getElementById("fieldColorWrap").classList.toggle("hidden", isLogo);
@@ -1788,6 +1849,7 @@
           ? "ข้อความตัวอย่าง (ตอนโหลดจริงดึงจากรายชื่อ)"
           : "ข้อความที่จะแสดงบนเกียรติบัตร (แก้ไขได้)";
         document.getElementById("fieldText").value = (f.text !== undefined ? f.text : f.sample) || "";
+        if (isActivity) populateActivitySampleDropdown_();
         document.getElementById("fieldFont").value = f.font || "IBM Plex Sans Thai";
         document.getElementById("fieldColor").value = f.color || "#1e293b";
         document.getElementById("fieldAlign").value = f.align || "center";

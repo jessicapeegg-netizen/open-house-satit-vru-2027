@@ -683,13 +683,62 @@
         po.el = el;
       });
 
-      // Pointer & Wheel Camera Interaction
-      let dragging = false, lastX = 0, lastY = 0;
+      // Pointer & Wheel Camera Interaction + 3D Building Raycaster Click
+      const raycaster = new THREE.Raycaster();
+      const pointerNdc = new THREE.Vector2();
+      let dragging = false, downX = 0, downY = 0, lastX = 0, lastY = 0;
       const dom = renderer.domElement;
-      dom.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+
+      function pickBuildingAtClient_(clientX, clientY) {
+        const rect = dom.getBoundingClientRect();
+        pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const meshes = [];
+        Object.keys(buildingMeshes).forEach(k => {
+          buildingMeshes[k].traverse(obj => {
+            if (obj.isMesh) {
+              obj.userData.buildingId = k;
+              meshes.push(obj);
+            }
+          });
+        });
+        const hits = raycaster.intersectObjects(meshes, false);
+        return hits.length ? hits[0].object.userData.buildingId : null;
+      }
+
+      dom.addEventListener("pointerdown", e => {
+        dragging = true;
+        downX = lastX = e.clientX;
+        downY = lastY = e.clientY;
+      });
+      dom.addEventListener("pointerup", e => {
+        if (!dragging) return;
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        dragging = false;
+        if (moved < 6) {
+          const hitId = pickBuildingAtClient_(e.clientX, e.clientY);
+          if (hitId && BUILDINGS[hitId]) {
+            activeBuildingId = hitId;
+            activeFloor = Object.keys(BUILDINGS[hitId].floors)[0];
+            activeRoomId = "";
+            activeTargetTitle = BUILDINGS[hitId].name;
+            activeTargetNote = "";
+            document.getElementById("selectedTargetTitle").textContent = activeTargetTitle;
+            document.getElementById("selectedTargetDesc").textContent = `${BUILDINGS[hitId].name} · ชั้น ${activeFloor}`;
+            focusBuilding3D(hitId, true);
+          }
+        }
+      });
       window.addEventListener("pointerup", () => { dragging = false; });
       window.addEventListener("pointermove", e => {
-        if (!dragging) return;
+        if (!dragging) {
+          if (e.target === dom) {
+            const hoverId = pickBuildingAtClient_(e.clientX, e.clientY);
+            dom.style.cursor = hoverId ? "pointer" : "grab";
+          }
+          return;
+        }
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;

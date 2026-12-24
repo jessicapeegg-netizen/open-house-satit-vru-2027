@@ -1277,18 +1277,18 @@
       <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
     </a>
 
-    <button type="button" class="drawer-item" onclick="closeNavDrawer();openPosterModal('competitions')">
+    <button type="button" id="drawerBtnCompetitions" class="drawer-item" onclick="closeNavDrawer();openPosterModal('competitions')">
       <span class="drawer-item-left">
         <span class="drawer-ico" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-table-list"></i></span>
-        <span>ตารางสรุปรายการแข่งขัน<span class="drawer-sub">ภาพรวม 8 กิจกรรม 13 รายการ ทุกระดับชั้น</span></span>
+        <span><span id="drawerCompTitle">ตารางสรุปรายการแข่งขัน</span><span id="drawerCompSub" class="drawer-sub">ภาพรวม 8 กิจกรรม 13 รายการ ทุกระดับชั้น</span></span>
       </span>
       <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
     </button>
 
-    <button type="button" class="drawer-item" onclick="closeNavDrawer();openPosterModal('schedule')">
+    <button type="button" id="drawerBtnSchedule" class="drawer-item" onclick="closeNavDrawer();openPosterModal('schedule')">
       <span class="drawer-item-left">
         <span class="drawer-ico" style="background:#fce7f3;color:#db2777;"><i class="fas fa-calendar-days"></i></span>
-        <span>กำหนดการงาน 22 ม.ค. 2570<span class="drawer-sub">ตารางเวลา 08.00 – 15.30 น. ณ อาคารโดม</span></span>
+        <span><span id="drawerSchedTitle">กำหนดการงาน 22 ม.ค. 2570</span><span id="drawerSchedSub" class="drawer-sub">ตารางเวลา 08.00 – 15.30 น. ณ อาคารโดม</span></span>
       </span>
       <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
     </button>
@@ -1350,14 +1350,14 @@
       ศูนย์การแข่งขันทักษะวิชาการ ระดับประถมศึกษาและมัธยมศึกษา <span style="white-space:nowrap;">ครบทุกกลุ่มสาระการเรียนรู้</span><br />
       โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์
     </p>
-    <div class="hero-poster-actions">
-      <button type="button" class="hero-poster-btn btn-comp-table" onclick="openPosterModal('competitions')">
+    <div class="hero-poster-actions" id="heroPosterActions">
+      <button type="button" id="heroBtnCompetitions" class="hero-poster-btn btn-comp-table" onclick="openPosterModal('competitions')">
         <span class="btn-ico"><i class="fas fa-table-list"></i></span>
-        <span>ดูตารางสรุปรายการแข่งขัน</span>
+        <span id="heroBtnCompetitionsLabel">ดูตารางสรุปรายการแข่งขัน</span>
       </button>
-      <button type="button" class="hero-poster-btn btn-schedule" onclick="openPosterModal('schedule')">
+      <button type="button" id="heroBtnSchedule" class="hero-poster-btn btn-schedule" onclick="openPosterModal('schedule')">
         <span class="btn-ico"><i class="fas fa-calendar-days"></i></span>
-        <span>ดูกำหนดการงาน</span>
+        <span id="heroBtnScheduleLabel">ดูกำหนดการงาน</span>
       </button>
     </div>
   </section>
@@ -1680,7 +1680,7 @@
       <img id="posterModalImg" class="poster-modal-img" src="" alt="โปสเตอร์ประชาสัมพันธ์" onclick="this.classList.toggle('zoomed')" />
     </div>
     <div class="poster-modal-hint">
-      <i class="fas fa-magnifying-glass-plus"></i> คลิกที่ภาพเพื่อขยาย/ย่อ • วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)
+      <i class="fas fa-magnifying-glass-plus"></i> คลิกที่ภาพเพื่อขยาย/ย่อ • <span id="posterModalHintText">วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)</span>
     </div>
   </div>
 </div>
@@ -1784,6 +1784,9 @@ function applyBootstrapPayload(payload, fromCache) {
   if (payload.counts) {
     CACHED_REG_COUNTS = payload.counts;
   }
+  if (payload.posters) {
+    applyPortalPostersConfig(payload.posters);
+  }
   if (Array.isArray(payload.activities)) {
     allActivities = payload.activities;
     buildCategoryFilters();
@@ -1798,7 +1801,8 @@ function applyBootstrapPayload(payload, fromCache) {
         ts: Date.now(),
         activities: payload.activities,
         counts: payload.counts || null,
-        visits: payload.visits || null
+        visits: payload.visits || null,
+        posters: payload.posters || null
       }));
     } catch (e) {}
   }
@@ -3079,18 +3083,77 @@ function closeNavDrawer() {
 
 var POSTER_MAP = {
   competitions: {
+    enabled: true,
+    label: 'ดูตารางสรุปรายการแข่งขัน',
     remote: 'https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-competitions.jpg',
     local: 'poster-competitions.jpg',
     alt: 'ตารางสรุปรายการแข่งขันทางวิชาการ งานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
     filename: 'ตารางรายการแข่งขัน-GlowUp-SatitVRU-2026.jpg'
   },
   schedule: {
+    enabled: true,
+    label: 'ดูกำหนดการงาน',
     remote: 'https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-schedule.jpg',
     local: 'poster-schedule.jpg',
     alt: 'กำหนดการงานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
     filename: 'กำหนดการงาน-GlowUp-SatitVRU-2026.jpg'
   }
 };
+
+function applyPortalPostersConfig(cfg) {
+  if (!cfg) return;
+  var c = cfg.competitions || {};
+  var s = cfg.schedule || {};
+
+  POSTER_MAP.competitions.enabled = c.enabled !== false;
+  if (c.label) POSTER_MAP.competitions.label = c.label;
+  if (c.imageUrl) POSTER_MAP.competitions.remote = c.imageUrl;
+
+  POSTER_MAP.schedule.enabled = s.enabled !== false;
+  if (s.label) POSTER_MAP.schedule.label = s.label;
+  if (s.imageUrl) POSTER_MAP.schedule.remote = s.imageUrl;
+
+  var btnC = document.getElementById('heroBtnCompetitions');
+  var lblC = document.getElementById('heroBtnCompetitionsLabel');
+  var btnS = document.getElementById('heroBtnSchedule');
+  var lblS = document.getElementById('heroBtnScheduleLabel');
+  var wrap = document.getElementById('heroPosterActions');
+  var drwC = document.getElementById('drawerBtnCompetitions');
+  var drwCT = document.getElementById('drawerCompTitle');
+  var drwCS = document.getElementById('drawerCompSub');
+  var drwS = document.getElementById('drawerBtnSchedule');
+  var drwST = document.getElementById('drawerSchedTitle');
+  var drwSS = document.getElementById('drawerSchedSub');
+  var tabC = document.getElementById('posterTabCompetitions');
+  var tabS = document.getElementById('posterTabSchedule');
+  var hintEl = document.getElementById('posterModalHintText');
+
+  if (btnC) btnC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';
+  if (lblC) lblC.textContent = POSTER_MAP.competitions.label;
+  if (btnS) btnS.style.display = POSTER_MAP.schedule.enabled ? '' : 'none';
+  if (lblS) lblS.textContent = POSTER_MAP.schedule.label;
+  if (wrap) wrap.style.display = (POSTER_MAP.competitions.enabled || POSTER_MAP.schedule.enabled) ? '' : 'none';
+
+  if (drwC) drwC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';
+  if (drwCT) drwCT.textContent = POSTER_MAP.competitions.label;
+  if (drwCS && c.drawerSub) drwCS.textContent = c.drawerSub;
+
+  if (drwS) drwS.style.display = POSTER_MAP.schedule.enabled ? '' : 'none';
+  if (drwST) drwST.textContent = POSTER_MAP.schedule.label;
+  if (drwSS && s.drawerSub) drwSS.textContent = s.drawerSub;
+
+  if (tabC) {
+    tabC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';
+    tabC.innerHTML = '<i class="fas fa-table-list"></i> ' + escapeHtml(POSTER_MAP.competitions.label);
+  }
+  if (tabS) {
+    tabS.style.display = POSTER_MAP.schedule.enabled ? '' : 'none';
+    tabS.innerHTML = '<i class="fas fa-calendar-days"></i> ' + escapeHtml(POSTER_MAP.schedule.label);
+  }
+  if (hintEl && typeof cfg.hint === 'string') {
+    hintEl.textContent = cfg.hint;
+  }
+}
 
 function switchPosterTab(key) {
   var item = POSTER_MAP[key] || POSTER_MAP.competitions;

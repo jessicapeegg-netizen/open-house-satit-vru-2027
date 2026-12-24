@@ -138,6 +138,9 @@ const REMOTE_API_ALLOWLIST_ = {
   deleteAdminUser: deleteAdminUser,
   changeOwnPassword: changeOwnPassword,
   getDashboardData: getDashboardData,
+  getPortalPosters: getPortalPosters,
+  savePortalPosters: savePortalPosters,
+  uploadPortalPosterImage: uploadPortalPosterImage,
   getEmailSettings: getEmailSettings,
   saveEmailSettings: saveEmailSettings,
   installFormSubmitTrigger: installFormSubmitTrigger,
@@ -276,6 +279,7 @@ function getPortalBootstrap() {
     activities: activities,
     counts: getActivityRegistrationCounts(true, activities),
     visits: recordVisit(),
+    posters: getPortalPosters(),
     webAppUrl: getWebAppUrl()
   };
 }
@@ -1229,6 +1233,88 @@ function removeCertificateLogo(token) {
   requireSystemAdmin_(token);
   setCertConfigValue("LOGO_FILE_ID", "");
   return { success: true };
+}
+
+function getDefaultPortalPosters_() {
+  return {
+    competitions: {
+      enabled: true,
+      label: "ดูตารางสรุปรายการแข่งขัน",
+      drawerSub: "ภาพรวม 8 กิจกรรม 13 รายการ ทุกระดับชั้น",
+      imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-competitions.jpg"
+    },
+    schedule: {
+      enabled: true,
+      label: "ดูกำหนดการงาน",
+      drawerSub: "ตารางเวลา 08.00 – 15.30 น. ณ อาคารโดม",
+      imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-schedule.jpg"
+    },
+    hint: "วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)"
+  };
+}
+
+function getPortalPosters() {
+  const defaults = getDefaultPortalPosters_();
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty("PORTAL_POSTERS_CONFIG");
+    if (!raw) return defaults;
+    const saved = JSON.parse(raw);
+    return {
+      competitions: {
+        enabled: saved.competitions && typeof saved.competitions.enabled === "boolean" ? saved.competitions.enabled : defaults.competitions.enabled,
+        label: (saved.competitions && String(saved.competitions.label || "").trim()) || defaults.competitions.label,
+        drawerSub: (saved.competitions && String(saved.competitions.drawerSub || "").trim()) || defaults.competitions.drawerSub,
+        imageUrl: (saved.competitions && String(saved.competitions.imageUrl || "").trim()) || defaults.competitions.imageUrl
+      },
+      schedule: {
+        enabled: saved.schedule && typeof saved.schedule.enabled === "boolean" ? saved.schedule.enabled : defaults.schedule.enabled,
+        label: (saved.schedule && String(saved.schedule.label || "").trim()) || defaults.schedule.label,
+        drawerSub: (saved.schedule && String(saved.schedule.drawerSub || "").trim()) || defaults.schedule.drawerSub,
+        imageUrl: (saved.schedule && String(saved.schedule.imageUrl || "").trim()) || defaults.schedule.imageUrl
+      },
+      hint: (saved.hint !== undefined && saved.hint !== null) ? String(saved.hint).trim() : defaults.hint
+    };
+  } catch (e) {
+    return defaults;
+  }
+}
+
+function savePortalPosters(token, payload) {
+  requireSystemAdmin_(token);
+  const defaults = getDefaultPortalPosters_();
+  const p = payload || {};
+  const next = {
+    competitions: {
+      enabled: p.competitions && typeof p.competitions.enabled === "boolean" ? p.competitions.enabled : true,
+      label: (p.competitions && String(p.competitions.label || "").trim()) || defaults.competitions.label,
+      drawerSub: (p.competitions && String(p.competitions.drawerSub || "").trim()) || defaults.competitions.drawerSub,
+      imageUrl: (p.competitions && String(p.competitions.imageUrl || "").trim()) || defaults.competitions.imageUrl
+    },
+    schedule: {
+      enabled: p.schedule && typeof p.schedule.enabled === "boolean" ? p.schedule.enabled : true,
+      label: (p.schedule && String(p.schedule.label || "").trim()) || defaults.schedule.label,
+      drawerSub: (p.schedule && String(p.schedule.drawerSub || "").trim()) || defaults.schedule.drawerSub,
+      imageUrl: (p.schedule && String(p.schedule.imageUrl || "").trim()) || defaults.schedule.imageUrl
+    },
+    hint: (p.hint !== undefined && p.hint !== null) ? String(p.hint).trim() : defaults.hint
+  };
+  PropertiesService.getScriptProperties().setProperty("PORTAL_POSTERS_CONFIG", JSON.stringify(next));
+  return { success: true, config: next };
+}
+
+function uploadPortalPosterImage(token, slotKey, base64DataUrl, fileName) {
+  requireSystemAdmin_(token);
+  const safeSlot = (slotKey === "schedule") ? "schedule" : "competitions";
+  const blob = decodeImageUpload_(base64DataUrl, fileName, "portal_poster_" + safeSlot, 18 * 1024 * 1024, "12 MB");
+  const file = saveDriveFileToFolder_(getOrCreateTemplateFolder, blob);
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {}
+  const url = "https://lh3.googleusercontent.com/d/" + file.getId();
+  const current = getPortalPosters();
+  current[safeSlot].imageUrl = url;
+  PropertiesService.getScriptProperties().setProperty("PORTAL_POSTERS_CONFIG", JSON.stringify(current));
+  return { success: true, fileId: file.getId(), url: url, config: current };
 }
 
 function getOrCreateRulesFolder_() {

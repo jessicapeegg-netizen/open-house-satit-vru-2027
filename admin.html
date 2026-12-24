@@ -891,6 +891,107 @@
 
       <!-- ===== TAB 4: SETTINGS ===== -->
       <section id="panel-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Hero Poster Buttons Settings -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                <i class="fa-solid fa-images text-indigo-600"></i> จัดการปุ่มและโปสเตอร์หน้าแรก (ใต้โลโก้ Hero)
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">แก้ไขข้อความปุ่ม เปิด/ปิดการแสดงผล หรืออัปโหลดภาพโปสเตอร์ตารางแข่งขันและกำหนดการงานได้ทันที</p>
+            </div>
+            <button type="button" onclick="handleResetPortalPosters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+              <i class="fa-solid fa-rotate-left mr-1"></i> คืนค่าเริ่มต้น
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Slot 1: Competitions Table Poster -->
+            <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-indigo-900"><i class="fa-solid fa-table-list mr-1.5 text-indigo-600"></i>ปุ่มที่ 1 : ตารางสรุปรายการแข่งขัน</span>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="posterCompEnabled" class="w-4 h-4 accent-indigo-600" checked /> แสดงปุ่ม
+                </label>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความบนปุ่ม</label>
+                <input type="text" id="posterCompLabel" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" placeholder="ดูตารางสรุปรายการแข่งขัน" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายสั้น (ในเมนูด้านข้าง)</label>
+                <input type="text" id="posterCompSub" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" placeholder="ภาพรวม 8 กิจกรรม 13 รายการ ทุกระดับชั้น" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์รูปภาพโปสเตอร์ (URL) หรืออัปโหลดไฟล์ใหม่</label>
+                <div class="flex gap-2">
+                  <input type="text" id="posterCompUrl" oninput="updatePosterAdminPreview('competitions')" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" placeholder="https://..." />
+                  <label class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap inline-flex items-center gap-1">
+                    <i class="fa-solid fa-upload"></i> อัปโหลด
+                    <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleUploadPortalPoster('competitions', this)" />
+                  </label>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pt-1">
+                <a id="posterCompPreviewLink" href="#" target="_blank" rel="noopener" class="shrink-0">
+                  <img id="posterCompPreviewImg" src="" alt="ตัวอย่างโปสเตอร์ตารางแข่งขัน" class="w-20 h-24 object-cover rounded-xl border border-indigo-200 bg-white shadow-sm" />
+                </a>
+                <div class="text-xs text-slate-500 leading-relaxed">
+                  รองรับไฟล์ PNG / JPG ขนาดไม่เกิน 12 MB<br/>
+                  คลิกที่ภาพตัวอย่างเพื่อเปิดดูขนาดเต็ม
+                </div>
+              </div>
+            </div>
+
+            <!-- Slot 2: Schedule Poster -->
+            <div class="p-4 rounded-2xl bg-pink-50/50 border border-pink-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-pink-900"><i class="fa-solid fa-calendar-days mr-1.5 text-pink-600"></i>ปุ่มที่ 2 : กำหนดการงาน</span>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="posterSchedEnabled" class="w-4 h-4 accent-pink-600" checked /> แสดงปุ่ม
+                </label>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความบนปุ่ม</label>
+                <input type="text" id="posterSchedLabel" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" placeholder="ดูกำหนดการงาน" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายสั้น (ในเมนูด้านข้าง)</label>
+                <input type="text" id="posterSchedSub" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" placeholder="ตารางเวลา 08.00 – 15.30 น. ณ อาคารโดม" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์รูปภาพโปสเตอร์ (URL) หรืออัปโหลดไฟล์ใหม่</label>
+                <div class="flex gap-2">
+                  <input type="text" id="posterSchedUrl" oninput="updatePosterAdminPreview('schedule')" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" placeholder="https://..." />
+                  <label class="px-3 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap inline-flex items-center gap-1">
+                    <i class="fa-solid fa-upload"></i> อัปโหลด
+                    <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleUploadPortalPoster('schedule', this)" />
+                  </label>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pt-1">
+                <a id="posterSchedPreviewLink" href="#" target="_blank" rel="noopener" class="shrink-0">
+                  <img id="posterSchedPreviewImg" src="" alt="ตัวอย่างโปสเตอร์กำหนดการ" class="w-20 h-24 object-cover rounded-xl border border-pink-200 bg-white shadow-sm" />
+                </a>
+                <div class="text-xs text-slate-500 leading-relaxed">
+                  รองรับไฟล์ PNG / JPG ขนาดไม่เกิน 12 MB<br/>
+                  คลิกที่ภาพตัวอย่างเพื่อเปิดดูขนาดเต็ม
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 pt-1">
+            <div class="flex-1">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความหมายเหตุด้านล่างโปสเตอร์ (ในหน้าต่างดูภาพเต็มจอ)</label>
+              <input type="text" id="posterModalHintInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" placeholder="วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)" />
+            </div>
+            <button type="button" onclick="handleSavePortalPosters()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm whitespace-nowrap">
+              <i class="fa-solid fa-save mr-1"></i> บันทึกปุ่มและโปสเตอร์หน้าแรก
+            </button>
+          </div>
+        </div>
+
         <!-- Auto Email Settings -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
           <h3 class="font-bold text-slate-800 text-base border-b pb-2"><i class="fa-solid fa-envelope-open-text text-blue-600"></i> ตั้งค่าระบบส่งอีเมลยืนยันอัตโนมัติ</h3>
@@ -2548,7 +2649,130 @@
     }
 
     // --- SETTINGS & USERS ---
+    function applyPortalPostersAdminForm(cfg) {
+      if (!cfg) return;
+      const c = cfg.competitions || {};
+      const s = cfg.schedule || {};
+      const el = id => document.getElementById(id);
+      if (el("posterCompEnabled")) el("posterCompEnabled").checked = c.enabled !== false;
+      if (el("posterCompLabel")) el("posterCompLabel").value = c.label || "";
+      if (el("posterCompSub")) el("posterCompSub").value = c.drawerSub || "";
+      if (el("posterCompUrl")) el("posterCompUrl").value = c.imageUrl || "";
+      if (el("posterSchedEnabled")) el("posterSchedEnabled").checked = s.enabled !== false;
+      if (el("posterSchedLabel")) el("posterSchedLabel").value = s.label || "";
+      if (el("posterSchedSub")) el("posterSchedSub").value = s.drawerSub || "";
+      if (el("posterSchedUrl")) el("posterSchedUrl").value = s.imageUrl || "";
+      if (el("posterModalHintInput")) el("posterModalHintInput").value = cfg.hint || "";
+      updatePosterAdminPreview("competitions");
+      updatePosterAdminPreview("schedule");
+    }
+
+    function updatePosterAdminPreview(slot) {
+      const isSched = slot === "schedule";
+      const url = (document.getElementById(isSched ? "posterSchedUrl" : "posterCompUrl")?.value || "").trim();
+      const img = document.getElementById(isSched ? "posterSchedPreviewImg" : "posterCompPreviewImg");
+      const link = document.getElementById(isSched ? "posterSchedPreviewLink" : "posterCompPreviewLink");
+      if (img) img.src = url || (isSched ? "poster-schedule.jpg" : "poster-competitions.jpg");
+      if (link) link.href = url || "#";
+    }
+
+    function handleUploadPortalPoster(slot, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (file.size > 12 * 1024 * 1024) {
+        Swal.fire({ icon: 'warning', title: 'ไฟล์ใหญ่เกินไป', text: 'กรุณาเลือกไฟล์รูปภาพขนาดไม่เกิน 12 MB' });
+        inputEl.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        Swal.fire({ title: 'กำลังอัปโหลดโปสเตอร์...', text: 'กรุณารอสักครู่', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(res => {
+            Swal.close();
+            if (res && res.config) applyPortalPostersAdminForm(res.config);
+            Swal.fire({ icon: 'success', title: 'อัปโหลดโปสเตอร์เรียบร้อย!', timer: 1600, showConfirmButton: false });
+          })
+          .withFailureHandler(err => {
+            Swal.close();
+            handleSessionError(err);
+          })
+          .uploadPortalPosterImage(authToken, slot, reader.result, file.name);
+      };
+      reader.readAsDataURL(file);
+      inputEl.value = '';
+    }
+
+    function handleSavePortalPosters() {
+      const payload = {
+        competitions: {
+          enabled: !!document.getElementById("posterCompEnabled")?.checked,
+          label: (document.getElementById("posterCompLabel")?.value || "").trim(),
+          drawerSub: (document.getElementById("posterCompSub")?.value || "").trim(),
+          imageUrl: (document.getElementById("posterCompUrl")?.value || "").trim()
+        },
+        schedule: {
+          enabled: !!document.getElementById("posterSchedEnabled")?.checked,
+          label: (document.getElementById("posterSchedLabel")?.value || "").trim(),
+          drawerSub: (document.getElementById("posterSchedSub")?.value || "").trim(),
+          imageUrl: (document.getElementById("posterSchedUrl")?.value || "").trim()
+        },
+        hint: (document.getElementById("posterModalHintInput")?.value || "").trim()
+      };
+      Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.close();
+          if (res && res.config) applyPortalPostersAdminForm(res.config);
+          Swal.fire({ icon: 'success', title: 'บันทึกปุ่มและโปสเตอร์หน้าแรกแล้ว', timer: 1600, showConfirmButton: false });
+        })
+        .withFailureHandler(err => {
+          Swal.close();
+          handleSessionError(err);
+        })
+        .savePortalPosters(authToken, payload);
+    }
+
+    function handleResetPortalPosters() {
+      Swal.fire({
+        title: 'คืนค่าโปสเตอร์เป็นค่าเริ่มต้น?',
+        text: 'ข้อความปุ่มและลิงก์ภาพโปสเตอร์จะกลับเป็นค่าเริ่มต้นของระบบ',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยันคืนค่า',
+        cancelButtonText: 'ยกเลิก'
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        const defaults = {
+          competitions: {
+            enabled: true,
+            label: "ดูตารางสรุปรายการแข่งขัน",
+            drawerSub: "ภาพรวม 8 กิจกรรม 13 รายการ ทุกระดับชั้น",
+            imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-competitions.jpg"
+          },
+          schedule: {
+            enabled: true,
+            label: "ดูกำหนดการงาน",
+            drawerSub: "ตารางเวลา 08.00 – 15.30 น. ณ อาคารโดม",
+            imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-schedule.jpg"
+          },
+          hint: "วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)"
+        };
+        google.script.run
+          .withSuccessHandler(res => {
+            applyPortalPostersAdminForm((res && res.config) || defaults);
+            Swal.fire({ icon: 'success', title: 'คืนค่าเริ่มต้นแล้ว', timer: 1400, showConfirmButton: false });
+          })
+          .withFailureHandler(handleSessionError)
+          .savePortalPosters(authToken, defaults);
+      });
+    }
+
     function loadSettingsTab() {
+      google.script.run
+        .withSuccessHandler(cfg => applyPortalPostersAdminForm(cfg))
+        .getPortalPosters();
+
       google.script.run
         .withSuccessHandler(s => {
           document.getElementById("emailAutoEnabled").checked = s.autoEnabled;

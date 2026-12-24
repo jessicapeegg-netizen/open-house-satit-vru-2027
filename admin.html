@@ -960,7 +960,7 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <!-- Slot 1: Competitions Table Poster -->
             <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
               <div class="flex items-center justify-between">
@@ -1031,6 +1031,43 @@
                 <div class="text-xs text-slate-500 leading-relaxed">
                   รองรับไฟล์ PNG / JPG ขนาดไม่เกิน 12 MB<br/>
                   คลิกที่ภาพตัวอย่างเพื่อเปิดดูขนาดเต็ม
+                </div>
+              </div>
+            </div>
+
+            <!-- Slot 3: Invitation Letter (PDF / Drive / Image) -->
+            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-emerald-900"><i class="fa-solid fa-file-lines mr-1.5 text-emerald-600"></i>ปุ่มที่ 3 : หนังสือเชิญฯ</span>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="posterInvEnabled" class="w-4 h-4 accent-emerald-600" checked /> แสดงปุ่ม
+                </label>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความบนปุ่ม</label>
+                <input type="text" id="posterInvLabel" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" placeholder="หนังสือเชิญฯ" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายสั้น (ในเมนูด้านข้าง)</label>
+                <input type="text" id="posterInvSub" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" placeholder="ดาวน์โหลดหนังสือเชิญเข้าร่วมการแข่งขัน" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์เอกสาร (PDF / Drive / รูป) หรืออัปโหลดไฟล์</label>
+                <div class="flex gap-2">
+                  <input type="text" id="posterInvUrl" oninput="updatePosterAdminPreview('invitation')" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" placeholder="วางลิงก์ PDF / Google Drive หรืออัปโหลด..." />
+                  <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap inline-flex items-center gap-1">
+                    <i class="fa-solid fa-upload"></i> อัปโหลด
+                    <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="hidden" onchange="handleUploadPortalPoster('invitation', this)" />
+                  </label>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pt-1">
+                <a id="posterInvPreviewLink" href="#" target="_blank" rel="noopener" class="shrink-0 hidden">
+                  <img id="posterInvPreviewImg" src="" alt="ตัวอย่างหนังสือเชิญฯ" class="w-20 h-24 object-cover rounded-xl border border-emerald-200 bg-white shadow-sm" />
+                </a>
+                <div id="posterInvStatusBox" class="text-xs text-slate-500 leading-relaxed">
+                  รองรับไฟล์ PDF หรือรูปภาพ PNG/JPG (ไม่เกิน 12 MB)<br/>
+                  <span id="posterInvFileHint" class="text-amber-600 font-semibold">ยังไม่ได้แนบไฟล์หรือวางลิงก์</span>
                 </div>
               </div>
             </div>
@@ -2814,6 +2851,7 @@
       if (!cfg) return;
       const c = cfg.competitions || {};
       const s = cfg.schedule || {};
+      const inv = cfg.invitation || {};
       const el = id => document.getElementById(id);
       if (el("posterCompEnabled")) el("posterCompEnabled").checked = c.enabled !== false;
       if (el("posterCompLabel")) el("posterCompLabel").value = c.label || "";
@@ -2823,12 +2861,36 @@
       if (el("posterSchedLabel")) el("posterSchedLabel").value = s.label || "";
       if (el("posterSchedSub")) el("posterSchedSub").value = s.drawerSub || "";
       if (el("posterSchedUrl")) el("posterSchedUrl").value = s.imageUrl || "";
+      if (el("posterInvEnabled")) el("posterInvEnabled").checked = inv.enabled !== false;
+      if (el("posterInvLabel")) el("posterInvLabel").value = inv.label || "หนังสือเชิญฯ";
+      if (el("posterInvSub")) el("posterInvSub").value = inv.drawerSub || "ดาวน์โหลดหนังสือเชิญเข้าร่วมการแข่งขัน";
+      if (el("posterInvUrl")) el("posterInvUrl").value = inv.imageUrl || "";
       if (el("posterModalHintInput")) el("posterModalHintInput").value = cfg.hint || "";
       updatePosterAdminPreview("competitions");
       updatePosterAdminPreview("schedule");
+      updatePosterAdminPreview("invitation");
     }
 
     function updatePosterAdminPreview(slot) {
+      if (slot === "invitation") {
+        const url = (document.getElementById("posterInvUrl")?.value || "").trim();
+        const img = document.getElementById("posterInvPreviewImg");
+        const link = document.getElementById("posterInvPreviewLink");
+        const hint = document.getElementById("posterInvFileHint");
+        const isImg = /^https:\/\/lh3\.googleusercontent\.com\/|\.(png|jpe?g|webp)(\?|$)/i.test(url);
+        if (url && isImg) {
+          if (img) img.src = url;
+          if (link) { link.href = url; link.classList.remove("hidden"); }
+          if (hint) hint.innerHTML = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="text-emerald-700 underline font-semibold">✅ แนบรูปภาพแล้ว (คลิกดู)</a>`;
+        } else if (url) {
+          if (link) link.classList.add("hidden");
+          if (hint) hint.innerHTML = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="text-emerald-700 underline font-semibold">📄 แนบลิงก์เอกสาร/PDF แล้ว (คลิกเปิดดู)</a>`;
+        } else {
+          if (link) link.classList.add("hidden");
+          if (hint) hint.innerHTML = '<span class="text-amber-600 font-semibold">ยังไม่ได้แนบไฟล์หรือวางลิงก์</span>';
+        }
+        return;
+      }
       const isSched = slot === "schedule";
       const url = (document.getElementById(isSched ? "posterSchedUrl" : "posterCompUrl")?.value || "").trim();
       const img = document.getElementById(isSched ? "posterSchedPreviewImg" : "posterCompPreviewImg");
@@ -2878,6 +2940,12 @@
           drawerSub: (document.getElementById("posterSchedSub")?.value || "").trim(),
           imageUrl: (document.getElementById("posterSchedUrl")?.value || "").trim()
         },
+        invitation: {
+          enabled: !!document.getElementById("posterInvEnabled")?.checked,
+          label: (document.getElementById("posterInvLabel")?.value || "").trim(),
+          drawerSub: (document.getElementById("posterInvSub")?.value || "").trim(),
+          imageUrl: (document.getElementById("posterInvUrl")?.value || "").trim()
+        },
         hint: (document.getElementById("posterModalHintInput")?.value || "").trim()
       };
       Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
@@ -2916,6 +2984,12 @@
             label: "ดูกำหนดการงาน",
             drawerSub: "ตารางเวลา 08.00 – 15.30 น. ณ อาคารโดม",
             imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-schedule.jpg"
+          },
+          invitation: {
+            enabled: true,
+            label: "หนังสือเชิญฯ",
+            drawerSub: "ดาวน์โหลดหนังสือเชิญเข้าร่วมการแข่งขัน",
+            imageUrl: ""
           },
           hint: "วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)"
         };

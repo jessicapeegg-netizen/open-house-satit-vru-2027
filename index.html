@@ -321,6 +321,10 @@
       background: linear-gradient(135deg, #db2777 0%, #f97316 100%);
       box-shadow: 0 10px 24px -6px rgba(219, 39, 119, 0.42);
     }
+    .hero-poster-btn.btn-invitation {
+      background: linear-gradient(135deg, #059669 0%, #0ea5e9 100%);
+      box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.42);
+    }
     .hero-poster-btn:hover {
       transform: translateY(-3px) scale(1.02);
       filter: brightness(1.06);
@@ -1293,6 +1297,14 @@
       <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
     </button>
 
+    <button type="button" id="drawerBtnInvitation" class="drawer-item" onclick="closeNavDrawer();openInvitationDocument()">
+      <span class="drawer-item-left">
+        <span class="drawer-ico" style="background:#ecfdf5;color:#059669;"><i class="fas fa-file-lines"></i></span>
+        <span><span id="drawerInvTitle">หนังสือเชิญฯ</span><span id="drawerInvSub" class="drawer-sub">ดาวน์โหลดหนังสือเชิญเข้าร่วมการแข่งขัน</span></span>
+      </span>
+      <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
+    </button>
+
     <a href="#" class="drawer-item" onclick="closeNavDrawer();navigateToPage('locations', event)">
       <span class="drawer-item-left">
         <span class="drawer-ico" style="background:#fffbeb;color:#d97706;"><i class="fas fa-map-marked-alt"></i></span>
@@ -1362,6 +1374,10 @@
       <button type="button" id="heroBtnSchedule" class="hero-poster-btn btn-schedule" onclick="openPosterModal('schedule')">
         <span class="btn-ico"><i class="fas fa-calendar-days"></i></span>
         <span id="heroBtnScheduleLabel">ดูกำหนดการงาน</span>
+      </button>
+      <button type="button" id="heroBtnInvitation" class="hero-poster-btn btn-invitation" onclick="openInvitationDocument()">
+        <span class="btn-ico"><i class="fas fa-file-lines"></i></span>
+        <span id="heroBtnInvitationLabel">หนังสือเชิญฯ</span>
       </button>
     </div>
   </section>
@@ -3148,13 +3164,42 @@ var POSTER_MAP = {
     local: 'poster-schedule.jpg',
     alt: 'กำหนดการงานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
     filename: 'กำหนดการงาน-GlowUp-SatitVRU-2026.jpg'
+  },
+  invitation: {
+    enabled: true,
+    label: 'หนังสือเชิญฯ',
+    remote: '',
+    local: '',
+    alt: 'หนังสือเชิญเข้าร่วมงานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
+    filename: 'หนังสือเชิญ-GlowUp-SatitVRU-2026.jpg'
   }
 };
+
+function openInvitationDocument() {
+  var item = POSTER_MAP.invitation || {};
+  var url = safeExternalUrl(item.remote || '');
+  if (!url) {
+    Swal.fire({
+      icon: 'info',
+      title: item.label || 'หนังสือเชิญฯ',
+      text: 'อยู่ระหว่างอัปเดตเอกสารหนังสือเชิญฯ กรุณาตรวจสอบอีกครั้งในภายหลัง',
+      confirmButtonColor: '#059669'
+    });
+    return;
+  }
+  var isImg = /^https:\/\/lh3\.googleusercontent\.com\/|\.(png|jpe?g|webp)(\?|$)/i.test(url);
+  if (isImg) {
+    openPosterModal('invitation');
+  } else {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
 
 function applyPortalPostersConfig(cfg) {
   if (!cfg) return;
   var c = cfg.competitions || {};
   var s = cfg.schedule || {};
+  var inv = cfg.invitation || {};
 
   POSTER_MAP.competitions.enabled = c.enabled !== false;
   if (c.label) POSTER_MAP.competitions.label = c.label;
@@ -3164,10 +3209,16 @@ function applyPortalPostersConfig(cfg) {
   if (s.label) POSTER_MAP.schedule.label = s.label;
   if (s.imageUrl) POSTER_MAP.schedule.remote = s.imageUrl;
 
+  POSTER_MAP.invitation.enabled = inv.enabled !== false;
+  if (inv.label) POSTER_MAP.invitation.label = inv.label;
+  POSTER_MAP.invitation.remote = String(inv.imageUrl || '').trim();
+
   var btnC = document.getElementById('heroBtnCompetitions');
   var lblC = document.getElementById('heroBtnCompetitionsLabel');
   var btnS = document.getElementById('heroBtnSchedule');
   var lblS = document.getElementById('heroBtnScheduleLabel');
+  var btnI = document.getElementById('heroBtnInvitation');
+  var lblI = document.getElementById('heroBtnInvitationLabel');
   var wrap = document.getElementById('heroPosterActions');
   var drwC = document.getElementById('drawerBtnCompetitions');
   var drwCT = document.getElementById('drawerCompTitle');
@@ -3175,6 +3226,9 @@ function applyPortalPostersConfig(cfg) {
   var drwS = document.getElementById('drawerBtnSchedule');
   var drwST = document.getElementById('drawerSchedTitle');
   var drwSS = document.getElementById('drawerSchedSub');
+  var drwI = document.getElementById('drawerBtnInvitation');
+  var drwIT = document.getElementById('drawerInvTitle');
+  var drwIS = document.getElementById('drawerInvSub');
   var tabC = document.getElementById('posterTabCompetitions');
   var tabS = document.getElementById('posterTabSchedule');
   var hintEl = document.getElementById('posterModalHintText');
@@ -3183,7 +3237,9 @@ function applyPortalPostersConfig(cfg) {
   if (lblC) lblC.textContent = POSTER_MAP.competitions.label;
   if (btnS) btnS.style.display = POSTER_MAP.schedule.enabled ? '' : 'none';
   if (lblS) lblS.textContent = POSTER_MAP.schedule.label;
-  if (wrap) wrap.style.display = (POSTER_MAP.competitions.enabled || POSTER_MAP.schedule.enabled) ? '' : 'none';
+  if (btnI) btnI.style.display = POSTER_MAP.invitation.enabled ? '' : 'none';
+  if (lblI) lblI.textContent = POSTER_MAP.invitation.label;
+  if (wrap) wrap.style.display = (POSTER_MAP.competitions.enabled || POSTER_MAP.schedule.enabled || POSTER_MAP.invitation.enabled) ? '' : 'none';
 
   if (drwC) drwC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';
   if (drwCT) drwCT.textContent = POSTER_MAP.competitions.label;
@@ -3192,6 +3248,10 @@ function applyPortalPostersConfig(cfg) {
   if (drwS) drwS.style.display = POSTER_MAP.schedule.enabled ? '' : 'none';
   if (drwST) drwST.textContent = POSTER_MAP.schedule.label;
   if (drwSS && s.drawerSub) drwSS.textContent = s.drawerSub;
+
+  if (drwI) drwI.style.display = POSTER_MAP.invitation.enabled ? '' : 'none';
+  if (drwIT) drwIT.textContent = POSTER_MAP.invitation.label;
+  if (drwIS && inv.drawerSub) drwIS.textContent = inv.drawerSub;
 
   if (tabC) {
     tabC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';

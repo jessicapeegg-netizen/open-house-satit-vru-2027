@@ -1312,6 +1312,12 @@ function getDefaultPortalPosters_() {
       drawerSub: "ตารางเวลา 08.00 – 15.30 น. ณ อาคารโดม",
       imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/poster-schedule.jpg"
     },
+    invitation: {
+      enabled: true,
+      label: "หนังสือเชิญฯ",
+      drawerSub: "ดาวน์โหลดหนังสือเชิญเข้าร่วมการแข่งขัน",
+      imageUrl: ""
+    },
     hint: "วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)"
   };
 }
@@ -1334,6 +1340,12 @@ function getPortalPosters() {
         label: (saved.schedule && String(saved.schedule.label || "").trim()) || defaults.schedule.label,
         drawerSub: (saved.schedule && String(saved.schedule.drawerSub || "").trim()) || defaults.schedule.drawerSub,
         imageUrl: (saved.schedule && String(saved.schedule.imageUrl || "").trim()) || defaults.schedule.imageUrl
+      },
+      invitation: {
+        enabled: saved.invitation && typeof saved.invitation.enabled === "boolean" ? saved.invitation.enabled : defaults.invitation.enabled,
+        label: (saved.invitation && String(saved.invitation.label || "").trim()) || defaults.invitation.label,
+        drawerSub: (saved.invitation && String(saved.invitation.drawerSub || "").trim()) || defaults.invitation.drawerSub,
+        imageUrl: (saved.invitation && saved.invitation.imageUrl !== undefined) ? String(saved.invitation.imageUrl || "").trim() : defaults.invitation.imageUrl
       },
       hint: (saved.hint !== undefined && saved.hint !== null) ? String(saved.hint).trim() : defaults.hint
     };
@@ -1359,6 +1371,12 @@ function savePortalPosters(token, payload) {
       drawerSub: (p.schedule && String(p.schedule.drawerSub || "").trim()) || defaults.schedule.drawerSub,
       imageUrl: (p.schedule && String(p.schedule.imageUrl || "").trim()) || defaults.schedule.imageUrl
     },
+    invitation: {
+      enabled: p.invitation && typeof p.invitation.enabled === "boolean" ? p.invitation.enabled : true,
+      label: (p.invitation && String(p.invitation.label || "").trim()) || defaults.invitation.label,
+      drawerSub: (p.invitation && String(p.invitation.drawerSub || "").trim()) || defaults.invitation.drawerSub,
+      imageUrl: (p.invitation && p.invitation.imageUrl !== undefined) ? String(p.invitation.imageUrl || "").trim() : ""
+    },
     hint: (p.hint !== undefined && p.hint !== null) ? String(p.hint).trim() : defaults.hint
   };
   PropertiesService.getScriptProperties().setProperty("PORTAL_POSTERS_CONFIG", JSON.stringify(next));
@@ -1367,17 +1385,35 @@ function savePortalPosters(token, payload) {
 
 function uploadPortalPosterImage(token, slotKey, base64DataUrl, fileName) {
   requireSystemAdmin_(token);
-  const safeSlot = (slotKey === "schedule") ? "schedule" : "competitions";
-  const blob = decodeImageUpload_(base64DataUrl, fileName, "portal_poster_" + safeSlot, 18 * 1024 * 1024, "12 MB");
-  const file = saveDriveFileToFolder_(getOrCreateTemplateFolder, blob);
-  try {
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  } catch (e) {}
-  const url = "https://lh3.googleusercontent.com/d/" + file.getId();
+  const safeSlot = (slotKey === "schedule") ? "schedule" : (slotKey === "invitation" ? "invitation" : "competitions");
+  const rawStr = String(base64DataUrl || "");
+  const isPdf = /^data:application\/pdf/i.test(rawStr) || /\.pdf$/i.test(String(fileName || ""));
+
+  let file;
+  let url;
+  if (isPdf) {
+    if (rawStr.length > 20 * 1024 * 1024) {
+      throw new Error("ไฟล์ PDF มีขนาดใหญ่เกินไป กรุณาใช้ไฟล์ไม่เกิน 14 MB");
+    }
+    const parts = rawStr.split(',');
+    if (parts.length < 2) throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+    const bytes = Utilities.base64Decode(parts[1]);
+    const cleanBase = String(fileName || ("portal_" + safeSlot)).replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9ก-๙._-]/g, '_').slice(0, 80) || ("portal_" + safeSlot);
+    const blob = Utilities.newBlob(bytes, 'application/pdf', cleanBase + '.pdf');
+    file = saveDriveFileToFolder_(getOrCreateRulesFolder_, blob);
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    url = "https://drive.google.com/file/d/" + file.getId() + "/view";
+  } else {
+    const blob = decodeImageUpload_(base64DataUrl, fileName, "portal_poster_" + safeSlot, 18 * 1024 * 1024, "12 MB");
+    file = saveDriveFileToFolder_(getOrCreateTemplateFolder, blob);
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    url = "https://lh3.googleusercontent.com/d/" + file.getId();
+  }
+
   const current = getPortalPosters();
   current[safeSlot].imageUrl = url;
   PropertiesService.getScriptProperties().setProperty("PORTAL_POSTERS_CONFIG", JSON.stringify(current));
-  return { success: true, fileId: file.getId(), url: url, config: current };
+  return { success: true, fileId: file.getId(), url: url, isPdf: isPdf, config: current };
 }
 
 function getOrCreateRulesFolder_() {

@@ -232,12 +232,14 @@ function findStatusHeader_(headers) {
   return headers.findIndex(h => h.toLowerCase() === "status" || h.toLowerCase().includes("status"));
 }
 
-// --- 2. ดึงข้อมูลกิจกรรมจาก Sheet "กิจกรรม" (มี Cache 120 วิ และล้างทันทีเมื่อแอดมินแก้ไข) ---
-function getActivities() {
+// --- 2. ดึงข้อมูลกิจกรรมจาก Sheet "กิจกรรม" (รองรับ bypassCache เพื่อดึงข้อมูลล่าสุดจาก Google Sheet ทันที) ---
+function getActivities(bypassCache) {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get("ACTIVITIES_CACHE");
-  if (cached) {
-    try { return JSON.parse(cached); } catch (e) {}
+  if (!bypassCache) {
+    const cached = cache.get("ACTIVITIES_CACHE");
+    if (cached) {
+      try { return JSON.parse(cached); } catch (e) {}
+    }
   }
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -264,14 +266,15 @@ function getActivities() {
     }
   }
 
-  try { cache.put("ACTIVITIES_CACHE", JSON.stringify(activities), 120); } catch (e) {}
+  try { cache.put("ACTIVITIES_CACHE", JSON.stringify(activities), 15); } catch (e) {}
   return activities;
 }
 
 function getPortalBootstrap() {
+  const activities = getActivities(true);
   return {
-    activities: getActivities(),
-    counts: getActivityRegistrationCounts(),
+    activities: activities,
+    counts: getActivityRegistrationCounts(true, activities),
     visits: recordVisit(),
     webAppUrl: getWebAppUrl()
   };
@@ -641,12 +644,13 @@ function changeOwnPassword(token, currentPassword, newPassword) {
 
 function getDashboardData(token) {
   requireSession_(token);
-  const activities = getActivities();
+  const activities = getActivities(true);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
   const schoolSet = new Set();
   const categoryMap = {};
   const activityStatsMap = {};
+  const normToCanonical = {};
   const registrations = [];
 
   // Initialize from master activities
@@ -657,6 +661,7 @@ function getDashboardData(token) {
     const status = (a["สถานะ"] || "").trim();
     if (!categoryMap[cat]) categoryMap[cat] = { category: cat, teams: 0, students: 0 };
     if (actName) {
+      normToCanonical[normalizeActivityName_(actName)] = actName;
       activityStatsMap[actName] = {
         activity: actName,
         category: cat,
@@ -728,26 +733,23 @@ function getDashboardData(token) {
       totalAdvisors += advisors.length;
       if (school) schoolSet.add(school.toLowerCase());
 
-      // Match category
-      const matchedActObj = activities.find(a => (a["ชื่อกิจกรรม"] || "").trim() === actName);
+      // Match current canonical activity in Sheet "กิจกรรม"
+      const canonicalAct = normToCanonical[normalizeActivityName_(actName)] || "";
+      const matchedActObj = canonicalAct
+        ? activities.find(a => (a["ชื่อกิจกรรม"] || "").trim() === canonicalAct)
+        : null;
       const cat = matchedActObj ? (matchedActObj["กลุ่มสาระ"] || defaultCat).trim() : defaultCat;
+      const displayActName = canonicalAct || actName;
 
       if (!categoryMap[cat]) categoryMap[cat] = { category: cat, teams: 0, students: 0 };
       categoryMap[cat].teams++;
       categoryMap[cat].students += students.length;
 
-      if (!activityStatsMap[actName]) {
-        activityStatsMap[actName] = {
-          activity: actName,
-          category: cat,
-          status: matchedActObj ? (matchedActObj["สถานะ"] || "") : "",
-          sheetName: sheetName,
-          teams: 0,
-          students: 0
-        };
+      // Only aggregate into byActivity for activities that currently exist in Sheet "กิจกรรม"
+      if (canonicalAct && activityStatsMap[canonicalAct]) {
+        activityStatsMap[canonicalAct].teams++;
+        activityStatsMap[canonicalAct].students += students.length;
       }
-      activityStatsMap[actName].teams++;
-      activityStatsMap[actName].students += students.length;
 
       const logKey = sheetName + "_" + (i + 1);
       registrations.push({
@@ -756,7 +758,7 @@ function getDashboardData(token) {
         timestamp: timestamp,
         email: email,
         school: school,
-        activity: actName,
+        activity: displayActName,
         category: cat,
         level: level,
         team: team,
@@ -1509,13 +1511,15 @@ function getActivityRegistrations(activityName) {
 
 // Read each response sheet only once and return all registration counts.
 // This replaces one server request per activity on the public page.
-function getActivityRegistrationCounts() {
+function getActivityRegistrationCounts(bypassCache, preloadedActivities) {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get("REG_COUNTS_CACHE");
-  if (cached) {
-    try { return JSON.parse(cached); } catch (e) {}
+  if (!bypassCache) {
+    const cached = cache.get("REG_COUNTS_CACHE");
+    if (cached) {
+      try { return JSON.parse(cached); } catch (e) {}
+    }
   }
-  const activities = getActivities();
+  const activities = Array.isArray(preloadedActivities) ? preloadedActivities : getActivities(!!bypassCache);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const counts = {};
   const normToCanonical = {};

@@ -405,6 +405,98 @@
       background: #f8fafc; border-top: 1px solid #e2e8f0;
     }
 
+    /* ========= FLOATING Q&A BUTTON & POPUP ========= */
+    .qa-fab {
+      position: fixed; right: 20px; bottom: 20px; z-index: 180;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 12px 18px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.7);
+      background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
+      color: #ffffff; font-family: inherit; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px -4px rgba(37, 99, 235, 0.48), 0 4px 10px rgba(15, 23, 42, 0.14);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, filter 0.2s ease;
+    }
+    .qa-fab:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 16px 34px -4px rgba(79, 70, 229, 0.55);
+      filter: brightness(1.06);
+    }
+    .qa-fab-ico {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.95rem; flex-shrink: 0;
+    }
+    .qa-fab-dot {
+      position: absolute; top: -2px; right: -2px;
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #10b981; border: 2px solid #ffffff;
+    }
+    .qa-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 290;
+      background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(5px);
+      align-items: flex-end; justify-content: flex-end; padding: 20px;
+    }
+    .qa-modal-overlay.open { display: flex; }
+    .qa-panel {
+      width: 100%; max-width: 440px; max-height: 84vh;
+      background: #ffffff; border-radius: 24px;
+      box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.35);
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: slideUp 0.24s ease;
+    }
+    .qa-panel-header {
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+      color: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .qa-panel-title { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .qa-panel-sub { font-size: 0.74rem; color: rgba(255, 255, 255, 0.88); margin-top: 2px; }
+    .qa-panel-close {
+      width: 32px; height: 32px; border-radius: 999px; border: none;
+      background: rgba(255, 255, 255, 0.2); color: #ffffff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;
+      transition: background 0.18s;
+    }
+    .qa-panel-close:hover { background: rgba(255, 255, 255, 0.32); }
+    .qa-panel-body {
+      padding: 14px 16px; overflow-y: auto; flex: 1;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .qa-item {
+      border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; overflow: hidden;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .qa-item.open { border-color: #a5b4fc; background: #ffffff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08); }
+    .qa-q {
+      width: 100%; text-align: left; padding: 11px 14px; border: none; background: transparent;
+      font-family: inherit; font-size: 0.84rem; font-weight: 700; color: #1e293b;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .qa-q i { color: #6366f1; font-size: 0.78rem; transition: transform 0.2s; flex-shrink: 0; }
+    .qa-item.open .qa-q i { transform: rotate(180deg); }
+    .qa-a {
+      display: none; padding: 0 14px 12px; font-size: 0.8rem; color: #475569; line-height: 1.6;
+      border-top: 1px dashed #e2e8f0; padding-top: 9px;
+    }
+    .qa-item.open .qa-a { display: block; }
+    .qa-panel-footer {
+      padding: 12px 16px; border-top: 1px solid #e2e8f0; background: #f8fafc;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .qa-line-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; border-radius: 12px; background: #06c755; color: #ffffff;
+      font-size: 0.84rem; font-weight: 700; text-decoration: none;
+      box-shadow: 0 6px 14px -4px rgba(6, 199, 85, 0.45); transition: filter 0.18s;
+    }
+    .qa-line-btn:hover { filter: brightness(1.06); }
+    @media (max-width: 540px) {
+      .qa-fab { right: 14px; bottom: 14px; padding: 10px 15px; font-size: 0.82rem; }
+      .qa-modal-overlay { padding: 10px; align-items: flex-end; justify-content: center; }
+      .qa-panel { max-height: 86vh; border-radius: 20px; }
+    }
+
     /* Status CTA Banner */
     .status-cta-banner {
       position: relative; overflow: hidden; cursor: pointer;
@@ -1701,6 +1793,88 @@
     </div>
     <div class="poster-modal-hint">
       <i class="fas fa-magnifying-glass-plus"></i> คลิกที่ภาพเพื่อขยาย/ย่อ • <span id="posterModalHintText">วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ FLOATING Q&A BUTTON & PANEL -->
+<button type="button" id="qaFabBtn" class="qa-fab" onclick="openQaModal()" aria-label="ถาม-ตอบ">
+  <span class="qa-fab-dot pulse-dot"></span>
+  <span class="qa-fab-ico"><i class="fas fa-comments"></i></span>
+  <span>ถาม-ตอบ</span>
+</button>
+
+<div class="qa-modal-overlay" id="qaModal" onclick="if(event.target===this)closeQaModal()">
+  <div class="qa-panel">
+    <div class="qa-panel-header">
+      <div>
+        <div class="qa-panel-title"><i class="fas fa-circle-question"></i> ถาม–ตอบ (Q&amp;A)</div>
+        <div class="qa-panel-sub">คำถามที่พบบ่อย งานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569</div>
+      </div>
+      <button type="button" class="qa-panel-close" onclick="closeQaModal()" aria-label="ปิดหน้าต่างถาม-ตอบ">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+    <div class="qa-panel-body">
+      <div class="qa-item open">
+        <button type="button" class="qa-q" onclick="toggleQaItem(this)">
+          <span>1. งานจัดวันไหน และจัดที่สถานที่ใด?</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="qa-a">
+          จัดขึ้นใน<strong>วันศุกร์ที่ 22 มกราคม พ.ศ. 2570</strong> เวลา 08.00 – 15.30 น. ณ โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์ (จุดลงทะเบียนและพิธีเปิด ณ อาคารโดม ระดับมัธยมศึกษา)
+        </div>
+      </div>
+      <div class="qa-item">
+        <button type="button" class="qa-q" onclick="toggleQaItem(this)">
+          <span>2. เปิดรับสมัครออนไลน์ถึงวันไหน?</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="qa-a">
+          รับสมัครผ่านเว็บไซต์นี้ <strong>ภายในวันที่ 18 มกราคม พ.ศ. 2570 เวลา 15.00 น.</strong> ไม่มีค่าใช้จ่ายในการสมัครครับ
+        </div>
+      </div>
+      <div class="qa-item">
+        <button type="button" class="qa-q" onclick="toggleQaItem(this)">
+          <span>3. หนังสือเชิญเข้าร่วมงานดาวน์โหลดได้ที่ไหน?</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="qa-a">
+          สามารถกดที่ปุ่ม <strong>"หนังสือเชิญฯ"</strong> ใต้โลโก้หน้าแรกได้เลยครับ (ขณะนี้หนังสือเชิญกำลังอยู่ในขั้นตอนการรอลงนาม จะอัปเดตให้ดาวน์โหลดเร็วๆ นี้)
+        </div>
+      </div>
+      <div class="qa-item">
+        <button type="button" class="qa-q" onclick="toggleQaItem(this)">
+          <span>4. สมัครแล้ว ตรวจสอบสถานะการลงทะเบียนอย่างไร?</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="qa-a">
+          กดปุ่ม <strong>"ตรวจสอบสถานะการสมัคร"</strong> บนหน้าแรก แล้วพิมพ์ชื่อนักเรียน ชื่อโรงเรียน ชื่อทีม หรือรหัสอ้างอิงเพื่อค้นหาได้ทันที และระบบจะส่งอีเมลแจ้งเตือนไปยังอีเมลที่กรอกไว้ด้วยครับ
+        </div>
+      </div>
+      <div class="qa-item">
+        <button type="button" class="qa-q" onclick="toggleQaItem(this)">
+          <span>5. ดูแผนผังอาคารและห้องแข่งขันได้ที่ไหน?</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="qa-a">
+          กดปุ่ม <strong>"เมนู"</strong> มุมขวาบน แล้วเลือก <strong>"แผนผัง 3D &amp; สถานที่แข่งขัน"</strong> เพื่อดูตำแหน่งอาคาร ห้องแข่งขัน และหมุดนำทาง Google Maps ของโรงเรียนครับ
+        </div>
+      </div>
+      <div class="qa-item">
+        <button type="button" class="qa-q" onclick="toggleQaItem(this)">
+          <span>6. ประกาศผลและดาวน์โหลดเกียรติบัตรที่ไหน?</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="qa-a">
+          หลังเสร็จสิ้นการแข่งขัน สามารถเข้าเมนูมุมขวาบน เลือก <strong>"ประกาศผลการแข่งขัน"</strong> และ <strong>"ดาวน์โหลดเกียรติบัตรออนไลน์"</strong> เพื่อค้นหาชื่อและดาวน์โหลดเกียรติบัตรได้เลยครับ
+        </div>
+      </div>
+    </div>
+    <div class="qa-panel-footer">
+      <a href="https://line.me/ti/g2/0nQhnXNkQ_LfClwkzGL4Oqxi5tkNH8A2N77aQA" target="_blank" rel="noopener noreferrer" class="qa-line-btn">
+        <i class="fab fa-line" style="font-size:1.15rem;"></i> สอบถามเพิ่มเติมผ่าน LINE OpenChat
+      </a>
     </div>
   </div>
 </div>
@@ -3182,7 +3356,8 @@ function openInvitationDocument() {
     Swal.fire({
       icon: 'info',
       title: item.label || 'หนังสือเชิญฯ',
-      text: 'อยู่ระหว่างอัปเดตเอกสารหนังสือเชิญฯ กรุณาตรวจสอบอีกครั้งในภายหลัง',
+      text: 'หนังสือเชิญกำลังอยู่ในขั้นตอนการรอลงนาม จะอัปเดตให้ดาวน์โหลดเร็วๆ นี้ โปรดรอสักครู่ครับ',
+      confirmButtonText: 'รับทราบ',
       confirmButtonColor: '#059669'
     });
     return;
@@ -3193,6 +3368,28 @@ function openInvitationDocument() {
   } else {
     window.open(url, '_blank', 'noopener,noreferrer');
   }
+}
+
+function openQaModal() {
+  var m = document.getElementById('qaModal');
+  if (m) m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeQaModal() {
+  var m = document.getElementById('qaModal');
+  if (m) m.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function toggleQaItem(btn) {
+  var item = btn && btn.closest ? btn.closest('.qa-item') : null;
+  if (!item) return;
+  var wasOpen = item.classList.contains('open');
+  document.querySelectorAll('#qaModal .qa-item.open').forEach(function(el) {
+    el.classList.remove('open');
+  });
+  if (!wasOpen) item.classList.add('open');
 }
 
 function applyPortalPostersConfig(cfg) {
@@ -3306,6 +3503,7 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') {
     closeNavDrawer();
     closePosterModal();
+    closeQaModal();
   }
 });
 

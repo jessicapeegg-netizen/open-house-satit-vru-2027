@@ -1193,6 +1193,17 @@
           <button onclick="handleSaveEmailSettings()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">
             <i class="fa-solid fa-save"></i> บันทึกการตั้งค่าอีเมล
           </button>
+
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+            <div class="text-xs font-bold text-indigo-900"><i class="fa-solid fa-paper-plane mr-1"></i> ทดสอบส่งอีเมลตัวอย่างทั้ง 2 ฉบับ (รอตรวจสอบ + ยืนยันสิทธิ์)</div>
+            <div class="text-[11px] text-slate-500">ส่งตัวอย่างตรงเข้ากล่องจดหมาย โดยไม่สร้างแถวทดสอบใน Google Sheet</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="email" id="testPreviewEmailInput" value="moly2587@gmail.com" placeholder="ระบุอีเมลปลายทาง เช่น moly2587@gmail.com" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+              <button type="button" onclick="handleSendTestEmailPreview()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold whitespace-nowrap">
+                <i class="fa-solid fa-envelope-circle-check mr-1"></i> ส่งทดสอบทั้ง 2 ฉบับ
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Admin Users Management -->
@@ -3278,6 +3289,29 @@
         })
         .withFailureHandler(handleSessionError)
         .installFormSubmitTrigger(authToken);
+    }
+
+    function handleSendTestEmailPreview() {
+      const targetEmail = (document.getElementById("testPreviewEmailInput")?.value || "").trim();
+      if (!targetEmail || !targetEmail.includes("@")) {
+        Swal.fire({ icon: 'warning', title: 'กรุณาระบุอีเมลที่ถูกต้อง' });
+        return;
+      }
+      Swal.fire({ title: 'กำลังส่งอีเมลทดสอบทั้ง 2 ฉบับ...', text: 'ปลายทาง: ' + targetEmail, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.close();
+          Swal.fire({
+            icon: 'success',
+            title: 'ส่งอีเมลทดสอบครบทั้ง 2 ฉบับแล้ว!',
+            html: `ส่งไปที่ <strong>${escapeHtml((res && res.email) || targetEmail)}</strong> เรียบร้อย<br><span class="text-xs text-slate-500">1) อีเมลรอตรวจสอบการสมัคร &nbsp; 2) อีเมลยืนยันสิทธิ์การเข้าร่วม</span>`
+          });
+        })
+        .withFailureHandler(err => {
+          Swal.close();
+          handleSessionError(err);
+        })
+        .sendTestEmailPreview(authToken, targetEmail, "");
     }
 
     function handleSaveEmailSettings() {

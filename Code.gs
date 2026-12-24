@@ -146,6 +146,7 @@ const REMOTE_API_ALLOWLIST_ = {
   uploadPortalPosterImage: uploadPortalPosterImage,
   getEmailSettings: getEmailSettings,
   saveEmailSettings: saveEmailSettings,
+  sendTestEmailPreview: sendTestEmailPreview,
   installFormSubmitTrigger: installFormSubmitTrigger,
   resendConfirmationEmail: resendConfirmationEmail,
   sendBulkConfirmationEmails: sendBulkConfirmationEmails,
@@ -1142,6 +1143,95 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
   logSheet.appendRow([timeStr, sheetName, rowIndex, email, school, actName, statusMsg]);
 
   return { success: statusMsg.indexOf("ส่งสำเร็จ") === 0, message: statusMsg, time: timeStr };
+}
+
+function sendTestEmailPreview(token, targetEmail, sampleActivityName) {
+  requireSystemAdmin_(token);
+  const email = String(targetEmail || "").trim().toLowerCase();
+  if (!isValidEmail_(email)) throw new Error("กรุณาระบุอีเมลปลายทางให้ถูกต้อง");
+
+  const activities = getActivities(true);
+  const actName = String(sampleActivityName || "").trim()
+    || (activities.length ? String(activities[0]["ชื่อกิจกรรม"] || "").trim() : "การแข่งขัน AI Gen Idea (มัธยมศึกษา ม.1-6)");
+  const settings = getEmailSettings(null);
+  const webUrl = getWebAppUrl();
+  const matchedLocation = findLocationForActivity_(actName);
+  const matchedCoordinators = findCoordinatorsForActivity_(actName);
+  const coordinatorsHtml = matchedCoordinators.map(c => {
+    const telHref = String(c.phone || "").replace(/[^0-9+]/g, "");
+    return `${escapeHtml_(c.name)} — <a href="tel:${telHref}" style="color:#059669;font-weight:bold;text-decoration:none;">โทร. ${escapeHtml_(c.phone)}</a>`;
+  }).join("<br>");
+
+  const safe = {
+    school: escapeHtml_("โรงเรียนสาธิตตัวอย่าง (อีเมลทดสอบ)"),
+    level: escapeHtml_("มัธยมศึกษา ม.1-6 (ม.2)"),
+    team: escapeHtml_("ทีมทดสอบระบบ 01"),
+    activity: escapeHtml_(actName),
+    students: ["เด็กชาย ทดสอบ ระบบที่หนึ่ง", "เด็กหญิง ทดสอบ ระบบที่สอง"].map(escapeHtml_),
+    advisors: ["ครูทดสอบ ผู้ควบคุมทีม"].map(escapeHtml_),
+    extraNote: escapeHtml_(settings.extraNote),
+    webUrl: /^https?:\/\//i.test(webUrl || "") ? escapeHtml_(webUrl) : "",
+    locationBuilding: matchedLocation ? escapeHtml_(matchedLocation.building) : "",
+    locationRoom: matchedLocation ? escapeHtml_(matchedLocation.room) : "",
+    locationNote: matchedLocation ? escapeHtml_(matchedLocation.note) : "",
+    locationMapUrl: (matchedLocation && /^https?:\/\//i.test(matchedLocation.mapUrl || "")) ? escapeHtml_(matchedLocation.mapUrl) : ""
+  };
+
+  function buildBody(isPending) {
+    const headerGradient = isPending
+      ? "linear-gradient(135deg, #b45309, #d97706)"
+      : "linear-gradient(135deg, #1e3a8a, #059669)";
+    const headerTitle = isPending
+      ? "ได้รับข้อมูลการสมัครแล้ว (อยู่ระหว่างการตรวจสอบ)"
+      : "ยืนยันการลงทะเบียนเข้าร่วมกิจกรรมเรียบร้อยแล้ว";
+    const introText = isPending
+      ? "ระบบได้รับข้อมูลการสมัครเข้าร่วมกิจกรรมของท่านเรียบร้อยแล้ว ขณะนี้<strong>อยู่ระหว่างการตรวจสอบข้อมูลจากคณะกรรมการ</strong> เมื่อตรวจสอบเสร็จสิ้น คณะกรรมการจะส่งอีเมลยืนยันการสมัครให้อีกครั้ง โดยมีรายละเอียดที่ยื่นสมัครดังนี้:"
+      : "คณะกรรมการได้ตรวจสอบข้อมูลการสมัครของท่านเรียบร้อยแล้ว และ<strong>ขอยืนยันสิทธิ์การเข้าร่วมกิจกรรม</strong> โดยมีรายละเอียดดังนี้:";
+    return `
+      <div style="font-family: 'Tahoma', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff;">
+        <div style="background: ${headerGradient}; color: #ffffff; padding: 24px; text-align: center;">
+          <img src="${SCHOOL_LOGO_URL}" alt="VRU Logo" style="height: 58px; width: auto; margin: 0 auto 10px auto; display: block; background: #ffffff; border-radius: 50%; padding: 4px;" />
+          <h2 style="margin: 0; font-size: 20px;">${headerTitle}</h2>
+          <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Open House Satit VRU 2026 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
+        </div>
+        <div style="padding: 24px; color: #334155; font-size: 14px; line-height: 1.6;">
+          <p>เรียน ผู้ประสานงาน / ครูผู้ควบคุมทีม <strong>${safe.school}</strong></p>
+          <p>${introText}</p>
+          <table style="width: 100%; border-collapse: collapse; margin: 16px 0; background: #f8fafc; border-radius: 8px;">
+            <tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; width: 35%; font-weight: bold;">รายการแข่งขัน:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; color: #1e40af; font-weight: bold;">${safe.activity}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">โรงเรียน:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safe.school}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">ระดับชั้น:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safe.level}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">ชื่อทีม:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safe.team}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; vertical-align: top;">ผู้เข้าแข่งขัน:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safe.students.map((s, idx) => `${idx + 1}. ${s}`).join('<br>')}</td></tr>
+            <tr><td style="padding: 10px; ${(safe.locationBuilding || coordinatorsHtml) ? 'border-bottom: 1px solid #e2e8f0;' : ''} font-weight: bold; vertical-align: top;">ครูผู้ควบคุมทีม:</td><td style="padding: 10px; ${(safe.locationBuilding || coordinatorsHtml) ? 'border-bottom: 1px solid #e2e8f0;' : ''}">${safe.advisors.join('<br>')}</td></tr>
+            ${safe.locationBuilding ? `<tr><td style="padding: 10px; ${coordinatorsHtml ? 'border-bottom: 1px solid #e2e8f0;' : ''} font-weight: bold; vertical-align: top;">สถานที่ / อาคารแข่งขัน:</td><td style="padding: 10px; ${coordinatorsHtml ? 'border-bottom: 1px solid #e2e8f0;' : ''}"><strong>${safe.locationBuilding}</strong>${safe.locationRoom ? ` (${safe.locationRoom})` : ''}${safe.locationNote ? `<br><span style="color:#475569;font-size:13px;">${safe.locationNote}</span>` : ''}${safe.locationMapUrl ? `<br><a href="${safe.locationMapUrl}" style="color:#2563eb;text-decoration:underline;font-size:13px;">เปิดแผนที่ Google Maps</a>` : ''}</td></tr>` : ''}
+            ${coordinatorsHtml ? `<tr><td style="padding: 10px; font-weight: bold; vertical-align: top;">ติดต่อผู้ประสานงานรายการนี้:</td><td style="padding: 10px; line-height: 1.7;">${coordinatorsHtml}</td></tr>` : ''}
+          </table>
+          ${safe.extraNote ? `<p style="background: #eff6ff; padding: 12px; border-left: 4px solid #2563eb; border-radius: 4px;">${safe.extraNote}</p>` : ''}
+          <div style="text-align: center; margin-top: 24px;">
+            ${safe.webUrl ? `<a href="${safe.webUrl}?page=locations" style="display: inline-block; background: #0f766e; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin: 4px;">ดูสถานที่/อาคารแข่งขัน</a>` : ''}
+            ${safe.webUrl ? `<a href="${safe.webUrl}" style="display: inline-block; background: #1e3a8a; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin: 4px;">ตรวจสอบสถานะหน้าเว็บ</a>` : ''}
+          </div>
+        </div>
+        <div style="background: #f1f5f9; padding: 12px; text-align: center; font-size: 12px; color: #64748b;">
+          อีเมลฉบับนี้เป็นการทดสอบส่งจากระบบ Open House Satit VRU 2026
+        </div>
+      </div>
+    `;
+  }
+
+  MailApp.sendEmail({
+    to: email,
+    subject: `[ทดสอบ 1/2 - อยู่ระหว่างตรวจสอบการสมัคร] Open House Satit VRU 2026 - ${actName}`,
+    htmlBody: buildBody(true)
+  });
+  MailApp.sendEmail({
+    to: email,
+    subject: `[ทดสอบ 2/2] ${settings.subjectPrefix} - ${actName}`,
+    htmlBody: buildBody(false)
+  });
+
+  return { success: true, email: email, activity: actName, sentCount: 2 };
 }
 
 // ============================================================================

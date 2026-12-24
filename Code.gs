@@ -13,6 +13,8 @@ const SHEET_LOCATIONS = "สถานที่แข่งขัน";
 const DRIVE_FOLDER_NAME = "OpenHouse_VRU_2027_Templates";
 const DRIVE_RULES_FOLDER_NAME = "OpenHouse_VRU_2027_Rules";
 const SCHOOL_LOGO_URL = "https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png";
+const EMAIL_SENDER_NAME = "Open House Satit VRU 2026";
+const EMAIL_BANNER_LOGO_URL = "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/glowup-logo.png";
 
 // Security / validation helpers
 const PASSWORD_HASH_PREFIX = "sha256$";
@@ -1096,10 +1098,12 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
 
   const htmlBody = `
     <div style="font-family: 'Tahoma', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff;">
-      <div style="background: ${headerGradient}; color: #ffffff; padding: 24px; text-align: center;">
-        <img src="${SCHOOL_LOGO_URL}" alt="VRU Logo" style="height: 58px; width: auto; margin: 0 auto 10px auto; display: block; background: #ffffff; border-radius: 50%; padding: 4px;" />
+      <div style="background: ${headerGradient}; color: #ffffff; padding: 24px 20px; text-align: center;">
+        <div style="background: rgba(255,255,255,0.96); border-radius: 16px; padding: 12px 16px; display: inline-block; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(15,23,42,0.18);">
+          <img src="${EMAIL_BANNER_LOGO_URL}" alt="GlowUp Satit VRU 2026" style="width: 220px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+        </div>
         <h2 style="margin: 0; font-size: 20px;">${headerTitle}</h2>
-        <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Open House Satit VRU 2026 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
+        <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.92;">Open House Satit VRU 2026 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
       </div>
       <div style="padding: 24px; color: #334155; font-size: 14px; line-height: 1.6;">
         <p>เรียน ผู้ประสานงาน / ครูผู้ควบคุมทีม <strong>${safe.school}</strong></p>
@@ -1128,7 +1132,7 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
 
   let statusMsg = isPending ? "ส่งสำเร็จ (รอตรวจสอบ)" : "ส่งสำเร็จ (ยืนยันแล้ว)";
   try {
-    MailApp.sendEmail({ to: email, subject: subject, htmlBody: htmlBody });
+    MailApp.sendEmail({ to: email, subject: subject, htmlBody: htmlBody, name: EMAIL_SENDER_NAME });
   } catch (err) {
     const rawMsg = String((err && err.message) || err || "");
     if (rawMsg.includes("send_mail") || rawMsg.includes("ไม่ได้รับอนุญาต") || rawMsg.includes("permission")) {
@@ -1189,10 +1193,12 @@ function sendTestEmailPreview(token, targetEmail, sampleActivityName) {
       : "คณะกรรมการได้ตรวจสอบข้อมูลการสมัครของท่านเรียบร้อยแล้ว และ<strong>ขอยืนยันสิทธิ์การเข้าร่วมกิจกรรม</strong> โดยมีรายละเอียดดังนี้:";
     return `
       <div style="font-family: 'Tahoma', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff;">
-        <div style="background: ${headerGradient}; color: #ffffff; padding: 24px; text-align: center;">
-          <img src="${SCHOOL_LOGO_URL}" alt="VRU Logo" style="height: 58px; width: auto; margin: 0 auto 10px auto; display: block; background: #ffffff; border-radius: 50%; padding: 4px;" />
+        <div style="background: ${headerGradient}; color: #ffffff; padding: 24px 20px; text-align: center;">
+          <div style="background: rgba(255,255,255,0.96); border-radius: 16px; padding: 12px 16px; display: inline-block; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(15,23,42,0.18);">
+            <img src="${EMAIL_BANNER_LOGO_URL}" alt="GlowUp Satit VRU 2026" style="width: 220px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+          </div>
           <h2 style="margin: 0; font-size: 20px;">${headerTitle}</h2>
-          <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Open House Satit VRU 2026 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
+          <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.92;">Open House Satit VRU 2026 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
         </div>
         <div style="padding: 24px; color: #334155; font-size: 14px; line-height: 1.6;">
           <p>เรียน ผู้ประสานงาน / ครูผู้ควบคุมทีม <strong>${safe.school}</strong></p>
@@ -1223,12 +1229,14 @@ function sendTestEmailPreview(token, targetEmail, sampleActivityName) {
   MailApp.sendEmail({
     to: email,
     subject: `[ทดสอบ 1/2 - อยู่ระหว่างตรวจสอบการสมัคร] Open House Satit VRU 2026 - ${actName}`,
-    htmlBody: buildBody(true)
+    htmlBody: buildBody(true),
+    name: EMAIL_SENDER_NAME
   });
   MailApp.sendEmail({
     to: email,
     subject: `[ทดสอบ 2/2] ${settings.subjectPrefix} - ${actName}`,
-    htmlBody: buildBody(false)
+    htmlBody: buildBody(false),
+    name: EMAIL_SENDER_NAME
   });
 
   return { success: true, email: email, activity: actName, sentCount: 2 };

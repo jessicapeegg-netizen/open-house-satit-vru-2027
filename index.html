@@ -52,55 +52,66 @@
     #bgWaveCanvas { display: none; }
     .site-header, main, .site-footer { position: relative; z-index: 2; }
 
-    /* ========= GLOWUP PATTERNED + SCROLL-REACTIVE LIGHT & SHADOW BACKGROUND ========= */
+    /* ========= GLOWUP SOFT PATTERNED + AMBIENT & SCROLL-REACTIVE LIGHT BACKGROUND ========= */
+    @keyframes orbBreathe {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+    @keyframes patternFloat {
+      0% { background-position: 0 0, 16px 16px, 0 0; }
+      100% { background-position: 64px 32px, 48px 48px, 128px 64px; }
+    }
     .glowup-bg-stage {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 55%, #eef2ff 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbfe 55%, #f5f7ff 100%);
     }
     .glowup-bg-pattern {
       position: absolute;
       inset: -120px;
       background-image:
-        radial-gradient(rgba(79, 70, 229, 0.13) 1.25px, transparent 1.25px),
-        radial-gradient(rgba(236, 72, 153, 0.08) 1.25px, transparent 1.25px),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.55) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.55) 75%, transparent 75%, transparent);
-      background-size: 28px 28px, 56px 56px, 84px 84px;
-      background-position: 0 0, 14px 14px, 0 0;
-      opacity: 0.72;
-      transform: translate3d(0, calc(var(--scroll-y) * -0.06px), 0);
-      will-change: transform;
+        radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(236, 72, 153, 0.05) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.45) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0.45) 75%, transparent 75%, transparent);
+      background-size: 32px 32px, 64px 64px, 96px 96px;
+      opacity: 0.42;
+      animation: patternFloat 28s linear infinite;
+      transform: translate3d(0, calc(var(--scroll-y) * -0.04px), 0);
+      will-change: transform, background-position;
     }
     .glowup-light-orb {
       position: absolute;
       border-radius: 9999px;
-      filter: blur(72px);
+      filter: blur(88px);
+      animation: orbBreathe 9s ease-in-out infinite;
       will-change: transform, opacity;
     }
     .glowup-orb-gold {
-      width: 460px; height: 460px; top: -110px; left: -90px;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(249, 115, 22, 0.14) 55%, transparent 75%);
-      transform: translate3d(calc(var(--scroll-p) * 140px), calc(var(--scroll-y) * 0.14px), 0) scale(calc(1 + var(--scroll-p) * 0.15));
+      width: 440px; height: 440px; top: -120px; left: -100px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.16) 0%, rgba(249, 115, 22, 0.06) 55%, transparent 75%);
+      transform: translate3d(calc(var(--scroll-p) * 120px), calc(var(--scroll-y) * 0.11px), 0) scale(calc(1 + var(--scroll-p) * 0.12));
     }
     .glowup-orb-pink {
-      width: 520px; height: 520px; top: 18%; right: -140px;
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.26) 0%, rgba(139, 92, 246, 0.18) 55%, transparent 75%);
-      transform: translate3d(calc(var(--scroll-p) * -150px), calc(var(--scroll-y) * -0.18px), 0) scale(calc(1.05 - var(--scroll-p) * 0.1));
+      width: 480px; height: 480px; top: 18%; right: -150px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, rgba(139, 92, 246, 0.08) 55%, transparent 75%);
+      animation-delay: -3s;
+      transform: translate3d(calc(var(--scroll-p) * -130px), calc(var(--scroll-y) * -0.14px), 0) scale(calc(1.04 - var(--scroll-p) * 0.08));
     }
     .glowup-orb-sky {
-      width: 540px; height: 540px; bottom: -160px; left: 22%;
-      background: radial-gradient(circle, rgba(14, 165, 233, 0.28) 0%, rgba(79, 70, 229, 0.16) 55%, transparent 75%);
-      transform: translate3d(calc(var(--scroll-p) * 110px), calc(var(--scroll-y) * -0.15px), 0);
+      width: 500px; height: 500px; bottom: -170px; left: 22%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(99, 102, 241, 0.07) 55%, transparent 75%);
+      animation-delay: -6s;
+      transform: translate3d(calc(var(--scroll-p) * 95px), calc(var(--scroll-y) * -0.12px), 0);
     }
     .glowup-light-beam {
       position: absolute;
       top: -35%; left: -25%;
-      width: 150%; height: 65%;
-      background: linear-gradient(108deg, transparent 28%, rgba(255, 255, 255, 0.72) 48%, rgba(199, 210, 254, 0.26) 54%, transparent 70%);
-      transform: translate3d(calc((var(--scroll-p) - 0.3) * 240px), calc(var(--scroll-y) * 0.12px), 0) rotate(calc(-12deg + var(--scroll-p) * 14deg));
+      width: 150%; height: 60%;
+      background: linear-gradient(108deg, transparent 30%, rgba(255, 255, 255, 0.52) 48%, rgba(224, 231, 255, 0.14) 54%, transparent 70%);
+      transform: translate3d(calc((var(--scroll-p) - 0.3) * 200px), calc(var(--scroll-y) * 0.10px), 0) rotate(calc(-10deg + var(--scroll-p) * 12deg));
       mix-blend-mode: screen;
       will-change: transform;
     }
@@ -108,7 +119,7 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 85% 60% at 50% calc(18% + var(--scroll-p) * 58%), transparent 46%, rgba(15, 23, 42, 0.065) 100%);
+        radial-gradient(ellipse 88% 65% at 50% calc(18% + var(--scroll-p) * 58%), transparent 52%, rgba(15, 23, 42, 0.028) 100%);
     }
 
     @keyframes floatHero {

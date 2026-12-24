@@ -1017,7 +1017,7 @@
 </header>
 
 <!-- Hidden compatibility stats strip hooks -->
-<div id="statsStrip" style="display:none;"><span id="statOpen">-</span><span id="statCategory">-</span><span id="cnt-all">0</span><span id="cnt-open">0</span><span id="cnt-closed">0</span></div>
+<div id="statsStrip" hidden aria-hidden="true" style="display:none !important;"><span id="statOpen">-</span><span id="statCategory">-</span><span id="cnt-all">0</span><span id="cnt-open">0</span><span id="cnt-closed">0</span></div>
 
 <!-- ============================================================ MAIN -->
 <main class="portal-container page-enter">
@@ -1434,7 +1434,7 @@ function applyBootstrapPayload(payload, fromCache) {
     buildMobileChips();
     applyFilters();
     updateStats();
-    document.getElementById('statsStrip').style.display = '';
+    // statsStrip stays hidden in SBU layout
   }
   if (!fromCache && Array.isArray(payload.activities) && payload.activities.length) {
     try {

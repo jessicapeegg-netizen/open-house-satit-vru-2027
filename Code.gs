@@ -1240,9 +1240,73 @@ function removeCertificateLogo(token) {
   return { success: true };
 }
 
+function parseBkkDateTimeMs_(isoLocal) {
+  const s = String(isoLocal || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return null;
+  const normalized = s.length === 16 ? (s + ":00+07:00") : (s.slice(0, 19) + "+07:00");
+  const ms = new Date(normalized).getTime();
+  return isNaN(ms) ? null : ms;
+}
+
+function formatThaiDateTime_(isoLocal) {
+  const ms = parseBkkDateTimeMs_(isoLocal);
+  if (!ms) return "";
+  const d = new Date(ms);
+  const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  const day = Number(Utilities.formatDate(d, "Asia/Bangkok", "d"));
+  const monthIdx = Number(Utilities.formatDate(d, "Asia/Bangkok", "M")) - 1;
+  const yearBE = Number(Utilities.formatDate(d, "Asia/Bangkok", "yyyy")) + 543;
+  const timeStr = Utilities.formatDate(d, "Asia/Bangkok", "HH:mm");
+  return `${day} ${months[monthIdx] || ""} ${yearBE} เวลา ${timeStr} น.`;
+}
+
+function evaluateRegistrationSystemState_(cfg) {
+  const nowMs = Date.now();
+  const openMs = cfg.scheduleEnabled ? parseBkkDateTimeMs_(cfg.openAt) : null;
+  const closeMs = cfg.scheduleEnabled ? parseBkkDateTimeMs_(cfg.closeAt) : null;
+  const openAtThai = formatThaiDateTime_(cfg.openAt);
+  const closeAtThai = formatThaiDateTime_(cfg.closeAt);
+
+  let effectiveOpen = true;
+  let effectiveState = "open";
+  let effectiveLabel = cfg.openLabel;
+  let effectiveMessage = "";
+
+  if (!cfg.enabled) {
+    effectiveOpen = false;
+    effectiveState = "manual_closed";
+    effectiveLabel = cfg.closedLabel;
+    effectiveMessage = cfg.closedMessage;
+  } else if (openMs && nowMs < openMs) {
+    effectiveOpen = false;
+    effectiveState = "before_open";
+    effectiveLabel = "ยังไม่ถึงเวลาเปิดรับสมัคร";
+    effectiveMessage = `ระบบจะเปิดรับสมัครออนไลน์ในวันที่ ${openAtThai}`;
+  } else if (closeMs && nowMs > closeMs) {
+    effectiveOpen = false;
+    effectiveState = "after_close";
+    effectiveLabel = cfg.closedLabel;
+    effectiveMessage = cfg.closedMessage || `ปิดรับสมัครออนไลน์แล้ว (หมดเขต ${closeAtThai})`;
+  } else if (closeMs) {
+    effectiveMessage = `เปิดรับสมัครถึงวันที่ ${closeAtThai}`;
+  }
+
+  return Object.assign({}, cfg, {
+    openAtThai: openAtThai,
+    closeAtThai: closeAtThai,
+    effectiveOpen: effectiveOpen,
+    effectiveState: effectiveState,
+    effectiveLabel: effectiveLabel,
+    effectiveMessage: effectiveMessage
+  });
+}
+
 function getDefaultRegistrationSystemConfig_() {
   return {
     enabled: true,
+    scheduleEnabled: false,
+    openAt: "",
+    closeAt: "2027-01-18T15:00",
     openLabel: "เปิดรับสมัครออนไลน์แล้ว",
     closedLabel: "ปิดระบบรับสมัครแล้ว",
     closedMessage: "ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว หากมีข้อสงสัยกรุณาติดต่อคณะกรรมการจัดงาน"
@@ -1251,33 +1315,49 @@ function getDefaultRegistrationSystemConfig_() {
 
 function getRegistrationSystemConfig() {
   const defaults = getDefaultRegistrationSystemConfig_();
+  let merged = defaults;
   try {
     const raw = PropertiesService.getScriptProperties().getProperty("REG_SYSTEM_CONFIG");
-    if (!raw) return defaults;
-    const saved = JSON.parse(raw);
-    return {
-      enabled: typeof saved.enabled === "boolean" ? saved.enabled : defaults.enabled,
-      openLabel: String(saved.openLabel || "").trim() || defaults.openLabel,
-      closedLabel: String(saved.closedLabel || "").trim() || defaults.closedLabel,
-      closedMessage: String(saved.closedMessage || "").trim() || defaults.closedMessage
-    };
-  } catch (e) {
-    return defaults;
-  }
+    if (raw) {
+      const saved = JSON.parse(raw);
+      merged = {
+        enabled: typeof saved.enabled === "boolean" ? saved.enabled : defaults.enabled,
+        scheduleEnabled: typeof saved.scheduleEnabled === "boolean" ? saved.scheduleEnabled : defaults.scheduleEnabled,
+        openAt: String(saved.openAt || "").trim(),
+        closeAt: (saved.closeAt !== undefined && saved.closeAt !== null) ? String(saved.closeAt).trim() : defaults.closeAt,
+        openLabel: String(saved.openLabel || "").trim() || defaults.openLabel,
+        closedLabel: String(saved.closedLabel || "").trim() || defaults.closedLabel,
+        closedMessage: String(saved.closedMessage || "").trim() || defaults.closedMessage
+      };
+    }
+  } catch (e) {}
+  return evaluateRegistrationSystemState_(merged);
 }
 
 function saveRegistrationSystemConfig(token, payload) {
   requireSystemAdmin_(token);
   const defaults = getDefaultRegistrationSystemConfig_();
   const p = payload || {};
+  const openAt = String(p.openAt || "").trim().slice(0, 16);
+  const closeAt = String(p.closeAt || "").trim().slice(0, 16);
+  if (p.scheduleEnabled && openAt && closeAt) {
+    const oMs = parseBkkDateTimeMs_(openAt);
+    const cMs = parseBkkDateTimeMs_(closeAt);
+    if (oMs && cMs && cMs <= oMs) {
+      throw new Error("วันเวลาปิดรับสมัครต้องอยู่หลังวันเวลาเริ่มเปิดรับสมัคร");
+    }
+  }
   const next = {
     enabled: typeof p.enabled === "boolean" ? p.enabled : true,
+    scheduleEnabled: !!p.scheduleEnabled,
+    openAt: openAt,
+    closeAt: closeAt,
     openLabel: safeCellText_(p.openLabel, 120) || defaults.openLabel,
     closedLabel: safeCellText_(p.closedLabel, 120) || defaults.closedLabel,
     closedMessage: safeCellText_(p.closedMessage, 350) || defaults.closedMessage
   };
   PropertiesService.getScriptProperties().setProperty("REG_SYSTEM_CONFIG", JSON.stringify(next));
-  return { success: true, config: next };
+  return { success: true, config: evaluateRegistrationSystemState_(next) };
 }
 
 function setAllActivitiesStatus(token, newStatus) {
@@ -1853,8 +1933,8 @@ function submitRegistration(payload) {
     }
 
     const regCfg = getRegistrationSystemConfig();
-    if (!regCfg.enabled) {
-      return { success: false, message: regCfg.closedMessage || "ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว" };
+    if (!regCfg.effectiveOpen) {
+      return { success: false, message: regCfg.effectiveMessage || regCfg.closedMessage || "ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว" };
     }
 
     const activityName = payload.activityId.trim();

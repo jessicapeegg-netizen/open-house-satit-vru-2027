@@ -1993,36 +1993,91 @@ function isOpenStatus(status) {
 var CACHED_REG_COUNTS = null;
 var REG_SYSTEM_CONFIG = {
   enabled: true,
+  effectiveOpen: true,
+  effectiveState: 'open',
+  scheduleEnabled: false,
+  openAt: '',
+  closeAt: '',
+  openAtThai: '',
+  closeAtThai: '',
   openLabel: 'เปิดรับสมัครออนไลน์แล้ว',
   closedLabel: 'ปิดระบบรับสมัครแล้ว',
-  closedMessage: 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว หากมีข้อสงสัยกรุณาติดต่อคณะกรรมการจัดงาน'
+  closedMessage: 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว หากมีข้อสงสัยกรุณาติดต่อคณะกรรมการจัดงาน',
+  effectiveLabel: 'เปิดรับสมัครออนไลน์แล้ว',
+  effectiveMessage: ''
 };
 
 function applyRegistrationSystemConfig(cfg) {
   if (!cfg) return;
+  var nowMs = Date.now();
+  var manualEnabled = cfg.enabled !== false;
+  var schedOn = !!cfg.scheduleEnabled;
+  var openMs = (schedOn && cfg.openAt) ? new Date(String(cfg.openAt).slice(0, 16) + ':00+07:00').getTime() : null;
+  var closeMs = (schedOn && cfg.closeAt) ? new Date(String(cfg.closeAt).slice(0, 16) + ':00+07:00').getTime() : null;
+
+  var effOpen = true;
+  var effState = 'open';
+  var effLabel = cfg.openLabel || 'เปิดรับสมัครออนไลน์แล้ว';
+  var effMsg = '';
+
+  if (!manualEnabled) {
+    effOpen = false;
+    effState = 'manual_closed';
+    effLabel = cfg.closedLabel || 'ปิดระบบรับสมัครแล้ว';
+    effMsg = cfg.closedMessage || 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว';
+  } else if (openMs && !isNaN(openMs) && nowMs < openMs) {
+    effOpen = false;
+    effState = 'before_open';
+    effLabel = 'ยังไม่ถึงเวลาเปิดรับสมัคร';
+    effMsg = cfg.openAtThai ? ('ระบบจะเปิดรับสมัครออนไลน์ในวันที่ ' + cfg.openAtThai) : 'ยังไม่ถึงเวลาเปิดรับสมัคร';
+  } else if (closeMs && !isNaN(closeMs) && nowMs > closeMs) {
+    effOpen = false;
+    effState = 'after_close';
+    effLabel = cfg.closedLabel || 'ปิดระบบรับสมัครแล้ว';
+    effMsg = cfg.closedMessage || (cfg.closeAtThai ? ('ปิดรับสมัครออนไลน์แล้ว (หมดเขต ' + cfg.closeAtThai + ')') : 'ปิดรับสมัครออนไลน์แล้ว');
+  } else if (closeMs && !isNaN(closeMs) && cfg.closeAtThai) {
+    effLabel = (cfg.openLabel || 'เปิดรับสมัครออนไลน์แล้ว') + ' • ปิด ' + cfg.closeAtThai;
+  }
+
   REG_SYSTEM_CONFIG = {
-    enabled: cfg.enabled !== false,
+    enabled: effOpen,
+    effectiveOpen: effOpen,
+    effectiveState: effState,
+    scheduleEnabled: schedOn,
+    openAt: cfg.openAt || '',
+    closeAt: cfg.closeAt || '',
+    openAtThai: cfg.openAtThai || '',
+    closeAtThai: cfg.closeAtThai || '',
     openLabel: cfg.openLabel || 'เปิดรับสมัครออนไลน์แล้ว',
-    closedLabel: cfg.closedLabel || 'ปิดระบบรับสมัครแล้ว',
-    closedMessage: cfg.closedMessage || 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว'
+    closedLabel: effLabel,
+    closedMessage: effMsg || cfg.closedMessage || 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว',
+    effectiveLabel: effLabel,
+    effectiveMessage: effMsg
   };
+
   var pill = document.getElementById('heroLivePill');
   var dot = document.getElementById('heroLiveDot');
   var lbl = document.getElementById('heroLiveLabel');
   var banner = document.getElementById('regClosedNoticeBanner');
   var bannerText = document.getElementById('regClosedNoticeText');
 
-  if (REG_SYSTEM_CONFIG.enabled) {
+  if (effOpen) {
     if (pill) { pill.style.background = 'rgba(255,255,255,0.96)'; pill.style.borderColor = '#e2e8f0'; pill.style.color = '#334155'; }
     if (dot) { dot.style.background = '#10b981'; dot.classList.add('pulse-dot'); }
-    if (lbl) lbl.textContent = REG_SYSTEM_CONFIG.openLabel;
+    if (lbl) lbl.textContent = effLabel;
     if (banner) banner.style.display = 'none';
+  } else if (effState === 'before_open') {
+    if (pill) { pill.style.background = '#fffbeb'; pill.style.borderColor = '#fcd34d'; pill.style.color = '#92400e'; }
+    if (dot) { dot.style.background = '#f59e0b'; dot.classList.remove('pulse-dot'); }
+    if (lbl) lbl.textContent = effLabel;
+    if (bannerText) bannerText.textContent = effMsg;
+    if (banner) { banner.style.display = 'block'; banner.style.background = '#fffbeb'; banner.style.borderColor = '#fde68a'; banner.style.color = '#92400e'; }
   } else {
     if (pill) { pill.style.background = '#fff1f2'; pill.style.borderColor = '#fda4af'; pill.style.color = '#9f1239'; }
     if (dot) { dot.style.background = '#e11d48'; dot.classList.remove('pulse-dot'); }
-    if (lbl) lbl.textContent = REG_SYSTEM_CONFIG.closedLabel;
-    if (bannerText) bannerText.textContent = REG_SYSTEM_CONFIG.closedMessage;
-    if (banner) banner.style.display = 'block';
+    if (lbl) lbl.textContent = effLabel;
+    if (bannerText) bannerText.textContent = effMsg;
+    if (banner) { banner.style.display = 'block'; banner.style.background = '#fff1f2'; banner.style.borderColor = '#fecdd3'; banner.style.color = '#9f1239'; }
   }
 }
 

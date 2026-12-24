@@ -925,6 +925,29 @@
             </button>
           </div>
 
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-sm font-bold text-slate-800 cursor-pointer">
+                <input type="checkbox" id="regSysScheduleEnabled" class="w-4 h-4 accent-indigo-600" />
+                <span><i class="fa-solid fa-clock text-indigo-600 mr-1"></i> ตั้งวัน–เวลาเปิด/ปิดรับสมัครอัตโนมัติ (เวลาประเทศไทย)</span>
+              </label>
+              <button type="button" onclick="applyDefaultCloseDeadlinePreset()" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> ตั้งปิดรับสมัคร 18 ม.ค. 2570 (15.00 น.)
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">วัน–เวลาเริ่มเปิดรับสมัคร <span class="text-slate-400 font-normal">(เว้นว่างได้ = เปิดทันที)</span></label>
+                <input type="datetime-local" id="regSysOpenAt" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">วัน–เวลาปิดรับสมัครอัตโนมัติ <span class="text-slate-400 font-normal">(เว้นว่างได้ = ไม่จำกัดเวลา)</span></label>
+                <input type="datetime-local" id="regSysCloseAt" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+            </div>
+            <div id="regSysScheduleSummary" class="text-xs text-slate-500"></div>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความป้ายหน้าแรก (เมื่อเปิดรับสมัคร)</label>
@@ -940,7 +963,7 @@
                 <input type="text" id="regSysClosedMessage" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" placeholder="ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว หากมีข้อสงสัยกรุณาติดต่อคณะกรรมการจัดงาน" />
               </div>
               <button type="button" onclick="handleSaveRegistrationSystemConfig()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm whitespace-nowrap">
-                <i class="fa-solid fa-save mr-1"></i> บันทึกข้อความระบบรับสมัคร
+                <i class="fa-solid fa-save mr-1"></i> บันทึกวันเวลาและข้อความ
               </button>
             </div>
           </div>
@@ -2777,25 +2800,66 @@
     // --- SETTINGS & USERS ---
     let currentRegSystemEnabled = true;
 
+    function applyDefaultCloseDeadlinePreset() {
+      const el = id => document.getElementById(id);
+      if (el("regSysScheduleEnabled")) el("regSysScheduleEnabled").checked = true;
+      if (el("regSysCloseAt")) el("regSysCloseAt").value = "2027-01-18T15:00";
+      if (el("regSysClosedMessage") && !el("regSysClosedMessage").value.trim()) {
+        el("regSysClosedMessage").value = "ปิดรับสมัครออนไลน์แล้ว (หมดเขตรับสมัครวันที่ 18 มกราคม 2570 เวลา 15.00 น.)";
+      }
+      Swal.fire({ icon: 'info', title: 'กรอกวันปิดรับสมัครให้แล้ว', text: '18 มกราคม 2570 เวลา 15.00 น. — กรุณากดปุ่ม "บันทึกวันเวลาและข้อความ" เพื่อยืนยัน', timer: 2400, showConfirmButton: false });
+    }
+
     function applyRegSystemAdminForm(cfg) {
       if (!cfg) return;
       currentRegSystemEnabled = cfg.enabled !== false;
       const el = id => document.getElementById(id);
+      if (el("regSysScheduleEnabled")) el("regSysScheduleEnabled").checked = !!cfg.scheduleEnabled;
+      if (el("regSysOpenAt")) el("regSysOpenAt").value = cfg.openAt || "";
+      if (el("regSysCloseAt")) el("regSysCloseAt").value = cfg.closeAt || "";
       if (el("regSysOpenLabel")) el("regSysOpenLabel").value = cfg.openLabel || "เปิดรับสมัครออนไลน์แล้ว";
       if (el("regSysClosedLabel")) el("regSysClosedLabel").value = cfg.closedLabel || "ปิดระบบรับสมัครแล้ว";
       if (el("regSysClosedMessage")) el("regSysClosedMessage").value = cfg.closedMessage || "ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว";
+
+      const summaryEl = el("regSysScheduleSummary");
+      if (summaryEl) {
+        if (cfg.scheduleEnabled) {
+          const parts = [];
+          if (cfg.openAtThai) parts.push("เปิด: " + cfg.openAtThai);
+          if (cfg.closeAtThai) parts.push("ปิดอัตโนมัติ: " + cfg.closeAtThai);
+          summaryEl.innerHTML = parts.length
+            ? '<span class="text-indigo-700 font-semibold"><i class="fa-solid fa-calendar-check mr-1"></i>' + escapeHtml(parts.join("  |  ")) + '</span>'
+            : '<span class="text-slate-500">เปิดโหมดตั้งเวลาแล้ว แต่ยังไม่ได้ระบุวัน-เวลา</span>';
+        } else {
+          summaryEl.innerHTML = '<span class="text-slate-400">ปิดโหมดตั้งเวลาอัตโนมัติอยู่ (ควบคุมด้วยปุ่มเปิด–ปิดด้านบนโดยตรง)</span>';
+        }
+      }
 
       const banner = el("regSystemStatusBanner");
       const icon = el("regSystemStatusIcon");
       const title = el("regSystemStatusTitle");
       const sub = el("regSystemStatusSub");
       const btn = el("regSystemToggleBtn");
-      if (currentRegSystemEnabled) {
+      const effState = cfg.effectiveState || (currentRegSystemEnabled ? "open" : "manual_closed");
+
+      if (effState === "open") {
         if (banner) banner.className = "p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-4";
         if (icon) { icon.className = "w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm"; icon.innerHTML = '<i class="fa-solid fa-door-open"></i>'; }
         if (title) { title.className = "font-bold text-emerald-900 text-sm"; title.textContent = "🟢 ระบบรับสมัครออนไลน์: กำลังเปิดรับสมัคร"; }
-        if (sub) { sub.className = "text-xs text-emerald-700"; sub.textContent = "ผู้เข้าชมสามารถกดสมัครแข่งขันในรายการที่เปิดรับได้ตามปกติ"; }
+        if (sub) { sub.className = "text-xs text-emerald-700"; sub.textContent = cfg.effectiveMessage || "ผู้เข้าชมสามารถกดสมัครแข่งขันในรายการที่เปิดรับได้ตามปกติ"; }
         if (btn) { btn.className = "px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition"; btn.innerHTML = '<i class="fa-solid fa-lock mr-1.5"></i> ปิดระบบรับสมัครทันที'; }
+      } else if (effState === "before_open") {
+        if (banner) banner.className = "p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-4";
+        if (icon) { icon.className = "w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shadow-sm"; icon.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>'; }
+        if (title) { title.className = "font-bold text-amber-900 text-sm"; title.textContent = "⏳ ระบบรับสมัครออนไลน์: รอถึงเวลาเปิดรับสมัคร"; }
+        if (sub) { sub.className = "text-xs text-amber-800"; sub.textContent = cfg.effectiveMessage || ""; }
+        if (btn) { btn.className = "px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition"; btn.innerHTML = '<i class="fa-solid fa-lock mr-1.5"></i> ปิดระบบรับสมัครทันที'; }
+      } else if (effState === "after_close") {
+        if (banner) banner.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-4";
+        if (icon) { icon.className = "w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg shadow-sm"; icon.innerHTML = '<i class="fa-solid fa-clock"></i>'; }
+        if (title) { title.className = "font-bold text-rose-900 text-sm"; title.textContent = "🔴 ระบบรับสมัครออนไลน์: ปิดรับสมัครอัตโนมัติ (ครบกำหนดเวลาแล้ว)"; }
+        if (sub) { sub.className = "text-xs text-rose-700"; sub.textContent = cfg.effectiveMessage || "ครบกำหนดเวลาปิดรับสมัครแล้ว (ขยายเวลาด้านล่างเพื่อเปิดรับต่อ)"; }
+        if (btn) { btn.className = "px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition"; btn.innerHTML = '<i class="fa-solid fa-lock mr-1.5"></i> ปิดระบบด้วยตนเอง'; }
       } else {
         if (banner) banner.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-4";
         if (icon) { icon.className = "w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg shadow-sm"; icon.innerHTML = '<i class="fa-solid fa-lock"></i>'; }
@@ -2830,6 +2894,9 @@
     function saveRegSystemPayload(enabledFlag) {
       const payload = {
         enabled: !!enabledFlag,
+        scheduleEnabled: !!document.getElementById("regSysScheduleEnabled")?.checked,
+        openAt: (document.getElementById("regSysOpenAt")?.value || "").trim(),
+        closeAt: (document.getElementById("regSysCloseAt")?.value || "").trim(),
         openLabel: (document.getElementById("regSysOpenLabel")?.value || "").trim(),
         closedLabel: (document.getElementById("regSysClosedLabel")?.value || "").trim(),
         closedMessage: (document.getElementById("regSysClosedMessage")?.value || "").trim()

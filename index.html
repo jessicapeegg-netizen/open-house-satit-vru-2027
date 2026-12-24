@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://script.google.com" crossorigin />
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <link rel="icon" type="image/png" href="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
@@ -34,88 +34,327 @@
     }
     html { scroll-behavior: smooth; }
     body {
-      font-family: 'IBM Plex Sans Thai', sans-serif;
-      background: #0b2933;
-      background: -webkit-linear-gradient(to right, #71B280, #134E5E);
-      background: linear-gradient(155deg, #0b2933 0%, #134E5E 48%, #4d9468 100%);
+      font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
+      background: #f8fafc;
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
-      isolation: isolate;
       overflow-x: hidden;
     }
-    body::before {
-      content: "";
-      position: fixed; inset: -16%; z-index: -3;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 58% 46% at 22% 88%, rgba(113, 178, 128, 0.62), transparent 68%),
-        radial-gradient(ellipse 55% 48% at 78% 86%, rgba(56, 189, 248, 0.34), transparent 68%),
-        radial-gradient(ellipse 50% 40% at 50% 18%, rgba(113, 178, 128, 0.32), transparent 65%),
-        linear-gradient(to right, #3c7d5c, #134E5E 58%, #0b2933);
-      animation: auroraDrift 16s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-    body::after {
-      content: "";
-      position: fixed; inset: 0; z-index: -2;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 95%, rgba(167, 243, 208, 0.14), transparent 60%);
-    }
-    #bgWaveCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-    .site-header, .stats-strip, main, .site-footer {
-      position: relative;
-      z-index: 1;
-    }
-    @keyframes auroraDrift {
-      0% { transform: translate3d(-4%, -2%, 0) scale(1); }
-      50% { transform: translate3d(3%, 2%, 0) scale(1.06); }
-      100% { transform: translate3d(5%, -3%, 0) scale(1.1); }
-    }
+    .font-outfit { font-family: 'Outfit', 'Prompt', sans-serif; }
+    #bgWaveCanvas { display: none; }
+    .site-header, main, .site-footer { position: relative; z-index: 1; }
 
-    /* ========= HEADER ========= */
+    @keyframes floatHero {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(0.7deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-float-hero { animation: floatHero 4.5s ease-in-out infinite; }
+    .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+    .page-enter { animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    /* ========= SBU-INSPIRED STICKY HEADER ========= */
     .site-header {
-      background: rgba(255,255,255,0.94);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(226,232,240,0.85);
-      box-shadow: 0 4px 24px rgba(15,23,42,0.07);
-      padding: 14px 24px 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid #e2e8f0;
       position: sticky; top: 0; z-index: 100;
+      padding: 0 16px;
     }
     .header-inner {
-      max-width: 1200px; margin: 0 auto;
+      max-width: 1120px; margin: 0 auto;
+      min-height: 64px; padding: 8px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; }
+    .header-logo-frame {
+      width: 42px; height: 42px; border-radius: 12px; padding: 2px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f59e0b, #fcd34d);
+      box-shadow: 0 6px 14px rgba(245, 158, 11, 0.22);
+    }
+    .header-logo {
+      height: 100%; width: 100%; object-fit: contain;
+      background: #f8fafc; border-radius: 10px; padding: 3px; display: block;
+    }
+    .header-titles { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .header-titles .eyebrow {
+      font-family: 'Outfit', sans-serif; font-size: 0.68rem; font-weight: 800;
+      color: #d97706; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.1;
+    }
+    .header-titles .school { font-size: 0.88rem; color: #0f172a; font-weight: 700; line-height: 1.25; }
+    .header-nav-pills {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .nav-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer;
+      transition: all 0.2s ease; white-space: nowrap; font-family: inherit;
+    }
+    .nav-pill.indigo { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .nav-pill.indigo:hover { background: #e0e7ff; }
+    .nav-pill.amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .nav-pill.amber:hover { background: #fef3c7; }
+    .nav-pill.emerald { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .nav-pill.emerald:hover { background: #d1fae5; }
+    .nav-pill.purple { background: #faf5ff; color: #6b21a8; border-color: #e9d5ff; }
+    .nav-pill.purple:hover { background: #f3e8ff; }
+    .nav-pill.slate { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    .nav-pill.slate:hover { background: #e2e8f0; color: #0f172a; }
+    .nav-pill.cta-status {
+      position: relative;
+      background: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 100%);
+      color: #ffffff; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+    .nav-pill.cta-status:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4); }
+    .nav-pill .badge-cnt {
+      background: #4f46e5; color: #fff; font-size: 0.65rem; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px;
+    }
+    .nav-pill .live-dot {
+      position: absolute; top: -2px; right: -2px; width: 9px; height: 9px;
+      border-radius: 999px; background: #34d399; border: 1.5px solid #fff;
+    }
+
+    /* ========= HERO & STATUS BANNER ========= */
+    .portal-container {
+      max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px;
+    }
+    .hero-section {
+      text-align: center; padding: 12px 0 26px;
+    }
+    .hero-emblem-wrap {
+      display: inline-flex; flex-direction: column; align-items: center; margin-bottom: 14px;
+    }
+    .hero-emblem {
+      width: 132px; height: 132px; object-fit: contain;
+      filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.14));
+      background: #ffffff; border-radius: 50%; padding: 10px;
+      border: 3px solid #fde68a;
+    }
+    .hero-live-pill {
+      margin-top: -14px; position: relative; z-index: 2;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255, 255, 255, 0.96); border: 1px solid #e2e8f0;
+      padding: 5px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      color: #334155; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .hero-live-pill .dot-green { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .hero-eyebrow {
+      font-family: 'Outfit', sans-serif; font-size: 0.84rem; font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: linear-gradient(90deg, #f97316, #db2777, #4f46e5);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      font-size: clamp(1.55rem, 3.6vw, 2.35rem); font-weight: 800; color: #0f172a;
+      line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 10px;
+    }
+    .hero-subtitle {
+      font-size: 0.92rem; color: #64748b; max-width: 680px; margin: 0 auto; line-height: 1.65;
+    }
+
+    /* Status CTA Banner */
+    .status-cta-banner {
+      position: relative; overflow: hidden; cursor: pointer;
+      border-radius: 24px; padding: 20px 24px; margin-bottom: 32px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 100%);
+      box-shadow: 0 14px 30px -6px rgba(14, 165, 233, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .status-cta-banner:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 36px -6px rgba(79, 70, 229, 0.42);
+    }
+    .status-cta-banner::before, .status-cta-banner::after {
+      content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.1); pointer-events: none;
+    }
+    .status-cta-banner::before { width: 180px; height: 180px; top: -70px; right: -40px; }
+    .status-cta-banner::after { width: 120px; height: 120px; bottom: -55px; left: -30px; }
+    .status-cta-left { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; flex: 1; min-width: 240px; }
+    .status-cta-icon {
+      width: 54px; height: 54px; border-radius: 16px; background: #ffffff; color: #0284c7;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14); flex-shrink: 0;
+    }
+    .status-cta-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 0.7rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .status-cta-title { font-size: 1.12rem; font-weight: 800; color: #ffffff; line-height: 1.3; }
+    .status-cta-desc { font-size: 0.8rem; color: rgba(240, 249, 255, 0.9); margin-top: 2px; }
+    .status-cta-btn {
+      position: relative; z-index: 1;
+      background: #ffffff; color: #0369a1; font-weight: 800; font-size: 0.86rem;
+      padding: 10px 20px; border-radius: 999px; border: none; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+      display: inline-flex; align-items: center; gap: 7px; transition: background 0.2s ease;
+    }
+    .status-cta-banner:hover .status-cta-btn { background: #f0f9ff; }
+
+    /* Section Header & Filter Strip */
+    .sbu-section-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 12px; margin-bottom: 18px; border-bottom: 1.5px solid rgba(199, 210, 254, 0.75);
+    }
+    .sbu-section-title-group { display: flex; align-items: center; gap: 12px; }
+    .sbu-section-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+    }
+    .sbu-section-h2 { font-size: 1.2rem; font-weight: 800; color: #0f172a; }
+    .sbu-section-tag {
+      font-family: 'Outfit', sans-serif; font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 999px; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
+    }
+    .sbu-count-pill {
+      background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .filter-toolbar {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px;
+      padding: 14px 16px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
       display: flex; flex-direction: column; gap: 12px;
     }
-    .header-top-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    .filter-toolbar-top {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .header-brand { display: flex; align-items: center; gap: 14px; flex: 1 1 360px; min-width: 0; }
-    .header-logo {
-      height: 62px; width: 62px; object-fit: contain; flex-shrink: 0;
-      background: #ffffff; border-radius: 50%; padding: 4px;
-      border: 1.5px solid rgba(30,58,138,0.12);
-      box-shadow: 0 4px 12px rgba(30,58,138,0.10);
+    .filter-search-box {
+      position: relative; flex: 1 1 240px;
     }
-    .header-titles { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
-    .header-titles .school { font-size: 0.84rem; color: var(--muted); font-weight: 500; line-height: 1.35; }
-    .header-titles .event {
-      font-size: 1.24rem; font-weight: 700; color: var(--navy); line-height: 1.25;
-      letter-spacing: -0.01em;
+    .filter-search-box i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.85rem; }
+    .filter-search-box input {
+      width: 100%; padding: 9px 14px 9px 36px; border-radius: 12px; border: 1.5px solid #e2e8f0;
+      font-family: inherit; font-size: 0.84rem; background: #f8fafc; outline: none; transition: all 0.2s;
     }
-    .header-actions {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      justify-content: flex-start;
-      padding-top: 10px;
-      border-top: 1px solid rgba(226,232,240,0.75);
+    .filter-search-box input:focus { background: #fff; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+    .filter-select-pill {
+      padding: 8px 12px; border-radius: 12px; border: 1.5px solid #e2e8f0;
+      background: #f8fafc; font-family: inherit; font-size: 0.8rem; font-weight: 600; color: #334155; cursor: pointer;
+    }
+    .cat-chips-row {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .cat-chips-row .chip {
+      padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; cursor: pointer;
+      transition: all 0.18s ease; font-family: inherit;
+    }
+    .cat-chips-row .chip:hover { background: #e2e8f0; color: #0f172a; }
+    .cat-chips-row .chip.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25); }
+
+    /* ========= SBU COMP-CARD 3-COLUMN GRID ========= */
+    .activity-list {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 20px !important;
+    }
+    @media (max-width: 980px) {
+      .activity-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    @media (max-width: 640px) {
+      .activity-list { grid-template-columns: 1fr !important; }
+    }
+    .comp-card {
+      background: #ffffff; border-radius: 22px; padding: 22px;
+      border: 1.5px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden; cursor: pointer;
+      transition: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .comp-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 30px -6px rgba(15, 23, 42, 0.11);
+    }
+    .comp-card-corner {
+      position: absolute; top: 0; right: 0; width: 96px; height: 96px;
+      border-radius: 50%; margin-top: -32px; margin-right: -32px;
+      pointer-events: none; transition: transform 0.3s ease;
+    }
+    .comp-card:hover .comp-card-corner { transform: scale(1.14); }
+    .comp-card-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 14px; position: relative; z-index: 1;
+    }
+    .comp-cat-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .comp-format-meta {
+      font-size: 0.72rem; font-weight: 600; color: #64748b;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .comp-icon-badge {
+      width: 48px; height: 48px; border-radius: 15px; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+      box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.22); margin-bottom: 14px;
+    }
+    .comp-title {
+      font-size: 1.05rem; font-weight: 700; color: #1e293b; line-height: 1.38; margin-bottom: 6px;
+    }
+    .comp-level-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid transparent; margin-bottom: 10px;
+    }
+    .comp-desc {
+      font-size: 0.78rem; color: #64748b; line-height: 1.6; margin-bottom: 14px;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .comp-sub-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      padding-top: 10px; margin-bottom: 12px; border-top: 1px dashed #e2e8f0;
+      font-size: 0.72rem; color: #64748b;
+    }
+    .comp-mini-links { display: inline-flex; align-items: center; gap: 5px; }
+    .comp-mini-btn {
+      padding: 4px 8px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc;
+      color: #475569; font-size: 0.7rem; font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; font-family: inherit; transition: all 0.15s;
+    }
+    .comp-mini-btn:hover { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .comp-cta-btn {
+      width: 100%; padding: 11px 16px; border-radius: 13px; border: none;
+      color: #ffffff; font-weight: 700; font-size: 0.84rem; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 14px -3px rgba(15, 23, 42, 0.22); transition: filter 0.2s, transform 0.2s;
+    }
+    .comp-cta-btn:hover { filter: brightness(0.92); transform: translateY(-1px); }
+    .comp-closed-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      background: #ffe4e6; color: #9f1239; font-size: 0.7rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .comp-cta-closed {
+      width: 100%; padding: 11px 16px; border-radius: 13px; border: 1px solid #e2e8f0;
+      background: #f1f5f9; color: #64748b; font-weight: 700; font-size: 0.8rem; font-family: inherit;
+      cursor: not-allowed; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .visit-footer-strip {
+      margin-top: 28px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+      font-size: 0.78rem; color: #64748b;
+    }
+    .visit-footer-pill {
+      background: #ffffff; border: 1px solid #e2e8f0; padding: 6px 14px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     /* Global Search Bar (header) */
@@ -741,157 +980,141 @@
 <body>
 <canvas id="bgWaveCanvas" aria-hidden="true"></canvas>
 
-<!-- ============================================================ HEADER -->
+<!-- ============================================================ SBU-STYLE STICKY HEADER -->
 <header class="site-header">
   <div class="header-inner">
-    <div class="header-top-row">
-      <div class="header-brand">
+    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="header-brand">
+      <div class="header-logo-frame">
         <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="header-logo" />
-        <div class="header-titles">
-          <div class="school">โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์</div>
-          <div class="event">Open House Satit VRU 2027 🎓</div>
-        </div>
       </div>
-      <div class="search-wrap">
-        <i class="fas fa-search search-icon"></i>
-        <input type="text" id="globalSearchInput" placeholder="ค้นหาชื่อ / โรงเรียน / รหัส…"
-          onkeydown="if(event.key==='Enter')runGlobalSearch()" />
+      <div class="header-titles">
+        <div class="eyebrow">SATIT VRU OPEN HOUSE 2027</div>
+        <div class="school">โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</div>
       </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn-pill check" onclick="openCheckRegistrationModal()" title="ตรวจสอบสถานะการสมัครแข่งขัน">
-        <i class="fas fa-clipboard-check"></i> ตรวจสอบการสมัครแข่งขัน
-      </button>
-      <a href="#" onclick="navigateToPage('locations', event)" class="btn-pill outline" title="สถานที่และแผนที่แข่งขัน">
-        <i class="fas fa-map-marked-alt"></i> แผนที่ / สถานที่
+    </a>
+    <nav class="header-nav-pills">
+      <a href="#competitions-section" class="nav-pill indigo">
+        <i class="fas fa-trophy"></i> การแข่งขัน <span class="badge-cnt" id="statTotal">-</span>
       </a>
-      <a href="#" onclick="navigateToPage('results', event)" class="btn-pill outline" title="ประกาศผลการแข่งขัน">
-        <i class="fas fa-trophy"></i> ผลการแข่งขัน
+      <a href="#" onclick="navigateToPage('locations', event)" class="nav-pill amber" title="แผนผัง 3D และสถานที่แข่งขัน">
+        <i class="fas fa-map-marked-alt"></i> สถานที่ 3D
       </a>
-      <a href="#" onclick="navigateToPage('cert', event)" class="btn-pill outline" title="ดาวน์โหลดเกียรติบัตร">
+      <a href="#" onclick="navigateToPage('results', event)" class="nav-pill emerald" title="ประกาศผลการแข่งขัน">
+        <i class="fas fa-medal"></i> ผลการแข่งขัน
+      </a>
+      <a href="#" onclick="navigateToPage('cert', event)" class="nav-pill purple" title="ดาวน์โหลดเกียรติบัตร">
         <i class="fas fa-award"></i> เกียรติบัตร
       </a>
-      <a href="#" onclick="navigateToPage('admin', event)" class="btn-pill outline">
+      <button type="button" class="nav-pill cta-status" onclick="openCheckRegistrationModal()" title="ตรวจสอบสถานะการสมัครแข่งขัน">
+        <i class="fas fa-magnifying-glass"></i> ตรวจสอบสถานะ
+        <span class="live-dot pulse-dot"></span>
+      </button>
+      <a href="#" onclick="navigateToPage('admin', event)" class="nav-pill slate">
         <i class="fas fa-lock"></i> แดชบอร์ด
       </a>
-    </div>
+    </nav>
   </div>
 </header>
 
-<!-- Unified Stats & Visit Summary Bar -->
-<div class="stats-strip" id="statsStrip" style="display:none;">
-  <div class="stats-inner">
-    <div class="stats-group">
-      <div class="stat-item">
-        <span class="stat-ico blue"><i class="fas fa-trophy"></i></span>
-        <strong id="statTotal">-</strong>
-        <span>กิจกรรมทั้งหมด</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-ico emerald"><i class="fas fa-circle-check"></i></span>
-        <strong id="statOpen">-</strong>
-        <span>เปิดรับสมัคร</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-ico amber"><i class="fas fa-layer-group"></i></span>
-        <strong id="statCategory">-</strong>
-        <span>กลุ่มสาระ</span>
-      </div>
-    </div>
-    <div class="visit-group" id="visitStrip" style="display:none;">
-      <div class="visit-badge"><i class="fas fa-eye" style="color:var(--blue)"></i> วันนี้ <strong id="todayVisit">-</strong></div>
-      <div class="visit-badge"><i class="fas fa-users" style="color:var(--emerald)"></i> เข้าชมทั้งหมด <strong id="totalVisit">-</strong></div>
-    </div>
-  </div>
-</div>
+<!-- Hidden compatibility stats strip hooks -->
+<div id="statsStrip" style="display:none;"><span id="statOpen">-</span><span id="statCategory">-</span><span id="cnt-all">0</span><span id="cnt-open">0</span><span id="cnt-closed">0</span></div>
 
 <!-- ============================================================ MAIN -->
-<main>
-  <div class="page-wrap">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sidebar-title"><i class="fas fa-filter"></i> กรองกิจกรรม</div>
-
-      <div class="filter-section">
-        <div class="filter-section-label"><i class="fas fa-toggle-on" style="color:var(--blue)"></i> สถานะ</div>
-        <button class="filter-btn active" data-filter-status="all" onclick="setStatusFilter('all',this)">
-          <span class="dot"></span>ทั้งหมด<span class="count" id="cnt-all">0</span>
-        </button>
-        <button class="filter-btn" data-filter-status="open" onclick="setStatusFilter('open',this)">
-          <span class="dot" style="background:#059669"></span>เปิดรับสมัคร<span class="count" id="cnt-open">0</span>
-        </button>
-        <button class="filter-btn" data-filter-status="closed" onclick="setStatusFilter('closed',this)">
-          <span class="dot" style="background:#dc2626"></span>ปิดรับสมัคร<span class="count" id="cnt-closed">0</span>
-        </button>
+<main class="portal-container page-enter">
+  <!-- HERO BANNER -->
+  <section class="hero-section">
+    <div class="hero-emblem-wrap">
+      <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="Open House Satit VRU 2027" class="hero-emblem animate-float-hero" />
+      <div class="hero-live-pill">
+        <span class="dot-green pulse-dot"></span>
+        <span>เปิดรับสมัครออนไลน์แล้ว</span>
       </div>
+    </div>
+    <div class="hero-eyebrow">SATIT VRU OPEN HOUSE 2027 • ACADEMIC COMPETITIONS</div>
+    <h1 class="hero-title">ศูนย์การแข่งขันทักษะวิชาการ เปิดบ้านลูกเจ้าฟ้าฯ 2027</h1>
+    <p class="hero-subtitle">
+      เปิดพื้นที่ประลองทักษะทางวิชาการ ระดับประถมศึกษาและมัธยมศึกษา ครบทุกกลุ่มสาระการเรียนรู้
+      โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์
+    </p>
+  </section>
 
-      <div class="filter-section">
-        <div class="filter-section-label"><i class="fas fa-book-open" style="color:var(--amber)"></i> กลุ่มสาระ</div>
-        <div id="categoryFilters"></div>
+  <!-- STATUS CHECK CTA BANNER -->
+  <section class="status-cta-banner" onclick="openCheckRegistrationModal()">
+    <div class="status-cta-left">
+      <div class="status-cta-icon"><i class="fas fa-magnifying-glass"></i></div>
+      <div>
+        <div class="status-cta-pill">
+          <span style="width:7px;height:7px;border-radius:50%;background:#6ee7b7;display:inline-block;" class="pulse-dot"></span>
+          เช็คผลได้ทันที
+        </div>
+        <div class="status-cta-title">สมัครไปแล้ว? ตรวจสอบสถานะการสมัครที่นี่</div>
+        <div class="status-cta-desc">ค้นหาด้วยชื่อนักเรียน ชื่อโรงเรียน หรือชื่อทีม เพื่อดูสถานะการลงทะเบียนได้ทันที</div>
       </div>
+    </div>
+    <button type="button" class="status-cta-btn">
+      ตรวจสอบเลย <i class="fas fa-arrow-right"></i>
+    </button>
+  </section>
 
-      <div class="filter-section">
-        <div class="filter-section-label"><i class="fas fa-graduation-cap" style="color:var(--emerald)"></i> ระดับชั้น</div>
-        <button class="filter-btn active" data-filter-level="all" onclick="setLevelFilter('all',this)">
-          <span class="dot"></span>ทุกระดับ
-        </button>
-        <button class="filter-btn" data-filter-level="ป." onclick="setLevelFilter('ป.',this)">
-          <span class="dot"></span>ระดับประถม
-        </button>
-        <button class="filter-btn" data-filter-level="ม.ต้น" onclick="setLevelFilter('ม.ต้น',this)">
-          <span class="dot"></span>ระดับ ม.ต้น
-        </button>
-        <button class="filter-btn" data-filter-level="ม.ปลาย" onclick="setLevelFilter('ม.ปลาย',this)">
-          <span class="dot"></span>ระดับ ม.ปลาย
-        </button>
+  <!-- COMPETITIONS SECTION -->
+  <section id="competitions-section">
+    <div class="sbu-section-header">
+      <div class="sbu-section-title-group">
+        <div class="sbu-section-icon"><i class="fas fa-trophy"></i></div>
+        <h2 class="sbu-section-h2">รายการแข่งขันทักษะวิชาการ</h2>
+        <span class="sbu-section-tag">COMPETITIONS</span>
       </div>
-    </aside>
+      <div class="sbu-count-pill" id="resultCount">กำลังโหลด...</div>
+    </div>
 
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-
-      <!-- Mobile & Tablet filter bar (status + level + category chips) -->
-      <div class="mobile-filter-bar">
-        <select id="mobileStatusSelect" aria-label="กรองสถานะ" onchange="mobileStatusChange(this.value)">
-          <option value="all">📌 สถานะ: ทั้งหมด</option>
-          <option value="open">🟢 เปิดรับสมัคร</option>
-          <option value="closed">🔴 ปิดรับสมัคร</option>
+    <!-- Clean Filter & Search Toolbar -->
+    <div class="filter-toolbar">
+      <div class="filter-toolbar-top">
+        <div class="filter-search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="globalSearchInput" placeholder="ค้นหาชื่อกิจกรรม, กลุ่มสาระ หรือกด Enter เพื่อค้นหาชื่อผู้สมัคร..."
+            oninput="applyFilters()" onkeydown="if(event.key==='Enter')runGlobalSearch()" />
+        </div>
+        <select id="mobileStatusSelect" aria-label="กรองสถานะ" class="filter-select-pill" onchange="mobileStatusChange(this.value)">
+          <option value="all">สถานะ: ทั้งหมด</option>
+          <option value="open">เปิดรับสมัคร</option>
+          <option value="closed">ปิดรับสมัคร</option>
         </select>
-        <select id="mobileLevelSelect" aria-label="กรองระดับชั้น" onchange="mobileLevelChange(this.value)">
-          <option value="all">🎓 ระดับ: ทุกระดับ</option>
+        <select id="mobileLevelSelect" aria-label="กรองระดับชั้น" class="filter-select-pill" onchange="mobileLevelChange(this.value)">
+          <option value="all">ระดับชั้น: ทุกระดับ</option>
           <option value="ป.">ระดับประถม</option>
           <option value="ม.ต้น">ระดับ ม.ต้น</option>
           <option value="ม.ปลาย">ระดับ ม.ปลาย</option>
         </select>
       </div>
-      <div class="mobile-filters" id="mobileChips"></div>
+      <div class="cat-chips-row" id="mobileChips"></div>
+      <div id="categoryFilters" style="display:none;"></div>
+    </div>
 
-      <div class="content-header">
-        <h2>🏆 รายการแข่งขัน Open House 2027</h2>
-        <div class="result-count" id="resultCount"></div>
+    <!-- 3-Column Competition Cards Grid -->
+    <div class="activity-list" id="activityList">
+      <div class="skeleton-card" id="skel1">
+        <div class="skeleton sk-h lg"></div>
+        <div class="skeleton sk-h sm" style="margin-top:12px"></div>
+        <div class="skeleton sk-h sm" style="width:40%"></div>
       </div>
-
-      <!-- Activity list -->
-      <div class="activity-list" id="activityList">
-        <!-- Skeleton loading -->
-        <div class="skeleton-card" id="skel1">
-          <div class="skeleton sk-h lg"></div>
-          <div class="skeleton sk-h sm" style="margin-top:12px"></div>
-          <div class="skeleton sk-h sm" style="width:40%"></div>
-        </div>
-        <div class="skeleton-card" id="skel2">
-          <div class="skeleton sk-h lg"></div>
-          <div class="skeleton sk-h sm" style="margin-top:12px"></div>
-          <div class="skeleton sk-h sm" style="width:40%"></div>
-        </div>
-        <div class="skeleton-card" id="skel3">
-          <div class="skeleton sk-h lg"></div>
-          <div class="skeleton sk-h sm" style="margin-top:12px"></div>
-          <div class="skeleton sk-h sm" style="width:40%"></div>
-        </div>
+      <div class="skeleton-card" id="skel2">
+        <div class="skeleton sk-h lg"></div>
+        <div class="skeleton sk-h sm" style="margin-top:12px"></div>
+        <div class="skeleton sk-h sm" style="width:40%"></div>
+      </div>
+      <div class="skeleton-card" id="skel3">
+        <div class="skeleton sk-h lg"></div>
+        <div class="skeleton sk-h sm" style="margin-top:12px"></div>
+        <div class="skeleton sk-h sm" style="width:40%"></div>
       </div>
     </div>
+  </section>
+
+  <!-- Visit Stats Strip (Clean Light Pills) -->
+  <div class="visit-footer-strip" id="visitStrip" style="display:none;">
+    <div class="visit-footer-pill"><i class="fas fa-eye" style="color:#0284c7"></i> ผู้เข้าชมวันนี้ <strong id="todayVisit">-</strong></div>
+    <div class="visit-footer-pill"><i class="fas fa-users" style="color:#059669"></i> เข้าชมทั้งหมด <strong id="totalVisit">-</strong></div>
   </div>
 </main>
 
@@ -1457,11 +1680,13 @@ function applyFilters() {
     var status = (a['สถานะ'] || '').trim();
     var cat = (a['กลุ่มสาระ'] || 'อื่นๆ').trim();
     var level = (a['ระดับชั้น'] || '').trim();
+    var q = (document.getElementById('globalSearchInput') && document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
 
     if (currentStatusFilter === 'open' && !isOpenStatus(status)) return false;
     if (currentStatusFilter === 'closed' && isOpenStatus(status)) return false;
     if (currentCategoryFilter !== 'all' && cat !== currentCategoryFilter) return false;
     if (currentLevelFilter !== 'all' && !matchesLevelFilter(level, currentLevelFilter)) return false;
+    if (q && !(String(a['ชื่อกิจกรรม'] || '') + ' ' + cat + ' ' + level + ' ' + String(a['คำอธิบาย'] || '')).toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -1506,49 +1731,59 @@ function renderCards() {
   loadAllRegCounts();
 }
 
+function getDeptTheme(cat) {
+  var c = String(cat || '');
+  if (c.includes('คณิต')) return { primary: '#1c75bc', dark: '#124c7a', rgb: '28,117,188' };
+  if (c.includes('วิทย์') || c.includes('คอม')) return { primary: '#0f766e', dark: '#115e59', rgb: '15,118,110' };
+  if (c.includes('ภาษาไทย')) return { primary: '#d97706', dark: '#92400e', rgb: '217,119,6' };
+  if (c.includes('สังคม')) return { primary: '#9f1239', dark: '#881337', rgb: '159,18,57' };
+  if (c.includes('ภาษาต่างประเทศ') || c.includes('อังกฤษ')) return { primary: '#4f46e5', dark: '#3730a3', rgb: '79,70,229' };
+  if (c.includes('ศิลปะ') || c.includes('ดนตรี')) return { primary: '#9333ea', dark: '#6b21a8', rgb: '147,51,234' };
+  if (c.includes('การงาน') || c.includes('อาชีพ')) return { primary: '#603913', dark: '#3d240c', rgb: '96,57,19' };
+  return { primary: '#2563eb', dark: '#1e40af', rgb: '37,99,235' };
+}
+
 function buildCard(a, idx) {
   var status = (a['สถานะ'] || '').trim();
   var isOpen = isOpenStatus(status);
-  var statusClass = isOpen ? 'status-open' : (status.includes('เร็วๆ') ? 'status-soon' : 'status-closed');
-  var statusText = isOpen ? (status || 'เปิดรับสมัคร') : (status || 'ปิดรับสมัคร');
   var cat = (a['กลุ่มสาระ'] || 'อื่นๆ').trim();
+  var shortCat = cat.replace('กลุ่มสาระการเรียนรู้', '').trim() || cat;
   var level = (a['ระดับชั้น'] || '').trim();
   var format = (a['รูปแบบ'] || '').trim();
-  var desc = (a['คำอธิบาย'] || '').trim() || 'รายละเอียดกิจกรรมนี้';
+  var desc = (a['คำอธิบาย'] || '').trim() || 'รายละเอียดกิจกรรมการแข่งขันทักษะวิชาการ';
   var icon = getIcon(cat);
   var name = (a['ชื่อกิจกรรม'] || '').trim();
   var detailUrl = safeExternalUrl((a['ลิงก์รายละเอียด'] || '').trim());
-  var resultUrl = safeExternalUrl((a['ลิงก์ประกาศรายชื่อ'] || '').trim());
+  var theme = getDeptTheme(cat);
 
-  var tagsHtml = '';
-  if (cat) tagsHtml += '<span class="tag tag-category">' + icon + ' ' + escapeHtml(cat) + '</span>';
-  if (level) tagsHtml += '<span class="tag tag-level"><i class="fas fa-graduation-cap"></i> ' + escapeHtml(level) + '</span>';
-  if (format) tagsHtml += '<span class="tag tag-format"><i class="fas fa-users"></i> ' + escapeHtml(format) + '</span>';
+  var actionHtml = isOpen
+    ? '<button type="button" class="comp-cta-btn" style="background:' + theme.primary + '" onclick="event.stopPropagation();openRegModalDirect(' + idx + ')">สมัครการแข่งขันนี้ <i class="fas fa-arrow-right"></i></button>'
+    : '<div><span class="comp-closed-badge"><i class="fas fa-circle-xmark"></i> ปิดรับสมัครแล้ว</span><button type="button" class="comp-cta-closed" disabled onclick="event.stopPropagation()"><i class="fas fa-lock"></i> ปิดรับสมัครเรียบร้อยแล้ว</button></div>';
 
-  var applyDisabled = isOpen ? '' : ' closed';
-
-  return '<div class="activity-card" onclick="openDetailModal(' + idx + ')">' +
-    '<div class="card-icon-wrap">' + icon + '</div>' +
-    '<div class="card-body">' +
-      '<div class="card-top">' +
-        '<div class="card-title">' + escapeHtml(name) + '</div>' +
-        '<span class="status-badge ' + statusClass + '">' + escapeHtml(statusText) + '</span>' +
+  return '<article class="comp-card" style="border-color:rgba(' + theme.rgb + ',0.32)" onclick="openDetailModal(' + idx + ')">' +
+    '<div class="comp-card-corner" style="background:rgba(' + theme.rgb + ',0.09)"></div>' +
+    '<div>' +
+      '<div class="comp-card-top">' +
+        '<span class="comp-cat-pill" style="background:rgba(' + theme.rgb + ',0.12);color:' + theme.dark + '">' + escapeHtml(shortCat) + '</span>' +
+        (format ? '<span class="comp-format-meta"><i class="fas fa-users" style="color:' + theme.primary + '"></i> ' + escapeHtml(format) + '</span>' : '') +
       '</div>' +
-      '<div class="card-desc">' + escapeHtml(desc) + '</div>' +
-      '<div class="card-tags">' + tagsHtml + '</div>' +
-      '<div class="card-footer">' +
-        '<div class="card-meta"><i class="fas fa-users"></i> <span id="regcnt-' + idx + '">-</span> ทีม</div>' +
-        '<div class="card-actions">' +
-          '<button class="btn-sm btn-teams" onclick="event.stopPropagation();openDetailModal(' + idx + ', true)"><i class="fas fa-users"></i> รายชื่อทีม</button>' +
-          (detailUrl ? '<a class="btn-sm btn-detail" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fas fa-file-alt"></i> กติกา</a>' : '') +
-          '<button class="btn-sm btn-results" onclick="event.stopPropagation();openResultsModal(' + idx + ')"><i class="fas fa-trophy"></i> ผลการแข่งขัน</button>' +
-          '<button class="btn-sm btn-apply' + applyDisabled + '" onclick="event.stopPropagation();openRegModalDirect(' + idx + ')">' +
-            '<i class="fas fa-' + (isOpen ? 'pen-to-square' : 'lock') + '"></i> ' + (isOpen ? 'สมัคร' : 'ปิดรับ') +
-          '</button>' +
+      '<div class="comp-icon-badge" style="background:linear-gradient(135deg,' + theme.primary + ',' + theme.dark + ')">' + icon + '</div>' +
+      '<h3 class="comp-title">' + escapeHtml(name) + '</h3>' +
+      (level ? '<div class="comp-level-pill" style="background:rgba(' + theme.rgb + ',0.08);border-color:rgba(' + theme.rgb + ',0.3);color:' + theme.dark + '"><i class="fas fa-graduation-cap"></i> ' + escapeHtml(level) + '</div>' : '') +
+      '<p class="comp-desc">' + escapeHtml(desc) + '</p>' +
+    '</div>' +
+    '<div>' +
+      '<div class="comp-sub-actions">' +
+        '<span><i class="fas fa-users" style="color:' + theme.primary + '"></i> สมัครแล้ว <strong id="regcnt-' + idx + '">-</strong> ทีม</span>' +
+        '<div class="comp-mini-links">' +
+          '<button type="button" class="comp-mini-btn" onclick="event.stopPropagation();openDetailModal(' + idx + ', true)"><i class="fas fa-list"></i> รายชื่อ</button>' +
+          (detailUrl ? '<a class="comp-mini-btn" href="' + escapeHtml(detailUrl) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fas fa-file-alt"></i> กติกา</a>' : '') +
+          '<button type="button" class="comp-mini-btn" onclick="event.stopPropagation();openResultsModal(' + idx + ')"><i class="fas fa-trophy"></i> ผล</button>' +
         '</div>' +
       '</div>' +
+      actionHtml +
     '</div>' +
-  '</div>';
+  '</article>';
 }
 
 // Load registration counts for all activities (async, non-blocking)

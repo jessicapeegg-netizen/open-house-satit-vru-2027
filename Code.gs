@@ -1,5 +1,5 @@
 // ============================================================================
-// Open House Satit VRU 2027 - Backend (Google Apps Script)
+// Open House Satit VRU 2026 - Backend (Google Apps Script)
 // ============================================================================
 
 const SHEET_ACTIVITIES = "กิจกรรม";
@@ -91,20 +91,20 @@ function isOpenStatus_(status) {
 function doGet(e) {
   const page = (e && e.parameter && e.parameter.page) ? e.parameter.page : 'index';
   let templateName = 'index';
-  let title = "Open House Satit VRU 2027";
+  let title = "Open House Satit VRU 2026";
 
   if (page === 'admin') {
     templateName = 'admin';
-    title = "ระบบจัดการ & Dashboard - Open House Satit VRU 2027";
+    title = "ระบบจัดการ & Dashboard - Open House Satit VRU 2026";
   } else if (page === 'cert') {
     templateName = 'cert';
-    title = "ดาวน์โหลดเกียรติบัตรออนไลน์ - Open House Satit VRU 2027";
+    title = "ดาวน์โหลดเกียรติบัตรออนไลน์ - Open House Satit VRU 2026";
   } else if (page === 'locations') {
     templateName = 'locations';
-    title = "แผนผังและสถานที่แข่งขัน - Open House Satit VRU 2027";
+    title = "แผนผังและสถานที่แข่งขัน - Open House Satit VRU 2026";
   } else if (page === 'results') {
     templateName = 'results';
-    title = "ประกาศผลการแข่งขัน - Open House Satit VRU 2027";
+    title = "ประกาศผลการแข่งขัน - Open House Satit VRU 2026";
   }
 
   return HtmlService.createHtmlOutputFromFile(templateName)
@@ -832,7 +832,7 @@ function getEmailSettings(token) {
 
   return {
     autoEnabled: props.getProperty('AUTO_EMAIL_ENABLED') !== 'false',
-    subjectPrefix: props.getProperty('EMAIL_SUBJECT_PREFIX') || '[ยืนยันการสมัคร] Open House Satit VRU 2027',
+    subjectPrefix: props.getProperty('EMAIL_SUBJECT_PREFIX') || '[ยืนยันการสมัคร] Open House Satit VRU 2026',
     extraNote: props.getProperty('EMAIL_EXTRA_NOTE') || 'กรุณาเข้าร่วมกลุ่ม LINE OpenChat เพื่อติดตามข่าวสารและประกาศห้องแข่งขัน',
     openChatUrl: props.getProperty('EMAIL_OPENCHAT_URL') || 'https://line.me/ti/g2/0nQhnXNkQ_LfClwkzGL4Oqxi5tkNH8A2N77aQA',
     triggerInstalled: hasTrigger
@@ -844,7 +844,7 @@ function saveEmailSettings(token, settings) {
   const props = PropertiesService.getScriptProperties();
   props.setProperties({
     'AUTO_EMAIL_ENABLED': settings.autoEnabled ? 'true' : 'false',
-    'EMAIL_SUBJECT_PREFIX': settings.subjectPrefix || '[ยืนยันการสมัคร] Open House Satit VRU 2027',
+    'EMAIL_SUBJECT_PREFIX': settings.subjectPrefix || '[ยืนยันการสมัคร] Open House Satit VRU 2026',
     'EMAIL_EXTRA_NOTE': settings.extraNote || '',
     'EMAIL_OPENCHAT_URL': settings.openChatUrl || ''
   });
@@ -1014,7 +1014,7 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
   const webUrl = getWebAppUrl();
   const matchedLocation = findLocationForActivity_(actName);
   const subject = isPending
-    ? `[อยู่ระหว่างตรวจสอบการสมัคร] Open House Satit VRU 2027 - ${actName}`
+    ? `[อยู่ระหว่างตรวจสอบการสมัคร] Open House Satit VRU 2026 - ${actName}`
     : `${settings.subjectPrefix} - ${actName}`;
   const headerGradient = isPending
     ? "linear-gradient(135deg, #b45309, #d97706)"
@@ -1046,7 +1046,7 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
       <div style="background: ${headerGradient}; color: #ffffff; padding: 24px; text-align: center;">
         <img src="${SCHOOL_LOGO_URL}" alt="VRU Logo" style="height: 58px; width: auto; margin: 0 auto 10px auto; display: block; background: #ffffff; border-radius: 50%; padding: 4px;" />
         <h2 style="margin: 0; font-size: 20px;">${headerTitle}</h2>
-        <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Open House Satit VRU 2027 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
+        <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.9;">Open House Satit VRU 2026 | โรงเรียนสาธิต มรภ.วไลยอลงกรณ์ฯ</p>
       </div>
       <div style="padding: 24px; color: #334155; font-size: 14px; line-height: 1.6;">
         <p>เรียน ผู้ประสานงาน / ครูผู้ควบคุมทีม <strong>${safe.school}</strong></p>
@@ -1068,7 +1068,7 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
         </div>
       </div>
       <div style="background: #f1f5f9; padding: 12px; text-align: center; font-size: 12px; color: #64748b;">
-        อีเมลฉบับนี้เป็นการแจ้งเตือนอัตโนมัติจากระบบ Open House Satit VRU 2027
+        อีเมลฉบับนี้เป็นการแจ้งเตือนอัตโนมัติจากระบบ Open House Satit VRU 2026
       </div>
     </div>
   `;
@@ -1099,13 +1099,13 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
 function getDefaultCertLayout() {
   return {
     logo: { label: "โลโก้โรงเรียน", type: "image", show: true, x: 50, y: 12, size: 11 },
-    certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2027-0001", show: true, x: 8, y: 7, size: 15, maxWidthPct: 35, color: "#334155", bold: false, align: "left" },
+    certNo: { label: "เลขที่เกียรติบัตร", sample: "เลขที่ VRU-2026-0001", show: true, x: 8, y: 7, size: 15, maxWidthPct: 35, color: "#334155", bold: false, align: "left" },
     introText: { label: "คำนำเกียรติบัตร", text: "ขอมอบเกียรติบัตรฉบับนี้ไว้เพื่อแสดงว่า", show: true, x: 50, y: 28, size: 22, maxWidthPct: 75, color: "#1e293b", bold: false, align: "center" },
     name: { label: "ชื่อ-สกุล ผู้รับ", sample: "เด็กชายรักเรียน เพียรศึกษา", show: true, x: 50, y: 37, size: 36, maxWidthPct: 65, color: "#1e3a8a", bold: true, align: "center" },
     award: { label: "รางวัล / บทบาท", sample: "ได้รับรางวัลชนะเลิศ เหรียญทอง", show: true, x: 50, y: 45, size: 24, maxWidthPct: 60, color: "#b45309", bold: true, align: "center" },
     activity: { label: "รายการแข่งขัน", sample: "การแข่งขันตอบปัญหาวิทยาศาสตร์", show: true, x: 50, y: 52, size: 22, maxWidthPct: 65, color: "#1e293b", bold: false, align: "center" },
     school: { label: "โรงเรียน", sample: "โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ฯ", show: true, x: 50, y: 58, size: 20, maxWidthPct: 65, color: "#475569", bold: false, align: "center" },
-    eventText: { label: "กิจกรรม", text: "กิจกรรมเปิดบ้านลูกเจ้าฟ้าวิชาการ (Open House Satit VRU 2027)", show: true, x: 50, y: 64, size: 20, maxWidthPct: 75, color: "#334155", bold: true, align: "center" },
+    eventText: { label: "กิจกรรม", text: "กิจกรรมเปิดบ้านลูกเจ้าฟ้าวิชาการ (Open House Satit VRU 2026)", show: true, x: 50, y: 64, size: 20, maxWidthPct: 75, color: "#334155", bold: true, align: "center" },
     blessingText: { label: "ข้อความอวยพร", text: "ขอให้มีความสุข ความเจริญ และรักษาความดีนี้ไว้สืบไป", show: true, x: 50, y: 70, size: 18, maxWidthPct: 75, color: "#334155", bold: false, align: "center" },
     dateText: { label: "วันที่ให้ไว้", text: "ให้ไว้ ณ วันที่ .................", show: true, x: 50, y: 75, size: 18, maxWidthPct: 75, color: "#334155", bold: false, align: "center" },
     sigLine: { label: "เส้นลายเซ็น", text: "...........................................", show: true, x: 50, y: 84, size: 18, maxWidthPct: 60, color: "#475569", bold: false, align: "center" },
@@ -1123,7 +1123,7 @@ function ensureCertConfigSheet() {
     sheet.appendRow(["TEMPLATE_FILE_ID", ""]);
     sheet.appendRow(["LOGO_FILE_ID", ""]);
     sheet.appendRow(["LAYOUT_JSON", JSON.stringify(getDefaultCertLayout())]);
-    sheet.appendRow(["CERT_PREFIX", "VRU-2027-"]);
+    sheet.appendRow(["CERT_PREFIX", "VRU-2026-"]);
     sheet.appendRow(["CERT_ENABLED", "true"]);
     sheet.getRange("A1:B1").setFontWeight("bold").setBackground("#6d28d9").setFontColor("#ffffff");
     sheet.setFrozenRows(1);
@@ -1153,7 +1153,7 @@ function getCertConfig() {
     templateFileId: map["TEMPLATE_FILE_ID"] || "",
     logoFileId: map["LOGO_FILE_ID"] || "",
     layout: layout,
-    certPrefix: map["CERT_PREFIX"] || "VRU-2027-",
+    certPrefix: map["CERT_PREFIX"] || "VRU-2026-",
     certEnabled: map["CERT_ENABLED"] !== "false"
   };
 }
@@ -1426,7 +1426,7 @@ function syncCertificatesFromResponses(token) {
 
   const certSheet = ensureCertSheet();
   const config = getCertConfig();
-  const prefixCode = config.certPrefix || "VRU-2027-";
+  const prefixCode = config.certPrefix || "VRU-2026-";
 
   const existingData = certSheet.getDataRange().getDisplayValues();
   const existingKeys = new Set();
@@ -2181,7 +2181,7 @@ function exportRegistrationsPDF(token, options) {
 <body>
   <div class="doc-header">
     <div>
-      <div class="doc-title">รายงานรายชื่อผู้สมัคร Open House Satit VRU 2027</div>
+      <div class="doc-title">รายงานรายชื่อผู้สมัคร Open House Satit VRU 2026</div>
       <div class="doc-sub">โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์ • ${escapeHtml_(scopeLabel)}</div>
     </div>
     <div style="text-align:right;font-size:10px;color:#475569;">พิมพ์เมื่อ: ${escapeHtml_(printedAt)}</div>
@@ -2198,7 +2198,7 @@ function exportRegistrationsPDF(token, options) {
 </html>`;
 
   const dateTag = Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyyMMdd_HHmm");
-  const filename = `OpenHouse2027_${fileTag}_${dateTag}.pdf`;
+  const filename = `OpenHouse2026_${fileTag}_${dateTag}.pdf`;
 
   try {
     const pdfBlob = Utilities.newBlob(html, "text/html", "report.html").getAs("application/pdf").setName(filename);
@@ -2739,7 +2739,7 @@ function exportPublicResultsPDF(activityName) {
 <body>
   <div class="doc-header">
     <div>
-      <div class="doc-title">ประกาศผลการแข่งขัน Open House Satit VRU 2027</div>
+      <div class="doc-title">ประกาศผลการแข่งขัน Open House Satit VRU 2026</div>
       <div class="doc-sub">โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์ • ${escapeHtml_(scopeLabel)}</div>
     </div>
     <div style="text-align:right;font-size:10px;color:#475569;">พิมพ์เมื่อ: ${escapeHtml_(printedAt)}</div>
@@ -2749,7 +2749,7 @@ function exportPublicResultsPDF(activityName) {
 </html>`;
 
   const dateTag = Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyyMMdd_HHmm");
-  const filename = `OpenHouse2027_Results_${fileTag}_${dateTag}.pdf`;
+  const filename = `OpenHouse2026_Results_${fileTag}_${dateTag}.pdf`;
 
   try {
     const pdfBlob = Utilities.newBlob(html, "text/html", "results.html").getAs("application/pdf").setName(filename);
@@ -3019,7 +3019,7 @@ function exportEventDayFormsPDF(token, activityName) {
   <div class="doc-header">
     <div>
       <div class="doc-title">ใบลงทะเบียนหน้าห้องแข่งขัน & ใบบันทึกคะแนนกรรมการ</div>
-      <div class="doc-sub">Open House Satit VRU 2027 • ${escapeHtml_(activityName && activityName !== "ALL" ? activityName : "ทุกรายการแข่งขัน")}</div>
+      <div class="doc-sub">Open House Satit VRU 2026 • ${escapeHtml_(activityName && activityName !== "ALL" ? activityName : "ทุกรายการแข่งขัน")}</div>
     </div>
     <div style="text-align:right;font-size:10px;color:#475569;">พิมพ์เมื่อ: ${escapeHtml_(printedAt)}</div>
   </div>
@@ -3028,7 +3028,7 @@ function exportEventDayFormsPDF(token, activityName) {
 </html>`;
 
   const dateTag = Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyyMMdd_HHmm");
-  const filename = `OpenHouse2027_EventForms_${dateTag}.pdf`;
+  const filename = `OpenHouse2026_EventForms_${dateTag}.pdf`;
   try {
     const pdfBlob = Utilities.newBlob(html, "text/html", "event_forms.html").getAs("application/pdf").setName(filename);
     return { success: true, filename: filename, base64: Utilities.base64Encode(pdfBlob.getBytes()), count: list.length };

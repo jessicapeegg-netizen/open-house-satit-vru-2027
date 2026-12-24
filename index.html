@@ -325,6 +325,10 @@
       background: linear-gradient(135deg, #059669 0%, #0ea5e9 100%);
       box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.42);
     }
+    .hero-poster-btn.btn-rules-book {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      box-shadow: 0 10px 24px -6px rgba(217, 119, 6, 0.42);
+    }
     .hero-poster-btn:hover {
       transform: translateY(-3px) scale(1.02);
       filter: brightness(1.06);
@@ -1397,6 +1401,14 @@
       <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
     </button>
 
+    <button type="button" id="drawerBtnRulesBook" class="drawer-item" onclick="closeNavDrawer();openRulesBookDocument()">
+      <span class="drawer-item-left">
+        <span class="drawer-ico" style="background:#fffbeb;color:#d97706;"><i class="fas fa-book-open"></i></span>
+        <span><span id="drawerRulesTitle">เล่มเกณฑ์การแข่งขัน</span><span id="drawerRulesSub" class="drawer-sub">ดาวน์โหลดไฟล์ PDF เกณฑ์การแข่งขันครบทุกรายการ</span></span>
+      </span>
+      <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
+    </button>
+
     <a href="#" class="drawer-item" onclick="closeNavDrawer();navigateToPage('locations', event)">
       <span class="drawer-item-left">
         <span class="drawer-ico" style="background:#fffbeb;color:#d97706;"><i class="fas fa-map-marked-alt"></i></span>
@@ -1470,6 +1482,10 @@
       <button type="button" id="heroBtnInvitation" class="hero-poster-btn btn-invitation" onclick="openInvitationDocument()">
         <span class="btn-ico"><i class="fas fa-file-lines"></i></span>
         <span id="heroBtnInvitationLabel">หนังสือเชิญฯ</span>
+      </button>
+      <button type="button" id="heroBtnRulesBook" class="hero-poster-btn btn-rules-book" onclick="openRulesBookDocument()">
+        <span class="btn-ico"><i class="fas fa-book-open"></i></span>
+        <span id="heroBtnRulesBookLabel">เล่มเกณฑ์การแข่งขัน</span>
       </button>
     </div>
   </section>
@@ -1870,11 +1886,22 @@
           หลังเสร็จสิ้นการแข่งขัน สามารถเข้าเมนูมุมขวาบน เลือก <strong>"ประกาศผลการแข่งขัน"</strong> และ <strong>"ดาวน์โหลดเกียรติบัตรออนไลน์"</strong> เพื่อค้นหาชื่อและดาวน์โหลดเกียรติบัตรได้เลยครับ
         </div>
       </div>
-    </div>
-    <div class="qa-panel-footer">
-      <a href="https://line.me/ti/g2/0nQhnXNkQ_LfClwkzGL4Oqxi5tkNH8A2N77aQA" target="_blank" rel="noopener noreferrer" class="qa-line-btn">
-        <i class="fab fa-line" style="font-size:1.15rem;"></i> สอบถามเพิ่มเติมผ่าน LINE OpenChat
-      </a>
+      <div class="qa-item">
+        <button type="button" class="qa-q" onclick="toggleQaItem(this)">
+          <span>7. ติดต่อสอบถามผู้ประสานงานแต่ละกลุ่มสาระได้ที่ใด?</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="qa-a" style="line-height:1.75;">
+          • <strong>ภาษาไทย:</strong> ครูปวีณ์นุช โทร. 065-929-5253<br/>
+          • <strong>คณิตศาสตร์ (A-Math):</strong> ครูอนุตรา 093-163-2893 / ครูแพรวพรรณ 084-886-0479 / ครูธัญญารัตน์ 085-426-8826<br/>
+          • <strong>วิทยาศาสตร์:</strong> ครูกัณป์ธิภัศ โทร. 095-006-1515<br/>
+          • <strong>AI Gen Idea:</strong> ครูพี 063-516-7693 / ครูต่าย 095-813-1114 / ครูอังเปา 063-595-5859<br/>
+          • <strong>สังคมศึกษาฯ (มารยาทไทย):</strong> ครูนฤมล โทร. 063-396-8222<br/>
+          • <strong>ภาษาต่างประเทศ (Spelling Bee):</strong> ครูนวลักษณ์ โทร. 081-0000-270<br/>
+          • <strong>วงดนตรีสตริง:</strong> ครูยุวรัตน์ โทร. 065-554-5199<br/>
+          • <strong>วาดเส้น (DRAWING):</strong> ครูชญานิน 081-540-5028 / ครูเขมชาติ 087-496-9793
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -3346,8 +3373,32 @@ var POSTER_MAP = {
     local: '',
     alt: 'หนังสือเชิญเข้าร่วมงานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
     filename: 'หนังสือเชิญ-GlowUp-SatitVRU-2026.jpg'
+  },
+  rulesBook: {
+    enabled: true,
+    label: 'เล่มเกณฑ์การแข่งขัน',
+    remote: 'https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/competition-rules-2026.pdf',
+    local: 'competition-rules-2026.pdf',
+    alt: 'เล่มเกณฑ์การแข่งขันทางวิชาการ งานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
+    filename: 'เล่มเกณฑ์การแข่งขัน-GlowUp-SatitVRU-2026.pdf'
   }
 };
+
+function openRulesBookDocument() {
+  var item = POSTER_MAP.rulesBook || {};
+  var url = safeExternalUrl(item.remote || '') || item.local || '';
+  if (!url) {
+    Swal.fire({
+      icon: 'info',
+      title: item.label || 'เล่มเกณฑ์การแข่งขัน',
+      text: 'อยู่ระหว่างอัปเดตเล่มเกณฑ์การแข่งขัน กรุณาตรวจสอบอีกครั้งในภายหลัง',
+      confirmButtonText: 'รับทราบ',
+      confirmButtonColor: '#d97706'
+    });
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
 
 function openInvitationDocument() {
   var item = POSTER_MAP.invitation || {};
@@ -3397,6 +3448,7 @@ function applyPortalPostersConfig(cfg) {
   var c = cfg.competitions || {};
   var s = cfg.schedule || {};
   var inv = cfg.invitation || {};
+  var rb = cfg.rulesBook || {};
 
   POSTER_MAP.competitions.enabled = c.enabled !== false;
   if (c.label) POSTER_MAP.competitions.label = c.label;
@@ -3410,12 +3462,18 @@ function applyPortalPostersConfig(cfg) {
   if (inv.label) POSTER_MAP.invitation.label = inv.label;
   POSTER_MAP.invitation.remote = String(inv.imageUrl || '').trim();
 
+  POSTER_MAP.rulesBook.enabled = rb.enabled !== false;
+  if (rb.label) POSTER_MAP.rulesBook.label = rb.label;
+  if (rb.imageUrl) POSTER_MAP.rulesBook.remote = String(rb.imageUrl).trim();
+
   var btnC = document.getElementById('heroBtnCompetitions');
   var lblC = document.getElementById('heroBtnCompetitionsLabel');
   var btnS = document.getElementById('heroBtnSchedule');
   var lblS = document.getElementById('heroBtnScheduleLabel');
   var btnI = document.getElementById('heroBtnInvitation');
   var lblI = document.getElementById('heroBtnInvitationLabel');
+  var btnR = document.getElementById('heroBtnRulesBook');
+  var lblR = document.getElementById('heroBtnRulesBookLabel');
   var wrap = document.getElementById('heroPosterActions');
   var drwC = document.getElementById('drawerBtnCompetitions');
   var drwCT = document.getElementById('drawerCompTitle');
@@ -3426,6 +3484,9 @@ function applyPortalPostersConfig(cfg) {
   var drwI = document.getElementById('drawerBtnInvitation');
   var drwIT = document.getElementById('drawerInvTitle');
   var drwIS = document.getElementById('drawerInvSub');
+  var drwR = document.getElementById('drawerBtnRulesBook');
+  var drwRT = document.getElementById('drawerRulesTitle');
+  var drwRS = document.getElementById('drawerRulesSub');
   var tabC = document.getElementById('posterTabCompetitions');
   var tabS = document.getElementById('posterTabSchedule');
   var hintEl = document.getElementById('posterModalHintText');
@@ -3436,7 +3497,9 @@ function applyPortalPostersConfig(cfg) {
   if (lblS) lblS.textContent = POSTER_MAP.schedule.label;
   if (btnI) btnI.style.display = POSTER_MAP.invitation.enabled ? '' : 'none';
   if (lblI) lblI.textContent = POSTER_MAP.invitation.label;
-  if (wrap) wrap.style.display = (POSTER_MAP.competitions.enabled || POSTER_MAP.schedule.enabled || POSTER_MAP.invitation.enabled) ? '' : 'none';
+  if (btnR) btnR.style.display = POSTER_MAP.rulesBook.enabled ? '' : 'none';
+  if (lblR) lblR.textContent = POSTER_MAP.rulesBook.label;
+  if (wrap) wrap.style.display = (POSTER_MAP.competitions.enabled || POSTER_MAP.schedule.enabled || POSTER_MAP.invitation.enabled || POSTER_MAP.rulesBook.enabled) ? '' : 'none';
 
   if (drwC) drwC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';
   if (drwCT) drwCT.textContent = POSTER_MAP.competitions.label;
@@ -3449,6 +3512,10 @@ function applyPortalPostersConfig(cfg) {
   if (drwI) drwI.style.display = POSTER_MAP.invitation.enabled ? '' : 'none';
   if (drwIT) drwIT.textContent = POSTER_MAP.invitation.label;
   if (drwIS && inv.drawerSub) drwIS.textContent = inv.drawerSub;
+
+  if (drwR) drwR.style.display = POSTER_MAP.rulesBook.enabled ? '' : 'none';
+  if (drwRT) drwRT.textContent = POSTER_MAP.rulesBook.label;
+  if (drwRS && rb.drawerSub) drwRS.textContent = rb.drawerSub;
 
   if (tabC) {
     tabC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';

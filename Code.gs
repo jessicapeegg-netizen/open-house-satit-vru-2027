@@ -1318,6 +1318,12 @@ function getDefaultPortalPosters_() {
       drawerSub: "ดาวน์โหลดหนังสือเชิญเข้าร่วมการแข่งขัน",
       imageUrl: ""
     },
+    rulesBook: {
+      enabled: true,
+      label: "เล่มเกณฑ์การแข่งขัน",
+      drawerSub: "ดาวน์โหลดไฟล์ PDF เกณฑ์การแข่งขันครบทุกรายการ",
+      imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/competition-rules-2026.pdf"
+    },
     hint: "วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)"
   };
 }
@@ -1346,6 +1352,12 @@ function getPortalPosters() {
         label: (saved.invitation && String(saved.invitation.label || "").trim()) || defaults.invitation.label,
         drawerSub: (saved.invitation && String(saved.invitation.drawerSub || "").trim()) || defaults.invitation.drawerSub,
         imageUrl: (saved.invitation && saved.invitation.imageUrl !== undefined) ? String(saved.invitation.imageUrl || "").trim() : defaults.invitation.imageUrl
+      },
+      rulesBook: {
+        enabled: saved.rulesBook && typeof saved.rulesBook.enabled === "boolean" ? saved.rulesBook.enabled : defaults.rulesBook.enabled,
+        label: (saved.rulesBook && String(saved.rulesBook.label || "").trim()) || defaults.rulesBook.label,
+        drawerSub: (saved.rulesBook && String(saved.rulesBook.drawerSub || "").trim()) || defaults.rulesBook.drawerSub,
+        imageUrl: (saved.rulesBook && String(saved.rulesBook.imageUrl || "").trim()) || defaults.rulesBook.imageUrl
       },
       hint: (saved.hint !== undefined && saved.hint !== null) ? String(saved.hint).trim() : defaults.hint
     };
@@ -1377,6 +1389,12 @@ function savePortalPosters(token, payload) {
       drawerSub: (p.invitation && String(p.invitation.drawerSub || "").trim()) || defaults.invitation.drawerSub,
       imageUrl: (p.invitation && p.invitation.imageUrl !== undefined) ? String(p.invitation.imageUrl || "").trim() : ""
     },
+    rulesBook: {
+      enabled: p.rulesBook && typeof p.rulesBook.enabled === "boolean" ? p.rulesBook.enabled : true,
+      label: (p.rulesBook && String(p.rulesBook.label || "").trim()) || defaults.rulesBook.label,
+      drawerSub: (p.rulesBook && String(p.rulesBook.drawerSub || "").trim()) || defaults.rulesBook.drawerSub,
+      imageUrl: (p.rulesBook && String(p.rulesBook.imageUrl || "").trim()) || defaults.rulesBook.imageUrl
+    },
     hint: (p.hint !== undefined && p.hint !== null) ? String(p.hint).trim() : defaults.hint
   };
   PropertiesService.getScriptProperties().setProperty("PORTAL_POSTERS_CONFIG", JSON.stringify(next));
@@ -1385,7 +1403,7 @@ function savePortalPosters(token, payload) {
 
 function uploadPortalPosterImage(token, slotKey, base64DataUrl, fileName) {
   requireSystemAdmin_(token);
-  const safeSlot = (slotKey === "schedule") ? "schedule" : (slotKey === "invitation" ? "invitation" : "competitions");
+  const safeSlot = (slotKey === "schedule") ? "schedule" : (slotKey === "invitation" ? "invitation" : (slotKey === "rulesBook" ? "rulesBook" : "competitions"));
   const rawStr = String(base64DataUrl || "");
   const isPdf = /^data:application\/pdf/i.test(rawStr) || /\.pdf$/i.test(String(fileName || ""));
 

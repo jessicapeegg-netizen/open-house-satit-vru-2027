@@ -978,6 +978,47 @@ function sendBulkConfirmationEmails(token, options) {
   };
 }
 
+function findCoordinatorsForActivity_(actName) {
+  const n = String(actName || "").toLowerCase();
+  if (!n) return [];
+  if (n.includes("กาพย์") || n.includes("กลอน") || n.includes("คำประพันธ์") || n.includes("ภาษาไทย")) {
+    return [{ name: "ครูปวีณ์นุช พิบูลรังสรรค์", phone: "065-929-5253" }];
+  }
+  if (n.includes("a-math") || n.includes("เอแม็ท") || n.includes("สมการ") || n.includes("คณิต")) {
+    return [
+      { name: "ครูอนุตรา กลิ่นขจร", phone: "093-163-2893" },
+      { name: "ครูแพรวพรรณ ภาสกุล", phone: "084-886-0479" },
+      { name: "ครูธัญญารัตน์ น้ำใจดี", phone: "085-426-8826" }
+    ];
+  }
+  if (n.includes("ai gen") || n.includes("ai young") || n.includes("ai future") || n.includes("ปัญญาประดิษฐ์")) {
+    return [
+      { name: "ครูภัคนันท์ วิเศษนคร (ครูพี)", phone: "063-516-7693" },
+      { name: "ครูจักรพงศ์ จั่นอุไร (ครูต่าย)", phone: "095-813-1114" },
+      { name: "ครูธนกฤต บุญเรือง (ครูอังเปา)", phone: "063-595-5859" }
+    ];
+  }
+  if (n.includes("วิทยาศาสตร์") || n.includes("วิทย์")) {
+    return [{ name: "ครูกัณป์ธิภัศ เขียวยันต์", phone: "095-006-1515" }];
+  }
+  if (n.includes("มารยาท") || n.includes("สังคม")) {
+    return [{ name: "ครูนฤมล การชัยศรี", phone: "063-396-8222" }];
+  }
+  if (n.includes("spelling") || n.includes("สะกดคำ") || n.includes("ภาษาอังกฤษ") || n.includes("ต่างประเทศ")) {
+    return [{ name: "ครูนวลักษณ์ สายสุทธิรักษ์", phone: "081-000-0270" }];
+  }
+  if (n.includes("ดนตรีสตริง") || n.includes("วงดนตรี")) {
+    return [{ name: "ครูยุวรัตน์ นักทำนา", phone: "065-554-5199" }];
+  }
+  if (n.includes("วาดเส้น") || n.includes("drawing")) {
+    return [
+      { name: "ครูชญานิน ยูไนดี", phone: "081-540-5028" },
+      { name: "ครูเขมชาติ รัตน์ปิยะภาภรณ์", phone: "087-496-9793" }
+    ];
+  }
+  return [];
+}
+
 function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
   const isPending = emailType === "pending";
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1019,6 +1060,11 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
   const settings = getEmailSettings(null);
   const webUrl = getWebAppUrl();
   const matchedLocation = findLocationForActivity_(actName);
+  const matchedCoordinators = findCoordinatorsForActivity_(actName);
+  const coordinatorsHtml = matchedCoordinators.map(c => {
+    const telHref = String(c.phone || "").replace(/[^0-9+]/g, "");
+    return `${escapeHtml_(c.name)} — <a href="tel:${telHref}" style="color:#059669;font-weight:bold;text-decoration:none;">โทร. ${escapeHtml_(c.phone)}</a>`;
+  }).join("<br>");
   const subject = isPending
     ? `[อยู่ระหว่างตรวจสอบการสมัคร] Open House Satit VRU 2026 - ${actName}`
     : `${settings.subjectPrefix} - ${actName}`;
@@ -1063,8 +1109,9 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
           ${level ? `<tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">ระดับชั้น:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safe.level}</td></tr>` : ''}
           ${team ? `<tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">ชื่อทีม:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safe.team}</td></tr>` : ''}
           <tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; vertical-align: top;">ผู้เข้าแข่งขัน:</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${safe.students.length ? safe.students.map((s, idx) => `${idx + 1}. ${s}`).join('<br>') : '-'}</td></tr>
-          <tr><td style="padding: 10px; ${safe.locationBuilding ? 'border-bottom: 1px solid #e2e8f0;' : ''} font-weight: bold; vertical-align: top;">ครูผู้ควบคุมทีม:</td><td style="padding: 10px; ${safe.locationBuilding ? 'border-bottom: 1px solid #e2e8f0;' : ''}">${safe.advisors.length ? safe.advisors.join('<br>') : '-'}</td></tr>
-          ${safe.locationBuilding ? `<tr><td style="padding: 10px; font-weight: bold; vertical-align: top;">สถานที่ / อาคารแข่งขัน:</td><td style="padding: 10px;"><strong>${safe.locationBuilding}</strong>${safe.locationRoom ? ` (${safe.locationRoom})` : ''}${safe.locationNote ? `<br><span style="color:#475569;font-size:13px;">${safe.locationNote}</span>` : ''}${safe.locationMapUrl ? `<br><a href="${safe.locationMapUrl}" style="color:#2563eb;text-decoration:underline;font-size:13px;">เปิดแผนที่ Google Maps</a>` : ''}</td></tr>` : ''}
+          <tr><td style="padding: 10px; ${(safe.locationBuilding || coordinatorsHtml) ? 'border-bottom: 1px solid #e2e8f0;' : ''} font-weight: bold; vertical-align: top;">ครูผู้ควบคุมทีม:</td><td style="padding: 10px; ${(safe.locationBuilding || coordinatorsHtml) ? 'border-bottom: 1px solid #e2e8f0;' : ''}">${safe.advisors.length ? safe.advisors.join('<br>') : '-'}</td></tr>
+          ${safe.locationBuilding ? `<tr><td style="padding: 10px; ${coordinatorsHtml ? 'border-bottom: 1px solid #e2e8f0;' : ''} font-weight: bold; vertical-align: top;">สถานที่ / อาคารแข่งขัน:</td><td style="padding: 10px; ${coordinatorsHtml ? 'border-bottom: 1px solid #e2e8f0;' : ''}"><strong>${safe.locationBuilding}</strong>${safe.locationRoom ? ` (${safe.locationRoom})` : ''}${safe.locationNote ? `<br><span style="color:#475569;font-size:13px;">${safe.locationNote}</span>` : ''}${safe.locationMapUrl ? `<br><a href="${safe.locationMapUrl}" style="color:#2563eb;text-decoration:underline;font-size:13px;">เปิดแผนที่ Google Maps</a>` : ''}</td></tr>` : ''}
+          ${coordinatorsHtml ? `<tr><td style="padding: 10px; font-weight: bold; vertical-align: top;">ติดต่อผู้ประสานงานรายการนี้:</td><td style="padding: 10px; line-height: 1.7;">${coordinatorsHtml}</td></tr>` : ''}
         </table>
         ${safe.extraNote ? `<p style="background: #eff6ff; padding: 12px; border-left: 4px solid #2563eb; border-radius: 4px;">${safe.extraNote}</p>` : ''}
         <div style="text-align: center; margin-top: 24px;">

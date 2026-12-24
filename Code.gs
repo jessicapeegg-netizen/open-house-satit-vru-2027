@@ -835,11 +835,12 @@ function getEmailSettings(token) {
   const hasTrigger = triggers.some(t => t.getHandlerFunction() === 'onFormSubmitHandler');
 
   const savedPrefix = props.getProperty('EMAIL_SUBJECT_PREFIX') || '[ยืนยันการสมัคร] Open House Satit VRU 2026';
+  const savedExtra = props.getProperty('EMAIL_EXTRA_NOTE') || 'กรุณาตรวจสอบรายละเอียดการแข่งขันและสถานที่แข่งขันได้ที่หน้าเว็บไซต์หลัก';
   return {
     autoEnabled: props.getProperty('AUTO_EMAIL_ENABLED') !== 'false',
     subjectPrefix: savedPrefix.replace(/Open House Satit VRU 2027/g, 'Open House Satit VRU 2026'),
-    extraNote: props.getProperty('EMAIL_EXTRA_NOTE') || 'กรุณาเข้าร่วมกลุ่ม LINE OpenChat เพื่อติดตามข่าวสารและประกาศห้องแข่งขัน',
-    openChatUrl: props.getProperty('EMAIL_OPENCHAT_URL') || 'https://line.me/ti/g2/0nQhnXNkQ_LfClwkzGL4Oqxi5tkNH8A2N77aQA',
+    extraNote: savedExtra.includes('LINE OpenChat') ? 'กรุณาตรวจสอบรายละเอียดการแข่งขันและสถานที่แข่งขันได้ที่หน้าเว็บไซต์หลัก' : savedExtra,
+    openChatUrl: '',
     triggerInstalled: hasTrigger
   };
 }
@@ -851,7 +852,7 @@ function saveEmailSettings(token, settings) {
     'AUTO_EMAIL_ENABLED': settings.autoEnabled ? 'true' : 'false',
     'EMAIL_SUBJECT_PREFIX': settings.subjectPrefix || '[ยืนยันการสมัคร] Open House Satit VRU 2026',
     'EMAIL_EXTRA_NOTE': settings.extraNote || '',
-    'EMAIL_OPENCHAT_URL': settings.openChatUrl || ''
+    'EMAIL_OPENCHAT_URL': ''
   });
   return { success: true };
 }
@@ -1067,7 +1068,6 @@ function sendConfirmationEmailForRow(sheetName, rowIndex, emailType) {
         </table>
         ${safe.extraNote ? `<p style="background: #eff6ff; padding: 12px; border-left: 4px solid #2563eb; border-radius: 4px;">${safe.extraNote}</p>` : ''}
         <div style="text-align: center; margin-top: 24px;">
-          ${safe.openChatUrl ? `<a href="${safe.openChatUrl}" style="display: inline-block; background: #06c755; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin: 4px;">เข้ากลุ่ม LINE OpenChat</a>` : ''}
           ${safe.webUrl ? `<a href="${safe.webUrl}?page=locations" style="display: inline-block; background: #0f766e; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin: 4px;">ดูสถานที่/อาคารแข่งขัน</a>` : ''}
           ${safe.webUrl ? `<a href="${safe.webUrl}" style="display: inline-block; background: #1e3a8a; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; margin: 4px;">ตรวจสอบสถานะหน้าเว็บ</a>` : ''}
         </div>

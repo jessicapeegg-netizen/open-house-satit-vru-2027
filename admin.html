@@ -936,13 +936,34 @@
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">วัน–เวลาเริ่มเปิดรับสมัคร <span class="text-slate-400 font-normal">(เว้นว่างได้ = เปิดทันที)</span></label>
-                <input type="datetime-local" id="regSysOpenAt" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-play text-emerald-600 mr-1"></i>วัน / เดือน / ปี (พ.ศ.) / เวลา เริ่มเปิดรับสมัคร</label>
+                  <button type="button" onclick="clearThaiDateTimePicker('open')" class="text-[11px] text-slate-400 hover:text-rose-600 font-semibold">ล้างค่า (เปิดทันที)</button>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  <select id="regOpenDay" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regOpenMonth" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regOpenYear" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regOpenHour" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regOpenMin" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                </div>
+                <input type="hidden" id="regSysOpenAt" />
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">วัน–เวลาปิดรับสมัครอัตโนมัติ <span class="text-slate-400 font-normal">(เว้นว่างได้ = ไม่จำกัดเวลา)</span></label>
-                <input type="datetime-local" id="regSysCloseAt" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-stop text-rose-600 mr-1"></i>วัน / เดือน / ปี (พ.ศ.) / เวลา ปิดรับสมัครอัตโนมัติ</label>
+                  <button type="button" onclick="clearThaiDateTimePicker('close')" class="text-[11px] text-slate-400 hover:text-rose-600 font-semibold">ล้างค่า (ไม่จำกัด)</button>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  <select id="regCloseDay" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regCloseMonth" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regCloseYear" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regCloseHour" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                  <select id="regCloseMin" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+                </div>
+                <input type="hidden" id="regSysCloseAt" />
               </div>
             </div>
             <div id="regSysScheduleSummary" class="text-xs text-slate-500"></div>
@@ -1162,11 +1183,6 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้ออีเมล (Subject Prefix)</label>
             <input type="text" id="emailSubjectPrefix" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ LINE OpenChat ในอีเมล</label>
-            <input type="text" id="emailOpenChatUrl" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
 
           <div>
@@ -2800,10 +2816,92 @@
     // --- SETTINGS & USERS ---
     let currentRegSystemEnabled = true;
 
+    let thaiDatePickersReady = false;
+    function initThaiDateTimePickers() {
+      if (thaiDatePickersReady) return;
+      const months = [
+        { v: "", t: "เดือน" },
+        { v: "01", t: "ม.ค." }, { v: "02", t: "ก.พ." }, { v: "03", t: "มี.ค." },
+        { v: "04", t: "เม.ย." }, { v: "05", t: "พ.ค." }, { v: "06", t: "มิ.ย." },
+        { v: "07", t: "ก.ค." }, { v: "08", t: "ส.ค." }, { v: "09", t: "ก.ย." },
+        { v: "10", t: "ต.ค." }, { v: "11", t: "พ.ย." }, { v: "12", t: "ธ.ค." }
+      ];
+      ["Open", "Close"].forEach(prefix => {
+        const dEl = document.getElementById("reg" + prefix + "Day");
+        const mEl = document.getElementById("reg" + prefix + "Month");
+        const yEl = document.getElementById("reg" + prefix + "Year");
+        const hEl = document.getElementById("reg" + prefix + "Hour");
+        const minEl = document.getElementById("reg" + prefix + "Min");
+        if (!dEl || !mEl || !yEl || !hEl || !minEl) return;
+
+        dEl.innerHTML = '<option value="">วัน</option>' + Array.from({ length: 31 }, (_, i) => {
+          const val = String(i + 1).padStart(2, "0");
+          return `<option value="${val}">${i + 1}</option>`;
+        }).join("");
+
+        mEl.innerHTML = months.map(m => `<option value="${m.v}">${m.t}</option>`).join("");
+
+        yEl.innerHTML = '<option value="">ปี พ.ศ.</option>' + [2025, 2026, 2027, 2028].map(y =>
+          `<option value="${y}">พ.ศ. ${y + 543}</option>`
+        ).join("");
+
+        hEl.innerHTML = '<option value="">ชม.</option>' + Array.from({ length: 24 }, (_, i) => {
+          const val = String(i).padStart(2, "0");
+          return `<option value="${val}">${val} น.</option>`;
+        }).join("");
+
+        minEl.innerHTML = '<option value="">นาที</option>' + Array.from({ length: 12 }, (_, i) => {
+          const val = String(i * 5).padStart(2, "0");
+          return `<option value="${val}">${val} น.</option>`;
+        }).join("");
+      });
+      thaiDatePickersReady = true;
+    }
+
+    function setThaiDateTimePicker(kind, isoLocal) {
+      initThaiDateTimePickers();
+      const prefix = kind === "close" ? "Close" : "Open";
+      const hidden = document.getElementById(kind === "close" ? "regSysCloseAt" : "regSysOpenAt");
+      const s = String(isoLocal || "").trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      if (!m) {
+        setVal("reg" + prefix + "Day", "");
+        setVal("reg" + prefix + "Month", "");
+        setVal("reg" + prefix + "Year", "");
+        setVal("reg" + prefix + "Hour", "");
+        setVal("reg" + prefix + "Min", "");
+        if (hidden) hidden.value = "";
+        return;
+      }
+      setVal("reg" + prefix + "Year", m[1]);
+      setVal("reg" + prefix + "Month", m[2]);
+      setVal("reg" + prefix + "Day", m[3]);
+      setVal("reg" + prefix + "Hour", m[4]);
+      const minNum = Math.floor(Number(m[5]) / 5) * 5;
+      setVal("reg" + prefix + "Min", String(minNum).padStart(2, "0"));
+      if (hidden) hidden.value = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${String(minNum).padStart(2, "0")}`;
+    }
+
+    function clearThaiDateTimePicker(kind) {
+      setThaiDateTimePicker(kind, "");
+    }
+
+    function readThaiDateTimePicker(kind) {
+      const prefix = kind === "close" ? "Close" : "Open";
+      const d = document.getElementById("reg" + prefix + "Day")?.value || "";
+      const m = document.getElementById("reg" + prefix + "Month")?.value || "";
+      const y = document.getElementById("reg" + prefix + "Year")?.value || "";
+      const h = document.getElementById("reg" + prefix + "Hour")?.value || "00";
+      const min = document.getElementById("reg" + prefix + "Min")?.value || "00";
+      if (!d || !m || !y) return "";
+      return `${y}-${m}-${d}T${h || "00"}:${min || "00"}`;
+    }
+
     function applyDefaultCloseDeadlinePreset() {
       const el = id => document.getElementById(id);
       if (el("regSysScheduleEnabled")) el("regSysScheduleEnabled").checked = true;
-      if (el("regSysCloseAt")) el("regSysCloseAt").value = "2027-01-18T15:00";
+      setThaiDateTimePicker("close", "2027-01-18T15:00");
       if (el("regSysClosedMessage") && !el("regSysClosedMessage").value.trim()) {
         el("regSysClosedMessage").value = "ปิดรับสมัครออนไลน์แล้ว (หมดเขตรับสมัครวันที่ 18 มกราคม 2570 เวลา 15.00 น.)";
       }
@@ -2812,11 +2910,12 @@
 
     function applyRegSystemAdminForm(cfg) {
       if (!cfg) return;
+      initThaiDateTimePickers();
       currentRegSystemEnabled = cfg.enabled !== false;
       const el = id => document.getElementById(id);
       if (el("regSysScheduleEnabled")) el("regSysScheduleEnabled").checked = !!cfg.scheduleEnabled;
-      if (el("regSysOpenAt")) el("regSysOpenAt").value = cfg.openAt || "";
-      if (el("regSysCloseAt")) el("regSysCloseAt").value = cfg.closeAt || "";
+      setThaiDateTimePicker("open", cfg.openAt || "");
+      setThaiDateTimePicker("close", cfg.closeAt || "");
       if (el("regSysOpenLabel")) el("regSysOpenLabel").value = cfg.openLabel || "เปิดรับสมัครออนไลน์แล้ว";
       if (el("regSysClosedLabel")) el("regSysClosedLabel").value = cfg.closedLabel || "ปิดระบบรับสมัครแล้ว";
       if (el("regSysClosedMessage")) el("regSysClosedMessage").value = cfg.closedMessage || "ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว";
@@ -2895,8 +2994,8 @@
       const payload = {
         enabled: !!enabledFlag,
         scheduleEnabled: !!document.getElementById("regSysScheduleEnabled")?.checked,
-        openAt: (document.getElementById("regSysOpenAt")?.value || "").trim(),
-        closeAt: (document.getElementById("regSysCloseAt")?.value || "").trim(),
+        openAt: readThaiDateTimePicker("open"),
+        closeAt: readThaiDateTimePicker("close"),
         openLabel: (document.getElementById("regSysOpenLabel")?.value || "").trim(),
         closedLabel: (document.getElementById("regSysClosedLabel")?.value || "").trim(),
         closedMessage: (document.getElementById("regSysClosedMessage")?.value || "").trim()
@@ -3133,6 +3232,7 @@
     }
 
     function loadSettingsTab() {
+      initThaiDateTimePickers();
       google.script.run
         .withSuccessHandler(cfg => applyRegSystemAdminForm(cfg))
         .getRegistrationSystemConfig();
@@ -3145,7 +3245,6 @@
         .withSuccessHandler(s => {
           document.getElementById("emailAutoEnabled").checked = s.autoEnabled;
           document.getElementById("emailSubjectPrefix").value = s.subjectPrefix;
-          document.getElementById("emailOpenChatUrl").value = s.openChatUrl;
           document.getElementById("emailExtraNote").value = s.extraNote;
           document.getElementById("triggerStatusText").innerHTML = s.triggerInstalled
             ? '<span class="text-emerald-600 font-semibold">✅ ติดตั้ง Trigger แล้ว (ส่งอัตโนมัติเมื่อมีคนกรอกฟอร์ม)</span>'
@@ -3186,7 +3285,7 @@
       const settings = {
         autoEnabled: document.getElementById("emailAutoEnabled").checked,
         subjectPrefix: document.getElementById("emailSubjectPrefix").value.trim(),
-        openChatUrl: document.getElementById("emailOpenChatUrl").value.trim(),
+        openChatUrl: "",
         extraNote: document.getElementById("emailExtraNote").value.trim()
       };
       google.script.run

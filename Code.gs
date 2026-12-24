@@ -158,6 +158,7 @@ const REMOTE_API_ALLOWLIST_ = {
   setActivityStatus: setActivityStatus,
   toggleActivityStatus: toggleActivityStatus,
   saveAdminActivity: saveAdminActivity,
+  deleteAdminActivity: deleteAdminActivity,
   updateRegistrationRow: updateRegistrationRow,
   deleteRegistrationRow: deleteRegistrationRow,
   getOperationsData: getOperationsData,
@@ -2220,6 +2221,18 @@ function saveAdminActivity(token, payload) {
     });
     sheet.appendRow(newRow);
   }
+  clearActivitiesCache();
+  return { success: true };
+}
+
+function deleteAdminActivity(token, rowIndex) {
+  requireSystemAdmin_(token);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_ACTIVITIES);
+  if (!sheet) throw new Error("ไม่พบชีต " + SHEET_ACTIVITIES);
+  const rIdx = Number(rowIndex || 0);
+  if (rIdx < 2 || rIdx > sheet.getLastRow()) throw new Error("ไม่พบแถวรายการแข่งขันที่ต้องการลบ");
+  sheet.deleteRow(rIdx);
   clearActivitiesCache();
   return { success: true };
 }

@@ -33,6 +33,10 @@
       --shadow-lg: 0 8px 32px rgba(15,23,42,0.14);
     }
     html { scroll-behavior: smooth; }
+    :root {
+      --scroll-y: 0;
+      --scroll-p: 0;
+    }
     body {
       font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
       background: #f8fafc;
@@ -42,10 +46,70 @@
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
+      position: relative;
     }
     .font-outfit { font-family: 'Outfit', 'Prompt', sans-serif; }
     #bgWaveCanvas { display: none; }
-    .site-header, main, .site-footer { position: relative; z-index: 1; }
+    .site-header, main, .site-footer { position: relative; z-index: 2; }
+
+    /* ========= GLOWUP PATTERNED + SCROLL-REACTIVE LIGHT & SHADOW BACKGROUND ========= */
+    .glowup-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 55%, #eef2ff 100%);
+    }
+    .glowup-bg-pattern {
+      position: absolute;
+      inset: -120px;
+      background-image:
+        radial-gradient(rgba(79, 70, 229, 0.13) 1.25px, transparent 1.25px),
+        radial-gradient(rgba(236, 72, 153, 0.08) 1.25px, transparent 1.25px),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.55) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.55) 75%, transparent 75%, transparent);
+      background-size: 28px 28px, 56px 56px, 84px 84px;
+      background-position: 0 0, 14px 14px, 0 0;
+      opacity: 0.72;
+      transform: translate3d(0, calc(var(--scroll-y) * -0.06px), 0);
+      will-change: transform;
+    }
+    .glowup-light-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      will-change: transform, opacity;
+    }
+    .glowup-orb-gold {
+      width: 460px; height: 460px; top: -110px; left: -90px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(249, 115, 22, 0.14) 55%, transparent 75%);
+      transform: translate3d(calc(var(--scroll-p) * 140px), calc(var(--scroll-y) * 0.14px), 0) scale(calc(1 + var(--scroll-p) * 0.15));
+    }
+    .glowup-orb-pink {
+      width: 520px; height: 520px; top: 18%; right: -140px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.26) 0%, rgba(139, 92, 246, 0.18) 55%, transparent 75%);
+      transform: translate3d(calc(var(--scroll-p) * -150px), calc(var(--scroll-y) * -0.18px), 0) scale(calc(1.05 - var(--scroll-p) * 0.1));
+    }
+    .glowup-orb-sky {
+      width: 540px; height: 540px; bottom: -160px; left: 22%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.28) 0%, rgba(79, 70, 229, 0.16) 55%, transparent 75%);
+      transform: translate3d(calc(var(--scroll-p) * 110px), calc(var(--scroll-y) * -0.15px), 0);
+    }
+    .glowup-light-beam {
+      position: absolute;
+      top: -35%; left: -25%;
+      width: 150%; height: 65%;
+      background: linear-gradient(108deg, transparent 28%, rgba(255, 255, 255, 0.72) 48%, rgba(199, 210, 254, 0.26) 54%, transparent 70%);
+      transform: translate3d(calc((var(--scroll-p) - 0.3) * 240px), calc(var(--scroll-y) * 0.12px), 0) rotate(calc(-12deg + var(--scroll-p) * 14deg));
+      mix-blend-mode: screen;
+      will-change: transform;
+    }
+    .glowup-shadow-veil {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 85% 60% at 50% calc(18% + var(--scroll-p) * 58%), transparent 46%, rgba(15, 23, 42, 0.065) 100%);
+    }
 
     @keyframes floatHero {
       0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -1036,6 +1100,14 @@
   </style>
 </head>
 <body>
+<div class="glowup-bg-stage" aria-hidden="true">
+  <div class="glowup-bg-pattern"></div>
+  <div class="glowup-light-orb glowup-orb-gold"></div>
+  <div class="glowup-light-orb glowup-orb-pink"></div>
+  <div class="glowup-light-orb glowup-orb-sky"></div>
+  <div class="glowup-light-beam"></div>
+  <div class="glowup-shadow-veil"></div>
+</div>
 <canvas id="bgWaveCanvas" aria-hidden="true"></canvas>
 
 <!-- ============================================================ GLOWUP STICKY HEADER -->
@@ -2743,6 +2815,26 @@ function closeNavDrawer() {
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closeNavDrawer();
 });
+
+// Smooth scroll-reactive parallax light & shadow background
+(function initScrollLightBackground() {
+  var ticking = false;
+  function updateScrollVars() {
+    ticking = false;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var p = Math.min(1, Math.max(0, y / maxScroll));
+    document.documentElement.style.setProperty('--scroll-y', y.toFixed(1));
+    document.documentElement.style.setProperty('--scroll-p', p.toFixed(4));
+  }
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollVars);
+    }
+  }, { passive: true });
+  updateScrollVars();
+})();
 </script>
 </body>
 </html>

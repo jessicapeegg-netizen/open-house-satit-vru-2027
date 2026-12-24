@@ -1339,10 +1339,14 @@
   <section class="hero-section">
     <div class="hero-emblem-wrap">
       <img src="https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/glowup-logo.png" onerror="this.onerror=null;this.src='glowup-logo.png';" alt="GlowUp SatitVRU 2026" class="hero-emblem animate-float-hero" />
-      <div class="hero-live-pill">
-        <span class="dot-green pulse-dot"></span>
-        <span>เปิดรับสมัครออนไลน์แล้ว</span>
+      <div class="hero-live-pill" id="heroLivePill">
+        <span class="dot-green pulse-dot" id="heroLiveDot"></span>
+        <span id="heroLiveLabel">เปิดรับสมัครออนไลน์แล้ว</span>
       </div>
+    </div>
+    <div id="regClosedNoticeBanner" style="display:none;max-width:720px;margin:0 auto 14px;padding:10px 16px;border-radius:14px;background:#fff1f2;border:1.5px solid #fecdd3;color:#9f1239;font-size:0.84rem;font-weight:600;box-shadow:0 4px 12px rgba(225,29,72,0.08);">
+      <i class="fas fa-circle-exclamation" style="margin-right:6px;"></i>
+      <span id="regClosedNoticeText">ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว</span>
     </div>
     <div class="hero-eyebrow">GLOWUP SATITVRU 2026 • ACADEMIC OPEN HOUSE</div>
     <h1 class="hero-title">เปล่งประกายตัวตน ค้นพบสมรรถนะลูกเจ้าฟ้า</h1>
@@ -1770,6 +1774,40 @@ function isOpenStatus(status) {
 })();
 
 var CACHED_REG_COUNTS = null;
+var REG_SYSTEM_CONFIG = {
+  enabled: true,
+  openLabel: 'เปิดรับสมัครออนไลน์แล้ว',
+  closedLabel: 'ปิดระบบรับสมัครแล้ว',
+  closedMessage: 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว หากมีข้อสงสัยกรุณาติดต่อคณะกรรมการจัดงาน'
+};
+
+function applyRegistrationSystemConfig(cfg) {
+  if (!cfg) return;
+  REG_SYSTEM_CONFIG = {
+    enabled: cfg.enabled !== false,
+    openLabel: cfg.openLabel || 'เปิดรับสมัครออนไลน์แล้ว',
+    closedLabel: cfg.closedLabel || 'ปิดระบบรับสมัครแล้ว',
+    closedMessage: cfg.closedMessage || 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว'
+  };
+  var pill = document.getElementById('heroLivePill');
+  var dot = document.getElementById('heroLiveDot');
+  var lbl = document.getElementById('heroLiveLabel');
+  var banner = document.getElementById('regClosedNoticeBanner');
+  var bannerText = document.getElementById('regClosedNoticeText');
+
+  if (REG_SYSTEM_CONFIG.enabled) {
+    if (pill) { pill.style.background = 'rgba(255,255,255,0.96)'; pill.style.borderColor = '#e2e8f0'; pill.style.color = '#334155'; }
+    if (dot) { dot.style.background = '#10b981'; dot.classList.add('pulse-dot'); }
+    if (lbl) lbl.textContent = REG_SYSTEM_CONFIG.openLabel;
+    if (banner) banner.style.display = 'none';
+  } else {
+    if (pill) { pill.style.background = '#fff1f2'; pill.style.borderColor = '#fda4af'; pill.style.color = '#9f1239'; }
+    if (dot) { dot.style.background = '#e11d48'; dot.classList.remove('pulse-dot'); }
+    if (lbl) lbl.textContent = REG_SYSTEM_CONFIG.closedLabel;
+    if (bannerText) bannerText.textContent = REG_SYSTEM_CONFIG.closedMessage;
+    if (banner) banner.style.display = 'block';
+  }
+}
 
 function applyBootstrapPayload(payload, fromCache) {
   if (!payload) return;
@@ -1787,6 +1825,9 @@ function applyBootstrapPayload(payload, fromCache) {
   if (payload.posters) {
     applyPortalPostersConfig(payload.posters);
   }
+  if (payload.regSystem) {
+    applyRegistrationSystemConfig(payload.regSystem);
+  }
   if (Array.isArray(payload.activities)) {
     allActivities = payload.activities;
     buildCategoryFilters();
@@ -1802,7 +1843,8 @@ function applyBootstrapPayload(payload, fromCache) {
         activities: payload.activities,
         counts: payload.counts || null,
         visits: payload.visits || null,
-        posters: payload.posters || null
+        posters: payload.posters || null,
+        regSystem: payload.regSystem || null
       }));
     } catch (e) {}
   }
@@ -2105,7 +2147,8 @@ function getDeptTheme(cat) {
 
 function buildCard(a, idx) {
   var status = (a['สถานะ'] || '').trim();
-  var isOpen = isOpenStatus(status);
+  var isOpen = REG_SYSTEM_CONFIG.enabled && isOpenStatus(status);
+  var closedBadgeText = !REG_SYSTEM_CONFIG.enabled ? REG_SYSTEM_CONFIG.closedLabel : 'ปิดรับสมัครแล้ว';
   var cat = (a['กลุ่มสาระ'] || 'อื่นๆ').trim();
   var shortCat = cat.replace('กลุ่มสาระการเรียนรู้', '').trim() || cat;
   var level = (a['ระดับชั้น'] || '').trim();
@@ -2118,7 +2161,7 @@ function buildCard(a, idx) {
 
   var actionHtml = isOpen
     ? '<button type="button" class="comp-cta-btn" style="background:' + theme.primary + '" onclick="event.stopPropagation();openRegModalDirect(' + idx + ')">สมัครการแข่งขันนี้ <i class="fas fa-arrow-right"></i></button>'
-    : '<div><span class="comp-closed-badge"><i class="fas fa-circle-xmark"></i> ปิดรับสมัครแล้ว</span><button type="button" class="comp-cta-closed" disabled onclick="event.stopPropagation()"><i class="fas fa-lock"></i> ปิดรับสมัครเรียบร้อยแล้ว</button></div>';
+    : '<div><span class="comp-closed-badge"><i class="fas fa-circle-xmark"></i> ' + escapeHtml(closedBadgeText) + '</span><button type="button" class="comp-cta-closed" disabled onclick="event.stopPropagation()"><i class="fas fa-lock"></i> ' + escapeHtml(closedBadgeText) + '</button></div>';
 
   return '<article class="comp-card" style="border-color:rgba(' + theme.rgb + ',0.32)" onclick="openDetailModal(' + idx + ')">' +
     '<div class="comp-card-corner" style="background:rgba(' + theme.rgb + ',0.09)"></div>' +
@@ -2181,7 +2224,7 @@ function openDetailModal(idx, focusTeams) {
   if (!a) return;
 
   var status = (a['สถานะ'] || '').trim();
-  var isOpen = isOpenStatus(status);
+  var isOpen = REG_SYSTEM_CONFIG.enabled && isOpenStatus(status);
   var cat = (a['กลุ่มสาระ'] || 'อื่นๆ').trim();
   var level = (a['ระดับชั้น'] || '').trim();
   var format = (a['รูปแบบ'] || '').trim();
@@ -2289,6 +2332,10 @@ function openRegModal() {
 function openRegModalDirect(idx) {
   var a = filteredActivities[idx];
   if (!a) return;
+  if (!REG_SYSTEM_CONFIG.enabled) {
+    Swal.fire({ icon: 'info', title: REG_SYSTEM_CONFIG.closedLabel, text: REG_SYSTEM_CONFIG.closedMessage, confirmButtonColor: '#1e3a8a' });
+    return;
+  }
   var status = (a['สถานะ'] || '').trim();
   if (!isOpenStatus(status)) {
     Swal.fire({ icon: 'info', title: 'ปิดรับสมัครแล้ว', text: 'รายการนี้ปิดรับสมัครแล้ว', confirmButtonColor: '#1e3a8a' });
@@ -2299,6 +2346,10 @@ function openRegModalDirect(idx) {
 }
 
 function openRegModalWithActivity(a) {
+  if (!REG_SYSTEM_CONFIG.enabled) {
+    Swal.fire({ icon: 'info', title: REG_SYSTEM_CONFIG.closedLabel, text: REG_SYSTEM_CONFIG.closedMessage, confirmButtonColor: '#1e3a8a' });
+    return;
+  }
   currentRegActivity = a;
   var format = (a['รูปแบบ'] || '').trim().toLowerCase();
 

@@ -138,6 +138,9 @@ const REMOTE_API_ALLOWLIST_ = {
   deleteAdminUser: deleteAdminUser,
   changeOwnPassword: changeOwnPassword,
   getDashboardData: getDashboardData,
+  getRegistrationSystemConfig: getRegistrationSystemConfig,
+  saveRegistrationSystemConfig: saveRegistrationSystemConfig,
+  setAllActivitiesStatus: setAllActivitiesStatus,
   getPortalPosters: getPortalPosters,
   savePortalPosters: savePortalPosters,
   uploadPortalPosterImage: uploadPortalPosterImage,
@@ -280,6 +283,7 @@ function getPortalBootstrap() {
     counts: getActivityRegistrationCounts(true, activities),
     visits: recordVisit(),
     posters: getPortalPosters(),
+    regSystem: getRegistrationSystemConfig(),
     webAppUrl: getWebAppUrl()
   };
 }
@@ -830,9 +834,10 @@ function getEmailSettings(token) {
   const triggers = ScriptApp.getProjectTriggers();
   const hasTrigger = triggers.some(t => t.getHandlerFunction() === 'onFormSubmitHandler');
 
+  const savedPrefix = props.getProperty('EMAIL_SUBJECT_PREFIX') || '[ยืนยันการสมัคร] Open House Satit VRU 2026';
   return {
     autoEnabled: props.getProperty('AUTO_EMAIL_ENABLED') !== 'false',
-    subjectPrefix: props.getProperty('EMAIL_SUBJECT_PREFIX') || '[ยืนยันการสมัคร] Open House Satit VRU 2026',
+    subjectPrefix: savedPrefix.replace(/Open House Satit VRU 2027/g, 'Open House Satit VRU 2026'),
     extraNote: props.getProperty('EMAIL_EXTRA_NOTE') || 'กรุณาเข้าร่วมกลุ่ม LINE OpenChat เพื่อติดตามข่าวสารและประกาศห้องแข่งขัน',
     openChatUrl: props.getProperty('EMAIL_OPENCHAT_URL') || 'https://line.me/ti/g2/0nQhnXNkQ_LfClwkzGL4Oqxi5tkNH8A2N77aQA',
     triggerInstalled: hasTrigger
@@ -1233,6 +1238,64 @@ function removeCertificateLogo(token) {
   requireSystemAdmin_(token);
   setCertConfigValue("LOGO_FILE_ID", "");
   return { success: true };
+}
+
+function getDefaultRegistrationSystemConfig_() {
+  return {
+    enabled: true,
+    openLabel: "เปิดรับสมัครออนไลน์แล้ว",
+    closedLabel: "ปิดระบบรับสมัครแล้ว",
+    closedMessage: "ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว หากมีข้อสงสัยกรุณาติดต่อคณะกรรมการจัดงาน"
+  };
+}
+
+function getRegistrationSystemConfig() {
+  const defaults = getDefaultRegistrationSystemConfig_();
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty("REG_SYSTEM_CONFIG");
+    if (!raw) return defaults;
+    const saved = JSON.parse(raw);
+    return {
+      enabled: typeof saved.enabled === "boolean" ? saved.enabled : defaults.enabled,
+      openLabel: String(saved.openLabel || "").trim() || defaults.openLabel,
+      closedLabel: String(saved.closedLabel || "").trim() || defaults.closedLabel,
+      closedMessage: String(saved.closedMessage || "").trim() || defaults.closedMessage
+    };
+  } catch (e) {
+    return defaults;
+  }
+}
+
+function saveRegistrationSystemConfig(token, payload) {
+  requireSystemAdmin_(token);
+  const defaults = getDefaultRegistrationSystemConfig_();
+  const p = payload || {};
+  const next = {
+    enabled: typeof p.enabled === "boolean" ? p.enabled : true,
+    openLabel: safeCellText_(p.openLabel, 120) || defaults.openLabel,
+    closedLabel: safeCellText_(p.closedLabel, 120) || defaults.closedLabel,
+    closedMessage: safeCellText_(p.closedMessage, 350) || defaults.closedMessage
+  };
+  PropertiesService.getScriptProperties().setProperty("REG_SYSTEM_CONFIG", JSON.stringify(next));
+  return { success: true, config: next };
+}
+
+function setAllActivitiesStatus(token, newStatus) {
+  requireSystemAdmin_(token);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_ACTIVITIES);
+  if (!sheet) throw new Error("ไม่พบชีต " + SHEET_ACTIVITIES);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { success: true, count: 0, status: newStatus };
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0].map(h => String(h || "").trim());
+  const statusCol = findStatusHeader_(headers) + 1;
+  if (statusCol < 1) throw new Error("ไม่พบคอลัมน์ สถานะ");
+  const cleanStatus = isOpenStatus_(newStatus) ? "เปิดรับสมัคร" : "ปิดรับสมัคร";
+  const count = lastRow - 1;
+  const values = Array.from({ length: count }, () => [cleanStatus]);
+  sheet.getRange(2, statusCol, count, 1).setValues(values);
+  clearActivitiesCache();
+  return { success: true, count: count, status: cleanStatus };
 }
 
 function getDefaultPortalPosters_() {
@@ -1735,10 +1798,18 @@ function submitRegistration(payload) {
       return { success: false, message: "เบอร์โทรครูผู้ควบคุมทีมต้องเป็นตัวเลข 9–10 หลัก" };
     }
 
+    const regCfg = getRegistrationSystemConfig();
+    if (!regCfg.enabled) {
+      return { success: false, message: regCfg.closedMessage || "ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว" };
+    }
+
     const activityName = payload.activityId.trim();
-    const activities = getActivities();
+    const activities = getActivities(true);
     const activity = activities.find(a => (a["ชื่อกิจกรรม"] || "").trim() === activityName);
     if (!activity) return { success: false, message: "ไม่พบรายการแข่งขัน: " + activityName };
+    if (!isOpenStatus_(activity["สถานะ"])) {
+      return { success: false, message: "รายการแข่งขันนี้ปิดรับสมัครแล้ว" };
+    }
 
     const activityFormat = String(activity["รูปแบบ"] || "").toLowerCase();
     const memberMatch = activityFormat.match(/([1-6])/);

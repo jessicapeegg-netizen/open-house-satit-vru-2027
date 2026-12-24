@@ -3303,8 +3303,10 @@ function escapeHtml(value) {
 }
 
 function safeExternalUrl(value) {
+  var raw = String(value || '').trim();
+  if (!raw) return '';
   try {
-    var url = new URL(String(value || ''), window.location.href);
+    var url = new URL(raw, window.location.href);
     return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '';
   } catch (e) {
     return '';
@@ -3567,7 +3569,8 @@ function openRulesBookDocument() {
 
 function openInvitationDocument() {
   var item = POSTER_MAP.invitation || {};
-  var url = safeExternalUrl(item.remote || '');
+  var raw = String(item.remote || '').trim();
+  var url = raw ? safeExternalUrl(raw) : '';
   if (!url) {
     Swal.fire({
       icon: 'info',

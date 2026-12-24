@@ -198,13 +198,12 @@
       display: inline-flex; flex-direction: column; align-items: center; margin-bottom: 14px;
     }
     .hero-emblem {
-      width: 132px; height: 132px; object-fit: contain;
-      filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.14));
-      background: #ffffff; border-radius: 50%; padding: 10px;
-      border: 3px solid #fde68a;
+      height: clamp(165px, 24vw, 235px); width: auto; max-width: min(92vw, 380px);
+      object-fit: contain;
+      filter: drop-shadow(0 14px 24px rgba(79, 70, 229, 0.22));
     }
     .hero-live-pill {
-      margin-top: -14px; position: relative; z-index: 2;
+      margin-top: -10px; position: relative; z-index: 2;
       display: inline-flex; align-items: center; gap: 7px;
       background: rgba(255, 255, 255, 0.96); border: 1px solid #e2e8f0;
       padding: 5px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
@@ -1141,7 +1140,7 @@
   <!-- HERO BANNER -->
   <section class="hero-section">
     <div class="hero-emblem-wrap">
-      <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="GlowUp SatitVRU 2026" class="hero-emblem animate-float-hero" />
+      <img src="https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/glowup-logo.png" onerror="this.onerror=null;this.src='glowup-logo.png';" alt="GlowUp SatitVRU 2026" class="hero-emblem animate-float-hero" />
       <div class="hero-live-pill">
         <span class="dot-green pulse-dot"></span>
         <span>เปิดรับสมัครออนไลน์แล้ว</span>

@@ -938,7 +938,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-play text-emerald-600 mr-1"></i>วัน / เดือน / ปี (พ.ศ.) / เวลา เริ่มเปิดรับสมัคร</label>
+                  <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-play text-emerald-600 mr-1"></i>วัน / เดือน / ปี (พ.ศ.) / เวลา 24 ชม. เริ่มเปิดรับสมัคร</label>
                   <button type="button" onclick="clearThaiDateTimePicker('open')" class="text-[11px] text-slate-400 hover:text-rose-600 font-semibold">ล้างค่า (เปิดทันที)</button>
                 </div>
                 <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
@@ -953,7 +953,7 @@
 
               <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-stop text-rose-600 mr-1"></i>วัน / เดือน / ปี (พ.ศ.) / เวลา ปิดรับสมัครอัตโนมัติ</label>
+                  <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-stop text-rose-600 mr-1"></i>วัน / เดือน / ปี (พ.ศ.) / เวลา 24 ชม. ปิดรับสมัครอัตโนมัติ</label>
                   <button type="button" onclick="clearThaiDateTimePicker('close')" class="text-[11px] text-slate-400 hover:text-rose-600 font-semibold">ล้างค่า (ไม่จำกัด)</button>
                 </div>
                 <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
@@ -2845,14 +2845,14 @@
           `<option value="${y}">พ.ศ. ${y + 543}</option>`
         ).join("");
 
-        hEl.innerHTML = '<option value="">ชม.</option>' + Array.from({ length: 24 }, (_, i) => {
+        hEl.innerHTML = '<option value="">ชั่วโมง (00-23)</option>' + Array.from({ length: 24 }, (_, i) => {
           const val = String(i).padStart(2, "0");
           return `<option value="${val}">${val} น.</option>`;
         }).join("");
 
-        minEl.innerHTML = '<option value="">นาที</option>' + Array.from({ length: 12 }, (_, i) => {
-          const val = String(i * 5).padStart(2, "0");
-          return `<option value="${val}">${val} น.</option>`;
+        minEl.innerHTML = '<option value="">นาที (00-59)</option>' + Array.from({ length: 60 }, (_, i) => {
+          const val = String(i).padStart(2, "0");
+          return `<option value="${val}">${val} นาที</option>`;
         }).join("");
       });
       thaiDatePickersReady = true;
@@ -2878,9 +2878,8 @@
       setVal("reg" + prefix + "Month", m[2]);
       setVal("reg" + prefix + "Day", m[3]);
       setVal("reg" + prefix + "Hour", m[4]);
-      const minNum = Math.floor(Number(m[5]) / 5) * 5;
-      setVal("reg" + prefix + "Min", String(minNum).padStart(2, "0"));
-      if (hidden) hidden.value = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${String(minNum).padStart(2, "0")}`;
+      setVal("reg" + prefix + "Min", m[5]);
+      if (hidden) hidden.value = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;
     }
 
     function clearThaiDateTimePicker(kind) {

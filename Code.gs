@@ -1549,6 +1549,12 @@ function getDefaultPortalPosters_() {
       drawerSub: "ดาวน์โหลดไฟล์ PDF เกณฑ์การแข่งขันครบทุกรายการ",
       imageUrl: "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/competition-rules-2026.pdf"
     },
+    gallery: {
+      enabled: true,
+      label: "ภาพกิจกรรม",
+      drawerSub: "ชมและดาวน์โหลดภาพบรรยากาศงาน Open House",
+      imageUrl: ""
+    },
     hint: "วันศุกร์ที่ 22 มกราคม พ.ศ. 2570 (รับสมัครออนไลน์ภายใน 18 ม.ค. 2570 เวลา 15.00 น.)"
   };
 }
@@ -1583,6 +1589,12 @@ function getPortalPosters() {
         label: (saved.rulesBook && String(saved.rulesBook.label || "").trim()) || defaults.rulesBook.label,
         drawerSub: (saved.rulesBook && String(saved.rulesBook.drawerSub || "").trim()) || defaults.rulesBook.drawerSub,
         imageUrl: (saved.rulesBook && String(saved.rulesBook.imageUrl || "").trim()) || defaults.rulesBook.imageUrl
+      },
+      gallery: {
+        enabled: saved.gallery && typeof saved.gallery.enabled === "boolean" ? saved.gallery.enabled : defaults.gallery.enabled,
+        label: (saved.gallery && String(saved.gallery.label || "").trim()) || defaults.gallery.label,
+        drawerSub: (saved.gallery && String(saved.gallery.drawerSub || "").trim()) || defaults.gallery.drawerSub,
+        imageUrl: (saved.gallery && saved.gallery.imageUrl !== undefined) ? String(saved.gallery.imageUrl || "").trim() : defaults.gallery.imageUrl
       },
       hint: (saved.hint !== undefined && saved.hint !== null) ? String(saved.hint).trim() : defaults.hint
     };
@@ -1619,6 +1631,12 @@ function savePortalPosters(token, payload) {
       label: (p.rulesBook && String(p.rulesBook.label || "").trim()) || defaults.rulesBook.label,
       drawerSub: (p.rulesBook && String(p.rulesBook.drawerSub || "").trim()) || defaults.rulesBook.drawerSub,
       imageUrl: (p.rulesBook && String(p.rulesBook.imageUrl || "").trim()) || defaults.rulesBook.imageUrl
+    },
+    gallery: {
+      enabled: p.gallery && typeof p.gallery.enabled === "boolean" ? p.gallery.enabled : true,
+      label: (p.gallery && String(p.gallery.label || "").trim()) || defaults.gallery.label,
+      drawerSub: (p.gallery && String(p.gallery.drawerSub || "").trim()) || defaults.gallery.drawerSub,
+      imageUrl: (p.gallery && p.gallery.imageUrl !== undefined) ? String(p.gallery.imageUrl || "").trim() : ""
     },
     hint: (p.hint !== undefined && p.hint !== null) ? String(p.hint).trim() : defaults.hint
   };

@@ -329,6 +329,10 @@
       background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
       box-shadow: 0 10px 24px -6px rgba(217, 119, 6, 0.42);
     }
+    .hero-poster-btn.btn-gallery {
+      background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
+      box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.42);
+    }
     .hero-poster-btn:hover {
       transform: translateY(-3px) scale(1.02);
       filter: brightness(1.06);
@@ -1443,6 +1447,14 @@
       <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
     </button>
 
+    <button type="button" id="drawerBtnGallery" class="drawer-item" onclick="closeNavDrawer();openGalleryLink()">
+      <span class="drawer-item-left">
+        <span class="drawer-ico" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-camera-retro"></i></span>
+        <span><span id="drawerGalleryTitle">ภาพกิจกรรม</span><span id="drawerGallerySub" class="drawer-sub">ชมและดาวน์โหลดภาพบรรยากาศงาน Open House</span></span>
+      </span>
+      <i class="fas fa-chevron-right" style="font-size:0.75rem;color:#94a3b8;"></i>
+    </button>
+
     <a href="#" class="drawer-item" onclick="closeNavDrawer();navigateToPage('locations', event)">
       <span class="drawer-item-left">
         <span class="drawer-ico" style="background:#fffbeb;color:#d97706;"><i class="fas fa-map-marked-alt"></i></span>
@@ -1520,6 +1532,10 @@
       <button type="button" id="heroBtnRulesBook" class="hero-poster-btn btn-rules-book" onclick="openRulesBookDocument()">
         <span class="btn-ico"><i class="fas fa-book-open"></i></span>
         <span id="heroBtnRulesBookLabel">เล่มเกณฑ์การแข่งขัน</span>
+      </button>
+      <button type="button" id="heroBtnGallery" class="hero-poster-btn btn-gallery" onclick="openGalleryLink()">
+        <span class="btn-ico"><i class="fas fa-camera-retro"></i></span>
+        <span id="heroBtnGalleryLabel">ภาพกิจกรรม</span>
       </button>
     </div>
   </section>
@@ -3552,8 +3568,33 @@ var POSTER_MAP = {
     local: 'competition-rules-2026.pdf',
     alt: 'เล่มเกณฑ์การแข่งขันทางวิชาการ งานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
     filename: 'เล่มเกณฑ์การแข่งขัน-GlowUp-SatitVRU-2026.pdf'
+  },
+  gallery: {
+    enabled: true,
+    label: 'ภาพกิจกรรม',
+    remote: '',
+    local: '',
+    alt: 'ภาพกิจกรรม งานเปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569',
+    filename: ''
   }
 };
+
+function openGalleryLink() {
+  var item = POSTER_MAP.gallery || {};
+  var raw = String(item.remote || '').trim();
+  var url = raw ? safeExternalUrl(raw) : '';
+  if (!url) {
+    Swal.fire({
+      icon: 'info',
+      title: item.label || 'ภาพกิจกรรม',
+      text: 'อยู่ระหว่างเตรียมอัปเดตลิงก์ภาพบรรยากาศกิจกรรม โปรดติดตามเร็วๆ นี้ครับ',
+      confirmButtonText: 'รับทราบ',
+      confirmButtonColor: '#0284c7'
+    });
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
 
 function openRulesBookDocument() {
   var item = POSTER_MAP.rulesBook || {};
@@ -3621,6 +3662,7 @@ function applyPortalPostersConfig(cfg) {
   var s = cfg.schedule || {};
   var inv = cfg.invitation || {};
   var rb = cfg.rulesBook || {};
+  var gal = cfg.gallery || {};
 
   POSTER_MAP.competitions.enabled = c.enabled !== false;
   if (c.label) POSTER_MAP.competitions.label = c.label;
@@ -3638,6 +3680,10 @@ function applyPortalPostersConfig(cfg) {
   if (rb.label) POSTER_MAP.rulesBook.label = rb.label;
   if (rb.imageUrl) POSTER_MAP.rulesBook.remote = String(rb.imageUrl).trim();
 
+  POSTER_MAP.gallery.enabled = gal.enabled !== false;
+  if (gal.label) POSTER_MAP.gallery.label = gal.label;
+  POSTER_MAP.gallery.remote = String(gal.imageUrl || '').trim();
+
   var btnC = document.getElementById('heroBtnCompetitions');
   var lblC = document.getElementById('heroBtnCompetitionsLabel');
   var btnS = document.getElementById('heroBtnSchedule');
@@ -3646,6 +3692,8 @@ function applyPortalPostersConfig(cfg) {
   var lblI = document.getElementById('heroBtnInvitationLabel');
   var btnR = document.getElementById('heroBtnRulesBook');
   var lblR = document.getElementById('heroBtnRulesBookLabel');
+  var btnG = document.getElementById('heroBtnGallery');
+  var lblG = document.getElementById('heroBtnGalleryLabel');
   var wrap = document.getElementById('heroPosterActions');
   var drwC = document.getElementById('drawerBtnCompetitions');
   var drwCT = document.getElementById('drawerCompTitle');
@@ -3659,6 +3707,9 @@ function applyPortalPostersConfig(cfg) {
   var drwR = document.getElementById('drawerBtnRulesBook');
   var drwRT = document.getElementById('drawerRulesTitle');
   var drwRS = document.getElementById('drawerRulesSub');
+  var drwG = document.getElementById('drawerBtnGallery');
+  var drwGT = document.getElementById('drawerGalleryTitle');
+  var drwGS = document.getElementById('drawerGallerySub');
   var tabC = document.getElementById('posterTabCompetitions');
   var tabS = document.getElementById('posterTabSchedule');
   var hintEl = document.getElementById('posterModalHintText');
@@ -3671,7 +3722,9 @@ function applyPortalPostersConfig(cfg) {
   if (lblI) lblI.textContent = POSTER_MAP.invitation.label;
   if (btnR) btnR.style.display = POSTER_MAP.rulesBook.enabled ? '' : 'none';
   if (lblR) lblR.textContent = POSTER_MAP.rulesBook.label;
-  if (wrap) wrap.style.display = (POSTER_MAP.competitions.enabled || POSTER_MAP.schedule.enabled || POSTER_MAP.invitation.enabled || POSTER_MAP.rulesBook.enabled) ? '' : 'none';
+  if (btnG) btnG.style.display = POSTER_MAP.gallery.enabled ? '' : 'none';
+  if (lblG) lblG.textContent = POSTER_MAP.gallery.label;
+  if (wrap) wrap.style.display = (POSTER_MAP.competitions.enabled || POSTER_MAP.schedule.enabled || POSTER_MAP.invitation.enabled || POSTER_MAP.rulesBook.enabled || POSTER_MAP.gallery.enabled) ? '' : 'none';
 
   if (drwC) drwC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';
   if (drwCT) drwCT.textContent = POSTER_MAP.competitions.label;
@@ -3688,6 +3741,10 @@ function applyPortalPostersConfig(cfg) {
   if (drwR) drwR.style.display = POSTER_MAP.rulesBook.enabled ? '' : 'none';
   if (drwRT) drwRT.textContent = POSTER_MAP.rulesBook.label;
   if (drwRS && rb.drawerSub) drwRS.textContent = rb.drawerSub;
+
+  if (drwG) drwG.style.display = POSTER_MAP.gallery.enabled ? '' : 'none';
+  if (drwGT) drwGT.textContent = POSTER_MAP.gallery.label;
+  if (drwGS && gal.drawerSub) drwGS.textContent = gal.drawerSub;
 
   if (tabC) {
     tabC.style.display = POSTER_MAP.competitions.enabled ? '' : 'none';

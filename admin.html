@@ -285,6 +285,30 @@
             <div id="adminDisplayName" class="text-xs font-bold text-slate-800">-</div>
             <div id="adminDisplayRole" class="text-[11px] text-indigo-600 font-medium">-</div>
           </div>
+          <!-- Admin Notification Bell -->
+          <div class="relative" id="adminNotifWrap">
+            <button type="button" id="adminNotifBtn" onclick="toggleAdminNotifDropdown(event)" title="แจ้งเตือนผู้สมัครใหม่" class="relative w-9 h-9 rounded-full bg-white hover:bg-indigo-600 hover:text-white text-slate-700 border border-slate-200 shadow-sm text-sm transition flex items-center justify-center">
+              <i class="fa-solid fa-bell"></i>
+              <span id="adminNotifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow ring-2 ring-white animate-bounce">0</span>
+            </button>
+            <div id="adminNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-bell text-indigo-600"></i> แจ้งเตือนผู้สมัครใหม่
+                </div>
+                <button type="button" onclick="markAllAdminNotifsRead()" class="text-[11px] font-semibold text-indigo-600 hover:underline">
+                  ทำเครื่องหมายว่าอ่านแล้ว
+                </button>
+              </div>
+              <div id="adminNotifList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+                <div class="p-6 text-center text-slate-400">ยังไม่มีรายการแจ้งเตือน</div>
+              </div>
+              <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+                <span><i class="fa-solid fa-circle text-emerald-500 text-[8px] mr-1"></i>ตรวจอัตโนมัติทุก 30 วินาที</span>
+                <button type="button" onclick="closeAdminNotifDropdown();switchTab('registrations')" class="font-semibold text-indigo-600 hover:underline">ดูผู้สมัครทั้งหมด →</button>
+              </div>
+            </div>
+          </div>
           <button onclick="refreshDashboard()" title="รีเฟรชข้อมูล" class="w-9 h-9 rounded-full bg-white hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 shadow-sm text-xs transition flex items-center justify-center">
             <i class="fa-solid fa-rotate-right"></i>
           </button>
@@ -1217,6 +1241,17 @@
             <textarea id="emailExtraNote" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
           </div>
 
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+            <label class="flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer">
+              <input type="checkbox" id="adminNotifyEnabled" class="w-4 h-4 accent-amber-600" checked />
+              <span><i class="fa-solid fa-bell mr-1"></i> ส่งอีเมลแจ้งเตือนแอดมินทันทีเมื่อมีผู้สมัครใหม่</span>
+            </label>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">อีเมลแอดมินรับแจ้งเตือน (ใส่หลายอีเมลคั่นด้วย , )</label>
+              <input type="text" id="adminNotifyEmails" placeholder="เช่น phakkanan.wi@vru.ac.th, moly2587@gmail.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            </div>
+          </div>
+
           <button onclick="handleSaveEmailSettings()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">
             <i class="fa-solid fa-save"></i> บันทึกการตั้งค่าอีเมล
           </button>
@@ -1533,12 +1568,174 @@
     }
 
     // --- LOAD DASHBOARD DATA ---
+    // --- ADMIN REAL-TIME REGISTRATION NOTIFICATIONS ---
+    const ADMIN_NOTIF_SEEN_KEY = "vru_admin_seen_reg_keys_v1";
+    let adminKnownRegKeys = null;
+    let adminNotifPollTimer = null;
+
+    function getRegNotifKey_(r) {
+      return String(r.sheetName || "") + "_" + String(r.rowIndex || "") + "_" + String(r.timestamp || "");
+    }
+
+    function getSeenNotifSet_() {
+      try {
+        const raw = localStorage.getItem(ADMIN_NOTIF_SEEN_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) { return new Set(); }
+    }
+
+    function saveSeenNotifSet_(set) {
+      try {
+        localStorage.setItem(ADMIN_NOTIF_SEEN_KEY, JSON.stringify(Array.from(set).slice(-300)));
+      } catch (e) {}
+    }
+
+    function playAdminNotifChime_() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function syncAdminNotifications(regs, isPollUpdate) {
+      const list = Array.isArray(regs) ? regs : [];
+      const seenSet = getSeenNotifSet_();
+
+      // First load ever on this browser: initialize known keys without false toast burst
+      if (adminKnownRegKeys === null) {
+        adminKnownRegKeys = new Set(list.map(getRegNotifKey_));
+        if (seenSet.size === 0 && list.length > 0) {
+          list.forEach(r => seenSet.add(getRegNotifKey_(r)));
+          saveSeenNotifSet_(seenSet);
+        }
+      } else if (isPollUpdate) {
+        const newlyArrived = list.filter(r => !adminKnownRegKeys.has(getRegNotifKey_(r)));
+        if (newlyArrived.length > 0) {
+          newlyArrived.forEach(r => adminKnownRegKeys.add(getRegNotifKey_(r)));
+          playAdminNotifChime_();
+          const first = newlyArrived[0];
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'info',
+            title: `🔔 มีผู้สมัครใหม่ +${newlyArrived.length} รายการ!`,
+            html: `<div style="font-size:12px;color:#334155;"><strong>${escapeHtml(first.school || '-')}</strong><br/>${escapeHtml(first.activity || '-')}</div>`,
+            showConfirmButton: false,
+            timer: 6500,
+            timerProgressBar: true
+          });
+        }
+      } else {
+        list.forEach(r => adminKnownRegKeys.add(getRegNotifKey_(r)));
+      }
+
+      const unreadCount = list.filter(r => !seenSet.has(getRegNotifKey_(r))).length;
+      const badge = document.getElementById("adminNotifBadge");
+      if (badge) {
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      const listEl = document.getElementById("adminNotifList");
+      if (listEl) {
+        if (!list.length) {
+          listEl.innerHTML = '<div class="p-6 text-center text-slate-400">ยังไม่มีรายการสมัครเข้ามา</div>';
+        } else {
+          listEl.innerHTML = list.slice(0, 15).map(r => {
+            const key = getRegNotifKey_(r);
+            const isUnread = !seenSet.has(key);
+            return `
+              <button type="button" onclick="openNotifRegistrationItem('${escapeHtml(key)}')" class="w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-2.5 ${isUnread ? 'bg-indigo-50/70' : 'bg-white'}">
+                <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${isUnread ? 'bg-indigo-600' : 'bg-slate-300'}"></span>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-slate-800 truncate">${escapeHtml(r.school || '-')}</div>
+                  <div class="text-[11px] text-indigo-700 font-semibold truncate">${escapeHtml(r.activity || '-')}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(r.timestamp || '-')} • ${(r.students || []).length} คน</div>
+                </div>
+              </button>
+            `;
+          }).join("");
+        }
+      }
+    }
+
+    function toggleAdminNotifDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = document.getElementById("adminNotifDropdown");
+      if (dd) dd.classList.toggle("hidden");
+    }
+
+    function closeAdminNotifDropdown() {
+      const dd = document.getElementById("adminNotifDropdown");
+      if (dd) dd.classList.add("hidden");
+    }
+
+    function openNotifRegistrationItem(key) {
+      const seenSet = getSeenNotifSet_();
+      seenSet.add(key);
+      saveSeenNotifSet_(seenSet);
+      if (dashboardData && dashboardData.registrations) syncAdminNotifications(dashboardData.registrations, false);
+      closeAdminNotifDropdown();
+      switchTab('registrations');
+    }
+
+    function markAllAdminNotifsRead() {
+      const seenSet = getSeenNotifSet_();
+      if (dashboardData && Array.isArray(dashboardData.registrations)) {
+        dashboardData.registrations.forEach(r => seenSet.add(getRegNotifKey_(r)));
+      }
+      saveSeenNotifSet_(seenSet);
+      if (dashboardData && dashboardData.registrations) syncAdminNotifications(dashboardData.registrations, false);
+    }
+
+    document.addEventListener("click", function(ev) {
+      const wrap = document.getElementById("adminNotifWrap");
+      if (wrap && !wrap.contains(ev.target)) closeAdminNotifDropdown();
+    });
+
+    function startAdminNotifPolling() {
+      if (adminNotifPollTimer) clearInterval(adminNotifPollTimer);
+      adminNotifPollTimer = setInterval(() => {
+        if (!authToken || document.hidden) return;
+        google.script.run
+          .withSuccessHandler(data => {
+            if (!data) return;
+            dashboardData = data;
+            syncAdminNotifications(data.registrations || [], true);
+            renderOverview();
+            renderRegistrationsTable();
+          })
+          .withFailureHandler(() => {})
+          .getDashboardData(authToken);
+      }, 30000);
+    }
+
     function refreshDashboard() {
       Swal.fire({ title: 'กำลังโหลดข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       google.script.run
         .withSuccessHandler(data => {
           Swal.close();
           dashboardData = data;
+          syncAdminNotifications(data.registrations || [], false);
+          startAdminNotifPolling();
           renderOverview();
           populateCategoryFilter();
           renderRegistrationsTable();
@@ -3319,6 +3516,8 @@
           document.getElementById("emailAutoEnabled").checked = s.autoEnabled;
           document.getElementById("emailSubjectPrefix").value = s.subjectPrefix;
           document.getElementById("emailExtraNote").value = s.extraNote;
+          if (document.getElementById("adminNotifyEnabled")) document.getElementById("adminNotifyEnabled").checked = s.adminNotifyEnabled !== false;
+          if (document.getElementById("adminNotifyEmails")) document.getElementById("adminNotifyEmails").value = s.adminNotifyEmails || "";
           document.getElementById("triggerStatusText").innerHTML = s.triggerInstalled
             ? '<span class="text-emerald-600 font-semibold">✅ ติดตั้ง Trigger แล้ว (ส่งอัตโนมัติเมื่อมีคนกรอกฟอร์ม)</span>'
             : '<span class="text-amber-600 font-semibold">⚠️ ยังไม่ได้ติดตั้ง Trigger (กดปุ่มด้านขวาเพื่อเปิดใช้งาน)</span>';
@@ -3382,7 +3581,9 @@
         autoEnabled: document.getElementById("emailAutoEnabled").checked,
         subjectPrefix: document.getElementById("emailSubjectPrefix").value.trim(),
         openChatUrl: "",
-        extraNote: document.getElementById("emailExtraNote").value.trim()
+        extraNote: document.getElementById("emailExtraNote").value.trim(),
+        adminNotifyEnabled: !!document.getElementById("adminNotifyEnabled")?.checked,
+        adminNotifyEmails: (document.getElementById("adminNotifyEmails")?.value || "").trim()
       };
       google.script.run
         .withSuccessHandler(() => Swal.fire({ icon: 'success', title: 'บันทึกการตั้งค่าอีเมลแล้ว' }))

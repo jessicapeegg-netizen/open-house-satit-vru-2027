@@ -862,11 +862,16 @@ function getEmailSettings(token) {
 
   const savedPrefix = props.getProperty('EMAIL_SUBJECT_PREFIX') || '[ยืนยันการสมัคร] Open House Satit VRU 2026';
   const savedExtra = props.getProperty('EMAIL_EXTRA_NOTE') || 'กรุณาตรวจสอบรายละเอียดการแข่งขันและสถานที่แข่งขันได้ที่หน้าเว็บไซต์หลัก';
+  let defaultAdminEmail = '';
+  try { defaultAdminEmail = Session.getEffectiveUser().getEmail() || ''; } catch (e) {}
+  const savedAdminEmails = props.getProperty('ADMIN_NOTIFY_EMAILS');
   return {
     autoEnabled: props.getProperty('AUTO_EMAIL_ENABLED') !== 'false',
     subjectPrefix: savedPrefix.replace(/Open House Satit VRU 2027/g, 'Open House Satit VRU 2026'),
     extraNote: savedExtra.includes('LINE OpenChat') ? 'กรุณาตรวจสอบรายละเอียดการแข่งขันและสถานที่แข่งขันได้ที่หน้าเว็บไซต์หลัก' : savedExtra,
     openChatUrl: '',
+    adminNotifyEnabled: props.getProperty('ADMIN_NOTIFY_ENABLED') !== 'false',
+    adminNotifyEmails: (savedAdminEmails !== null && savedAdminEmails !== undefined) ? savedAdminEmails : defaultAdminEmail,
     triggerInstalled: hasTrigger
   };
 }
@@ -878,7 +883,9 @@ function saveEmailSettings(token, settings) {
     'AUTO_EMAIL_ENABLED': settings.autoEnabled ? 'true' : 'false',
     'EMAIL_SUBJECT_PREFIX': settings.subjectPrefix || '[ยืนยันการสมัคร] Open House Satit VRU 2026',
     'EMAIL_EXTRA_NOTE': settings.extraNote || '',
-    'EMAIL_OPENCHAT_URL': ''
+    'EMAIL_OPENCHAT_URL': '',
+    'ADMIN_NOTIFY_ENABLED': settings.adminNotifyEnabled === false ? 'false' : 'true',
+    'ADMIN_NOTIFY_EMAILS': String(settings.adminNotifyEmails || '').trim()
   });
   return { success: true };
 }
@@ -2214,6 +2221,13 @@ function submitRegistration(payload) {
     // Generate simple reference number
     const refNo = sheetName.substring(0, 3).toUpperCase() + "-" + String(newRowIndex).padStart(4, "0");
 
+    // --- Send admin notification email (non-blocking) ---
+    try {
+      sendAdminNewRegistrationAlert_(refNo, payload, timestamp);
+    } catch (adminMailErr) {
+      console.error("Admin notify email error (non-fatal):", adminMailErr);
+    }
+
     return {
       success: true,
       refNo: refNo,
@@ -2230,6 +2244,58 @@ function submitRegistration(payload) {
       try { lock.releaseLock(); } catch (e) {}
     }
   }
+}
+
+function sendAdminNewRegistrationAlert_(refNo, payload, timestamp) {
+  const settings = getEmailSettings(null);
+  if (!settings.adminNotifyEnabled) return;
+  const rawList = String(settings.adminNotifyEmails || "").trim();
+  if (!rawList) return;
+  const recipients = rawList
+    .split(/[,\s;]+/)
+    .map(e => e.trim().toLowerCase())
+    .filter(e => isValidEmail_(e));
+  if (!recipients.length) return;
+
+  const membersHtml = (payload.members || [])
+    .map((m, i) => `${i + 1}. ${escapeHtml_((m.prefix ? m.prefix + " " : "") + m.name)}`)
+    .join("<br>") || "-";
+  const advisorsHtml = (payload.advisors || [])
+    .map(a => escapeHtml_(a.name) + (a.phone ? ` (${escapeHtml_(a.phone)})` : ""))
+    .join("<br>") || "-";
+  const adminUrl = "https://jessicapeegg-netizen.github.io/open-house-satit-vru-2027/admin.html";
+
+  const htmlBody = `
+    <div style="font-family: 'Tahoma', sans-serif; max-width: 580px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #ffffff;">
+      <div style="background: linear-gradient(135deg, #4f46e5, #0284c7); color: #ffffff; padding: 18px 22px;">
+        <div style="font-size: 12px; opacity: 0.9; font-weight: bold;">🔔 แจ้งเตือนระบบแอดมิน • Open House Satit VRU 2026</div>
+        <h2 style="margin: 4px 0 0 0; font-size: 18px;">มีผู้สมัครแข่งขันใหม่เข้ามาในระบบ</h2>
+      </div>
+      <div style="padding: 20px 22px; color: #334155; font-size: 14px; line-height: 1.6;">
+        <table style="width: 100%; border-collapse: collapse; background: #f8fafc; border-radius: 8px;">
+          <tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; width: 34%; font-weight: bold;">รหัสอ้างอิง:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; color: #1e3a8a;">${escapeHtml_(refNo)}</td></tr>
+          <tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">เวลาที่สมัคร:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0;">${escapeHtml_(timestamp)}</td></tr>
+          <tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">รายการแข่งขัน:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; color: #4338ca;">${escapeHtml_(payload.activityId || "-")}</td></tr>
+          <tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">โรงเรียน:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0;">${escapeHtml_(payload.school || "-")}${payload.province ? " จ." + escapeHtml_(payload.province) : ""}</td></tr>
+          <tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">ระดับชั้น:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0;">${escapeHtml_(payload.level || "-")}</td></tr>
+          ${payload.teamName ? `<tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">ชื่อทีม:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0;">${escapeHtml_(payload.teamName)}</td></tr>` : ""}
+          <tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; vertical-align: top;">ผู้เข้าแข่งขัน:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0;">${membersHtml}</td></tr>
+          <tr><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; vertical-align: top;">ครูผู้ควบคุมทีม:</td><td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0;">${advisorsHtml}</td></tr>
+          <tr><td style="padding: 8px 10px; font-weight: bold;">อีเมลผู้สมัคร:</td><td style="padding: 8px 10px;">${escapeHtml_(payload.email || "-")}</td></tr>
+        </table>
+        <div style="text-align: center; margin-top: 18px;">
+          <a href="${adminUrl}" style="display: inline-block; background: #4f46e5; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-weight: bold;">เปิดแดชบอร์ดตรวจสอบและยืนยันสิทธิ์</a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  MailApp.sendEmail({
+    to: recipients.join(","),
+    subject: `🔔 [ผู้สมัครใหม่] ${payload.activityId} - ${payload.school} (${refNo})`,
+    htmlBody: htmlBody,
+    name: EMAIL_SENDER_NAME
+  });
 }
 
 // Public Search สำหรับหน้าดาวน์โหลดเกียรติบัตร (ไม่ต้อง Login)

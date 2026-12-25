@@ -395,6 +395,144 @@
       .cd-meta { text-align: center; }
       .cd-box { min-width: 44px; }
     }
+
+    /* ========= ANIMATED REGISTRATION SLIP MODAL ========= */
+    .receipt-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 340;
+      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px);
+      align-items: flex-start; justify-content: center;
+      padding: 20px 14px 32px; overflow-y: auto;
+    }
+    .receipt-modal-overlay.open { display: flex; }
+    .receipt-stage {
+      position: relative; width: 100%; max-width: 500px; margin: auto;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .receipt-confetti-layer {
+      position: absolute; inset: -24px -10px auto -10px; height: 220px;
+      pointer-events: none; overflow: hidden; z-index: 5;
+    }
+    .rc-confetti {
+      position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+      opacity: 0;
+      animation: rcConfettiFall var(--dur, 2.2s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+    }
+    @keyframes rcConfettiFall {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(210px) translateX(var(--dx, 24px)) rotate(var(--rot, 360deg)); opacity: 0; }
+    }
+    .receipt-card {
+      position: relative; background: #ffffff; border-radius: 24px; overflow: hidden;
+      box-shadow: 0 28px 60px -12px rgba(15, 23, 42, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.25);
+      animation: rcSlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes rcSlipIn {
+      0% { opacity: 0; transform: translateY(36px) scale(0.94); }
+      65% { opacity: 1; transform: translateY(-4px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .receipt-header {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 55%, #0284c7 100%);
+      color: #ffffff; padding: 20px 20px 18px; text-align: center;
+    }
+    .receipt-header::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.22) 50%, transparent 75%);
+      transform: translateX(-100%);
+      animation: rcHeaderShine 1.4s ease 0.45s forwards;
+      pointer-events: none;
+    }
+    @keyframes rcHeaderShine {
+      to { transform: translateX(120%); }
+    }
+    .receipt-header-top {
+      display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px;
+    }
+    .receipt-logo {
+      width: 44px; height: 44px; border-radius: 50%; background: #ffffff;
+      padding: 3px; object-fit: contain; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+    .receipt-brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+    .receipt-brand-sub { font-size: 0.72rem; opacity: 0.9; margin-top: 2px; }
+    .receipt-stamp {
+      position: absolute; top: 14px; right: 14px; z-index: 3;
+      border: 2.5px solid #6ee7b7; color: #ecfdf5; background: rgba(5, 150, 105, 0.28);
+      border-radius: 12px; padding: 4px 10px; font-size: 0.68rem; font-weight: 800;
+      letter-spacing: 0.03em; transform: rotate(-7deg);
+      animation: rcStampPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.42s both;
+    }
+    @keyframes rcStampPop {
+      0% { opacity: 0; transform: scale(2.3) rotate(-18deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-7deg); }
+    }
+    .receipt-notch-divider {
+      position: relative; height: 22px; background: #ffffff;
+      display: flex; align-items: center;
+    }
+    .receipt-notch-divider::before, .receipt-notch-divider::after {
+      content: ""; position: absolute; top: 50%; width: 22px; height: 22px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.78); transform: translateY(-50%);
+    }
+    .receipt-notch-divider::before { left: -11px; }
+    .receipt-notch-divider::after { right: -11px; }
+    .receipt-notch-line {
+      width: 100%; border-top: 2px dashed #cbd5e1; margin: 0 18px;
+    }
+    .receipt-body { padding: 6px 20px 18px; }
+    .receipt-ref-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);
+      border: 1.5px solid #c7d2fe; border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .receipt-ref-label { font-size: 0.68rem; font-weight: 700; color: #4338ca; text-transform: uppercase; letter-spacing: 0.05em; }
+    .receipt-ref-code { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 800; color: #1e3a8a; letter-spacing: 0.04em; line-height: 1.15; }
+    .receipt-status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .receipt-grid {
+      display: flex; flex-direction: column; gap: 7px; font-size: 0.81rem;
+    }
+    .receipt-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding-bottom: 7px; border-bottom: 1px dashed #e2e8f0;
+    }
+    .receipt-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .receipt-k { color: #64748b; font-weight: 600; flex-shrink: 0; min-width: 96px; }
+    .receipt-v { color: #0f172a; font-weight: 700; text-align: right; line-height: 1.45; word-break: break-word; }
+    .receipt-v.act { color: #1d4ed8; }
+    .receipt-email-note {
+      margin-top: 12px; padding: 9px 12px; border-radius: 12px;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      font-size: 0.74rem; color: #475569; line-height: 1.5;
+    }
+    .receipt-capture-tip {
+      margin-top: 10px; text-align: center; font-size: 0.73rem; font-weight: 700;
+      color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0;
+      padding: 7px 12px; border-radius: 10px;
+    }
+    .receipt-actions {
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    }
+    .receipt-btn-save {
+      flex: 1; min-width: 170px; padding: 11px 16px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #059669, #10b981); color: #ffffff;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px -4px rgba(5, 150, 105, 0.45);
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .receipt-btn-save:hover { filter: brightness(1.06); }
+    .receipt-btn-close {
+      padding: 11px 22px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.4);
+      background: rgba(255, 255, 255, 0.16); color: #ffffff;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .receipt-btn-close:hover { background: rgba(255, 255, 255, 0.26); }
     .hero-poster-btn:hover {
       transform: translateY(-3px) scale(1.02);
       filter: brightness(1.06);
@@ -1896,6 +2034,51 @@
   </div>
 </div>
 
+<!-- ============================================================ ANIMATED REGISTRATION SLIP MODAL -->
+<div class="receipt-modal-overlay" id="regReceiptModal">
+  <div class="receipt-stage">
+    <div class="receipt-confetti-layer" id="receiptConfettiLayer" aria-hidden="true"></div>
+    <div class="receipt-card" id="receiptCard">
+      <div class="receipt-header">
+        <div class="receipt-stamp"><i class="fas fa-check-circle"></i> สมัครสำเร็จ</div>
+        <div class="receipt-header-top">
+          <img src="https://i.postimg.cc/MKRPs4vN/LINE-NOTE-250825-1-Photoroom.png" alt="VRU Logo" class="receipt-logo" />
+          <div style="text-align:left;">
+            <div class="receipt-brand-title">ใบหลักฐานการสมัครแข่งขัน</div>
+            <div class="receipt-brand-sub">เปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569</div>
+          </div>
+        </div>
+      </div>
+      <div class="receipt-notch-divider"><div class="receipt-notch-line"></div></div>
+      <div class="receipt-body">
+        <div class="receipt-ref-box">
+          <div>
+            <div class="receipt-ref-label">รหัสอ้างอิงการสมัคร (REF NO.)</div>
+            <div class="receipt-ref-code" id="rcRefNo">-</div>
+            <div style="font-size:0.7rem;color:#64748b;margin-top:2px;" id="rcTimestamp">-</div>
+          </div>
+          <div class="receipt-status-pill">
+            <i class="fas fa-hourglass-half"></i> รอตรวจสอบข้อมูล
+          </div>
+        </div>
+        <div class="receipt-grid" id="rcDetailsGrid"></div>
+        <div class="receipt-email-note" id="rcEmailNote"></div>
+        <div class="receipt-capture-tip">
+          <i class="fas fa-camera"></i> แคปหน้าจอใบสมัครนี้เก็บไว้เป็นหลักฐาน หรือกดบันทึกรูปด้านล่าง
+        </div>
+      </div>
+    </div>
+    <div class="receipt-actions">
+      <button type="button" class="receipt-btn-save" onclick="downloadRegistrationSlipPng()">
+        <i class="fas fa-download"></i> บันทึกรูปใบสมัคร (PNG)
+      </button>
+      <button type="button" class="receipt-btn-close" onclick="closeRegistrationReceiptModal()">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ============================================================ CHECK REGISTRATION MODAL -->
 <div class="search-results-panel" id="searchPanel">
   <div class="search-results-box">
@@ -3207,16 +3390,7 @@ function submitReg() {
         Swal.close();
         if (res && res.success) {
           closeRegModal();
-          Swal.fire({
-            icon: 'success',
-            title: '🎉 ลงทะเบียนสำเร็จ!',
-            html: '<p>รหัสอ้างอิง: <strong style="color:#1e3a8a">' + escapeHtml(res.refNo || '-') + '</strong></p>' +
-              '<p style="color:#64748b;font-size:0.85rem;margin-top:8px">' + (res.emailSent
-                ? 'ระบบได้ส่งอีเมลแจ้งได้รับข้อมูลการสมัคร (อยู่ระหว่างตรวจสอบ) ไปยัง <strong>' + escapeHtml(email) + '</strong> แล้ว และจะส่งอีเมลยืนยันอีกครั้งเมื่อคณะกรรมการตรวจสอบเสร็จสิ้น'
-                : (res.emailSkipped ? 'บันทึกข้อมูลสำเร็จ ขณะนี้ผู้ดูแลระบบปิดการส่งอีเมลอัตโนมัติ' : 'บันทึกข้อมูลสำเร็จ แต่อีเมลแจ้งรับสมัครยังส่งไม่สำเร็จ กรุณาเก็บรหัสอ้างอิงนี้ไว้')) + '</p>',
-            confirmButtonText: 'รับทราบ',
-            confirmButtonColor: '#059669'
-          }).then(function() { CACHED_REG_COUNTS = null; try { localStorage.removeItem('vru_portal_cache_v1'); } catch (e) {} applyFilters(); });
+          showRegistrationReceiptModal(payload, res);
         } else {
           if (submitBtn) submitBtn.disabled = false;
           Swal.fire({ icon: 'error', title: 'ไม่สำเร็จ', text: (res && res.message) ? res.message : 'เกิดข้อผิดพลาด', confirmButtonColor: '#1e3a8a' });
@@ -3894,8 +4068,216 @@ document.addEventListener('keydown', function(e) {
     closeNavDrawer();
     closePosterModal();
     closeQaModal();
+    closeRegistrationReceiptModal();
   }
 });
+
+var LAST_RECEIPT_DATA = null;
+
+function showRegistrationReceiptModal(payload, res) {
+  var now = new Date();
+  var months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var tsText = now.getDate() + ' ' + months[now.getMonth()] + ' ' + (now.getFullYear() + 543) +
+    ' เวลา ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' น.';
+
+  var memberLines = (payload.members || []).map(function(m, idx) {
+    return (idx + 1) + '. ' + ((m.prefix ? m.prefix + ' ' : '') + m.name).trim();
+  });
+  var advisorLines = (payload.advisors || []).map(function(a) {
+    return a.name + (a.phone ? ' (' + a.phone + ')' : '');
+  });
+  var schoolFull = payload.school + (payload.province ? ' จ.' + payload.province : '');
+
+  LAST_RECEIPT_DATA = {
+    refNo: (res && res.refNo) || '-',
+    timestamp: tsText,
+    activity: payload.activityId || '-',
+    school: schoolFull,
+    level: payload.level || '-',
+    teamName: payload.teamName || '',
+    members: memberLines,
+    advisors: advisorLines,
+    email: payload.email || ''
+  };
+
+  var refEl = document.getElementById('rcRefNo');
+  var tsEl = document.getElementById('rcTimestamp');
+  var gridEl = document.getElementById('rcDetailsGrid');
+  var emailEl = document.getElementById('rcEmailNote');
+  if (refEl) refEl.textContent = LAST_RECEIPT_DATA.refNo;
+  if (tsEl) tsEl.textContent = 'วันที่สมัคร: ' + tsText;
+
+  if (gridEl) {
+    var rows = [
+      { k: 'รายการแข่งขัน', v: LAST_RECEIPT_DATA.activity, cls: 'act' },
+      { k: 'โรงเรียน', v: LAST_RECEIPT_DATA.school },
+      { k: 'ระดับชั้น', v: LAST_RECEIPT_DATA.level }
+    ];
+    if (LAST_RECEIPT_DATA.teamName) rows.push({ k: 'ชื่อทีม', v: LAST_RECEIPT_DATA.teamName });
+    rows.push({ k: 'ผู้เข้าแข่งขัน', v: memberLines.join('\n') || '-' });
+    rows.push({ k: 'ครูผู้ควบคุมทีม', v: advisorLines.join('\n') || '-' });
+    gridEl.innerHTML = rows.map(function(r) {
+      return '<div class="receipt-row">' +
+        '<span class="receipt-k">' + escapeHtml(r.k) + '</span>' +
+        '<span class="receipt-v ' + (r.cls || '') + '">' + escapeHtml(r.v).replace(/\n/g, '<br>') + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  if (emailEl) {
+    if (res && res.emailSent) {
+      emailEl.innerHTML = '<i class="fas fa-envelope-circle-check" style="color:#059669;margin-right:5px;"></i>ระบบส่งอีเมลแจ้งรับสมัครไปที่ <strong>' + escapeHtml(payload.email || '') + '</strong> แล้ว และจะส่งอีเมลยืนยันอีกครั้งเมื่อคณะกรรมการตรวจสอบเสร็จสิ้น';
+    } else if (res && res.emailSkipped) {
+      emailEl.innerHTML = '<i class="fas fa-circle-check" style="color:#0284c7;margin-right:5px;"></i>บันทึกข้อมูลเข้าระบบเรียบร้อยแล้ว กรุณาเก็บรหัสอ้างอิงนี้ไว้ตรวจสอบสถานะ';
+    } else {
+      emailEl.innerHTML = '<i class="fas fa-circle-info" style="color:#d97706;margin-right:5px;"></i>บันทึกข้อมูลสำเร็จ กรุณาแคปหน้าจอหรือเก็บรหัสอ้างอิงนี้ไว้เป็นหลักฐาน';
+    }
+  }
+
+  // Trigger celebratory confetti burst
+  var confLayer = document.getElementById('receiptConfettiLayer');
+  if (confLayer) {
+    confLayer.innerHTML = '';
+    var colors = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+    for (var i = 0; i < 28; i++) {
+      var piece = document.createElement('span');
+      piece.className = 'rc-confetti';
+      piece.style.left = (Math.random() * 100).toFixed(1) + '%';
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty('--dur', (1.4 + Math.random() * 1.1).toFixed(2) + 's');
+      piece.style.setProperty('--delay', (Math.random() * 0.35).toFixed(2) + 's');
+      piece.style.setProperty('--dx', ((Math.random() - 0.5) * 90).toFixed(0) + 'px');
+      piece.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 360)).toFixed(0) + 'deg');
+      confLayer.appendChild(piece);
+    }
+  }
+
+  var modal = document.getElementById('regReceiptModal');
+  if (modal) modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRegistrationReceiptModal() {
+  var modal = document.getElementById('regReceiptModal');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  CACHED_REG_COUNTS = null;
+  try { localStorage.removeItem('vru_portal_cache_v1'); } catch (e) {}
+  applyFilters();
+}
+
+function downloadRegistrationSlipPng() {
+  if (!LAST_RECEIPT_DATA) return;
+  var d = LAST_RECEIPT_DATA;
+  var canvas = document.createElement('canvas');
+  var W = 900;
+  var rows = [
+    ['รายการแข่งขัน', d.activity],
+    ['โรงเรียน', d.school],
+    ['ระดับชั้น', d.level]
+  ];
+  if (d.teamName) rows.push(['ชื่อทีม', d.teamName]);
+  rows.push(['ผู้เข้าแข่งขัน', d.members.join('\n') || '-']);
+  rows.push(['ครูผู้ควบคุมทีม', d.advisors.join('\n') || '-']);
+  if (d.email) rows.push(['อีเมลติดต่อ', d.email]);
+
+  var ctx = canvas.getContext('2d');
+  var lineCount = rows.reduce(function(acc, r) { return acc + Math.max(1, String(r[1]).split('\n').length) + 1; }, 0);
+  var H = 430 + lineCount * 36;
+  canvas.width = W;
+  canvas.height = H;
+
+  // Background
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fillRect(0, 0, W, H);
+
+  // Card
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.roundRect(36, 36, W - 72, H - 72, 28);
+  ctx.fill();
+
+  // Header gradient
+  var grad = ctx.createLinearGradient(36, 36, W - 36, 210);
+  grad.addColorStop(0, '#1e3a8a');
+  grad.addColorStop(0.55, '#4f46e5');
+  grad.addColorStop(1, '#0284c7');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(36, 36, W - 72, 165, [28, 28, 0, 0]);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 34px "Kanit", "Sarabun", sans-serif';
+  ctx.fillText('ใบหลักฐานการสมัครแข่งขัน', W / 2, 108);
+  ctx.font = '600 21px "Kanit", "Sarabun", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillText('เปิดบ้านลูกเจ้าฟ้าวิชาการ ปีการศึกษา 2569 • GlowUp Satit VRU 2026', W / 2, 148);
+  ctx.font = '500 17px "Kanit", "Sarabun", sans-serif';
+  ctx.fillText('โรงเรียนสาธิตมหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์', W / 2, 180);
+
+  // Ref box
+  ctx.fillStyle = '#eef2ff';
+  ctx.strokeStyle = '#c7d2fe';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(72, 224, W - 144, 96, 18);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#4338ca';
+  ctx.font = 'bold 17px "Kanit", sans-serif';
+  ctx.fillText('รหัสอ้างอิงการสมัคร (REF NO.)', 96, 256);
+  ctx.fillStyle = '#1e3a8a';
+  ctx.font = 'bold 34px "Outfit", "Kanit", sans-serif';
+  ctx.fillText(d.refNo, 96, 298);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 17px "Kanit", sans-serif';
+  ctx.fillText('วันที่สมัคร: ' + d.timestamp, W - 96, 266);
+  ctx.fillStyle = '#b45309';
+  ctx.font = 'bold 18px "Kanit", sans-serif';
+  ctx.fillText('สถานะ: รอตรวจสอบข้อมูล', W - 96, 298);
+
+  // Rows
+  var y = 362;
+  rows.forEach(function(r) {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 20px "Kanit", sans-serif';
+    ctx.fillText(r[0], 76, y);
+
+    ctx.fillStyle = r[0] === 'รายการแข่งขัน' ? '#1d4ed8' : '#0f172a';
+    ctx.font = 'bold 21px "Kanit", sans-serif';
+    var lines = String(r[1] || '-').split('\n');
+    lines.forEach(function(line, lIdx) {
+      ctx.fillText(line.slice(0, 48), 280, y + lIdx * 32);
+    });
+    y += Math.max(1, lines.length) * 32 + 18;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(76, y - 16);
+    ctx.lineTo(W - 76, y - 16);
+    ctx.stroke();
+    y += 14;
+  });
+
+  // Footer
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#059669';
+  ctx.font = 'bold 18px "Kanit", sans-serif';
+  ctx.fillText('กรุณาเก็บใบหลักฐานนี้ไว้สำหรับตรวจสอบสถานะและติดต่อในวันแข่งขัน (22 มกราคม 2570)', W / 2, H - 62);
+
+  var link = document.createElement('a');
+  link.download = 'ใบสมัคร_' + String(d.refNo || 'OpenHouse2026').replace(/[^A-Za-z0-9_-]/g, '') + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
 
 // Smooth scroll-reactive parallax light & shadow background
 (function initPortalCountdowns() {

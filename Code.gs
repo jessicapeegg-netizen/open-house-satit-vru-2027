@@ -1430,8 +1430,9 @@ function formatThaiDateTime_(isoLocal) {
 
 function evaluateRegistrationSystemState_(cfg) {
   const nowMs = Date.now();
-  const openMs = cfg.scheduleEnabled ? parseBkkDateTimeMs_(cfg.openAt) : null;
-  const closeMs = cfg.scheduleEnabled ? parseBkkDateTimeMs_(cfg.closeAt) : null;
+  const hasSchedule = !!cfg.scheduleEnabled;
+  const openMs = hasSchedule ? parseBkkDateTimeMs_(cfg.openAt) : null;
+  const closeMs = hasSchedule ? parseBkkDateTimeMs_(cfg.closeAt) : null;
   const openAtThai = formatThaiDateTime_(cfg.openAt);
   const closeAtThai = formatThaiDateTime_(cfg.closeAt);
 
@@ -1440,23 +1441,29 @@ function evaluateRegistrationSystemState_(cfg) {
   let effectiveLabel = cfg.openLabel;
   let effectiveMessage = "";
 
-  if (!cfg.enabled) {
+  // If schedule mode is enabled with a start/end time, follow the schedule automatically!
+  if (hasSchedule && (openMs || closeMs)) {
+    if (openMs && nowMs < openMs) {
+      effectiveOpen = false;
+      effectiveState = "before_open";
+      effectiveLabel = "ยังไม่ถึงเวลาเปิดรับสมัคร";
+      effectiveMessage = `ระบบจะเปิดรับสมัครออนไลน์ในวันที่ ${openAtThai}`;
+    } else if (closeMs && nowMs > closeMs) {
+      effectiveOpen = false;
+      effectiveState = "after_close";
+      effectiveLabel = cfg.closedLabel;
+      effectiveMessage = cfg.closedMessage || `ปิดรับสมัครออนไลน์แล้ว (หมดเขต ${closeAtThai})`;
+    } else {
+      effectiveOpen = true;
+      effectiveState = "open";
+      effectiveLabel = cfg.openLabel;
+      effectiveMessage = closeMs ? `เปิดรับสมัครถึงวันที่ ${closeAtThai}` : "";
+    }
+  } else if (!cfg.enabled) {
     effectiveOpen = false;
     effectiveState = "manual_closed";
     effectiveLabel = cfg.closedLabel;
     effectiveMessage = cfg.closedMessage;
-  } else if (openMs && nowMs < openMs) {
-    effectiveOpen = false;
-    effectiveState = "before_open";
-    effectiveLabel = "ยังไม่ถึงเวลาเปิดรับสมัคร";
-    effectiveMessage = `ระบบจะเปิดรับสมัครออนไลน์ในวันที่ ${openAtThai}`;
-  } else if (closeMs && nowMs > closeMs) {
-    effectiveOpen = false;
-    effectiveState = "after_close";
-    effectiveLabel = cfg.closedLabel;
-    effectiveMessage = cfg.closedMessage || `ปิดรับสมัครออนไลน์แล้ว (หมดเขต ${closeAtThai})`;
-  } else if (closeMs) {
-    effectiveMessage = `เปิดรับสมัครถึงวันที่ ${closeAtThai}`;
   }
 
   return Object.assign({}, cfg, {

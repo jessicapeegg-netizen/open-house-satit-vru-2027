@@ -3011,7 +3011,7 @@
         title: nextEnabled ? 'เปิดระบบรับสมัครออนไลน์?' : 'ปิดระบบรับสมัครออนไลน์ทั้งหมด?',
         text: nextEnabled
           ? 'ผู้เข้าชมหน้าเว็บจะสามารถกดสมัครแข่งขันได้ตามปกติ'
-          : 'หน้าเว็บจะล็อกปุ่มสมัครทุกรายการและแสดงข้อความแจ้งปิดรับสมัครทันที',
+          : 'หน้าเว็บจะล็อกปุ่มสมัครทุกรายการทันที (และปิดโหมดตั้งเวลาอัตโนมัติชั่วคราว)',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: nextEnabled ? '#059669' : '#e11d48',
@@ -3019,18 +3019,26 @@
         cancelButtonText: 'ยกเลิก'
       }).then(r => {
         if (!r.isConfirmed) return;
-        saveRegSystemPayload(nextEnabled);
+        const schedEl = document.getElementById("regSysScheduleEnabled");
+        if (!nextEnabled && schedEl) schedEl.checked = false;
+        saveRegSystemPayload(nextEnabled, !nextEnabled ? false : undefined);
       });
     }
 
     function handleSaveRegistrationSystemConfig() {
-      saveRegSystemPayload(currentRegSystemEnabled);
+      const schedChecked = !!document.getElementById("regSysScheduleEnabled")?.checked;
+      // When saving with schedule enabled, automatically enable master flag so it opens on time!
+      const effectiveEnabledFlag = schedChecked ? true : currentRegSystemEnabled;
+      saveRegSystemPayload(effectiveEnabledFlag, schedChecked);
     }
 
-    function saveRegSystemPayload(enabledFlag) {
+    function saveRegSystemPayload(enabledFlag, scheduleOverride) {
+      const schedChecked = (scheduleOverride !== undefined)
+        ? !!scheduleOverride
+        : !!document.getElementById("regSysScheduleEnabled")?.checked;
       const payload = {
         enabled: !!enabledFlag,
-        scheduleEnabled: !!document.getElementById("regSysScheduleEnabled")?.checked,
+        scheduleEnabled: schedChecked,
         openAt: readThaiDateTimePicker("open"),
         closeAt: readThaiDateTimePicker("close"),
         openLabel: (document.getElementById("regSysOpenLabel")?.value || "").trim(),

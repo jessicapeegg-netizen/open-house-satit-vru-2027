@@ -2413,36 +2413,43 @@ var REG_SYSTEM_CONFIG = {
   effectiveMessage: ''
 };
 
+var RAW_REG_SYSTEM_CONFIG = null;
+
 function applyRegistrationSystemConfig(cfg) {
   if (!cfg) return;
+  RAW_REG_SYSTEM_CONFIG = cfg;
+  var prevEffectiveState = REG_SYSTEM_CONFIG ? REG_SYSTEM_CONFIG.effectiveState : '';
   var nowMs = Date.now();
   var manualEnabled = cfg.enabled !== false;
   var schedOn = !!cfg.scheduleEnabled;
   var openMs = (schedOn && cfg.openAt) ? new Date(String(cfg.openAt).slice(0, 16) + ':00+07:00').getTime() : null;
   var closeMs = (schedOn && cfg.closeAt) ? new Date(String(cfg.closeAt).slice(0, 16) + ':00+07:00').getTime() : null;
+  var hasValidSchedule = schedOn && ((openMs && !isNaN(openMs)) || (closeMs && !isNaN(closeMs)));
 
   var effOpen = true;
   var effState = 'open';
   var effLabel = cfg.openLabel || 'เปิดรับสมัครออนไลน์แล้ว';
   var effMsg = '';
 
-  if (!manualEnabled) {
+  if (hasValidSchedule) {
+    if (openMs && !isNaN(openMs) && nowMs < openMs) {
+      effOpen = false;
+      effState = 'before_open';
+      effLabel = 'ยังไม่ถึงเวลาเปิดรับสมัคร';
+      effMsg = cfg.openAtThai ? ('ระบบจะเปิดรับสมัครออนไลน์ในวันที่ ' + cfg.openAtThai) : 'ยังไม่ถึงเวลาเปิดรับสมัคร';
+    } else if (closeMs && !isNaN(closeMs) && nowMs > closeMs) {
+      effOpen = false;
+      effState = 'after_close';
+      effLabel = cfg.closedLabel || 'ปิดระบบรับสมัครแล้ว';
+      effMsg = cfg.closedMessage || (cfg.closeAtThai ? ('ปิดรับสมัครออนไลน์แล้ว (หมดเขต ' + cfg.closeAtThai + ')') : 'ปิดรับสมัครออนไลน์แล้ว');
+    } else if (closeMs && !isNaN(closeMs) && cfg.closeAtThai) {
+      effLabel = (cfg.openLabel || 'เปิดรับสมัครออนไลน์แล้ว') + ' • ปิด ' + cfg.closeAtThai;
+    }
+  } else if (!manualEnabled) {
     effOpen = false;
     effState = 'manual_closed';
     effLabel = cfg.closedLabel || 'ปิดระบบรับสมัครแล้ว';
     effMsg = cfg.closedMessage || 'ขณะนี้ปิดระบบรับสมัครออนไลน์แล้ว';
-  } else if (openMs && !isNaN(openMs) && nowMs < openMs) {
-    effOpen = false;
-    effState = 'before_open';
-    effLabel = 'ยังไม่ถึงเวลาเปิดรับสมัคร';
-    effMsg = cfg.openAtThai ? ('ระบบจะเปิดรับสมัครออนไลน์ในวันที่ ' + cfg.openAtThai) : 'ยังไม่ถึงเวลาเปิดรับสมัคร';
-  } else if (closeMs && !isNaN(closeMs) && nowMs > closeMs) {
-    effOpen = false;
-    effState = 'after_close';
-    effLabel = cfg.closedLabel || 'ปิดระบบรับสมัครแล้ว';
-    effMsg = cfg.closedMessage || (cfg.closeAtThai ? ('ปิดรับสมัครออนไลน์แล้ว (หมดเขต ' + cfg.closeAtThai + ')') : 'ปิดรับสมัครออนไลน์แล้ว');
-  } else if (closeMs && !isNaN(closeMs) && cfg.closeAtThai) {
-    effLabel = (cfg.openLabel || 'เปิดรับสมัครออนไลน์แล้ว') + ' • ปิด ' + cfg.closeAtThai;
   }
 
   REG_SYSTEM_CONFIG = {
@@ -2486,6 +2493,9 @@ function applyRegistrationSystemConfig(cfg) {
     if (banner) { banner.style.display = 'block'; banner.style.background = '#fff1f2'; banner.style.borderColor = '#fecdd3'; banner.style.color = '#9f1239'; }
   }
   if (typeof updatePortalCountdowns === 'function') updatePortalCountdowns();
+  if (prevEffectiveState && prevEffectiveState !== effState && typeof applyFilters === 'function' && allActivities && allActivities.length) {
+    applyFilters();
+  }
 }
 
 function applyBootstrapPayload(payload, fromCache) {
@@ -4366,6 +4376,18 @@ function downloadRegistrationSlipPng() {
 
   window.updatePortalCountdowns = function() {
     var now = Date.now();
+    // Auto-flip open/closed state live the exact second openAt or closeAt is reached
+    if (RAW_REG_SYSTEM_CONFIG && RAW_REG_SYSTEM_CONFIG.scheduleEnabled) {
+      var oMs = RAW_REG_SYSTEM_CONFIG.openAt ? new Date(String(RAW_REG_SYSTEM_CONFIG.openAt).slice(0, 16) + ':00+07:00').getTime() : null;
+      var cMs = RAW_REG_SYSTEM_CONFIG.closeAt ? new Date(String(RAW_REG_SYSTEM_CONFIG.closeAt).slice(0, 16) + ':00+07:00').getTime() : null;
+      var shouldBeBefore = oMs && !isNaN(oMs) && now < oMs;
+      var shouldBeAfter = cMs && !isNaN(cMs) && now > cMs;
+      var expectedState = shouldBeBefore ? 'before_open' : (shouldBeAfter ? 'after_close' : 'open');
+      if (REG_SYSTEM_CONFIG && REG_SYSTEM_CONFIG.effectiveState !== expectedState) {
+        applyRegistrationSystemConfig(RAW_REG_SYSTEM_CONFIG);
+        return;
+      }
+    }
     var regBoxes = document.getElementById('cdRegBoxes');
     var regDateLbl = document.getElementById('cdRegDateLabel');
     var evBoxes = document.getElementById('cdEventBoxes');

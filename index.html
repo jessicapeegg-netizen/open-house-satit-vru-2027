@@ -333,6 +333,68 @@
       background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
       box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.42);
     }
+
+    /* ========= DUAL COUNTDOWN TIMER ========= */
+    .countdown-strip {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+      margin: 0 auto 22px; max-width: 960px;
+    }
+    @media (max-width: 720px) {
+      .countdown-strip { grid-template-columns: 1fr; gap: 12px; }
+    }
+    .cd-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px; padding: 14px 18px;
+      border: 1.5px solid rgba(199, 210, 254, 0.85);
+      box-shadow: 0 10px 26px -10px rgba(79, 70, 229, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      flex-wrap: wrap;
+    }
+    .cd-card.cd-reg {
+      border-color: rgba(251, 146, 60, 0.45);
+      background: linear-gradient(135deg, rgba(255, 251, 235, 0.92), rgba(255, 255, 255, 0.92));
+    }
+    .cd-card.cd-event {
+      border-color: rgba(129, 140, 248, 0.45);
+      background: linear-gradient(135deg, rgba(238, 242, 255, 0.92), rgba(255, 255, 255, 0.92));
+    }
+    .cd-meta { text-align: left; min-width: 155px; flex: 1; }
+    .cd-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.68rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .cd-reg .cd-badge { background: #ffedd5; color: #c2410c; }
+    .cd-event .cd-badge { background: #e0e7ff; color: #3730a3; }
+    .cd-title { font-size: 0.92rem; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .cd-date { font-size: 0.74rem; font-weight: 600; color: #64748b; margin-top: 2px; }
+    .cd-boxes { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cd-box {
+      min-width: 48px; padding: 6px 6px 5px; border-radius: 12px; text-align: center;
+      background: #ffffff; border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    }
+    .cd-reg .cd-box { border-color: #fed7aa; }
+    .cd-event .cd-box { border-color: #c7d2fe; }
+    .cd-num {
+      font-family: 'Outfit', sans-serif; font-size: 1.18rem; font-weight: 800; line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-reg .cd-num { color: #ea580c; }
+    .cd-event .cd-num { color: #4f46e5; }
+    .cd-unit { font-size: 0.64rem; font-weight: 700; color: #64748b; margin-top: 2px; }
+    .cd-done-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+    }
+    .cd-done-pill.closed { background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; }
+    .cd-done-pill.live { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
+    @media (max-width: 440px) {
+      .cd-card { padding: 12px 14px; justify-content: center; text-align: center; }
+      .cd-meta { text-align: center; }
+      .cd-box { min-width: 44px; }
+    }
     .hero-poster-btn:hover {
       transform: translateY(-3px) scale(1.02);
       filter: brightness(1.06);
@@ -1540,6 +1602,37 @@
     </div>
   </section>
 
+  <!-- DUAL COUNTDOWN TIMER -->
+  <section class="countdown-strip" aria-label="นาฬิกานับถอยหลังวันปิดรับสมัครและวันจัดงาน">
+    <div class="cd-card cd-reg" id="cdCardReg">
+      <div class="cd-meta">
+        <div class="cd-badge"><i class="fas fa-hourglass-half"></i> นับถอยหลังปิดรับสมัคร</div>
+        <div class="cd-title">หมดเขตรับสมัครออนไลน์</div>
+        <div class="cd-date" id="cdRegDateLabel">18 มกราคม 2570 เวลา 15.00 น.</div>
+      </div>
+      <div class="cd-boxes" id="cdRegBoxes">
+        <div class="cd-box"><div class="cd-num" id="cdRegD">--</div><div class="cd-unit">วัน</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdRegH">--</div><div class="cd-unit">ชม.</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdRegM">--</div><div class="cd-unit">นาที</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdRegS">--</div><div class="cd-unit">วินาที</div></div>
+      </div>
+    </div>
+
+    <div class="cd-card cd-event" id="cdCardEvent">
+      <div class="cd-meta">
+        <div class="cd-badge"><i class="fas fa-sparkles"></i> นับถอยหลังวันจัดงาน</div>
+        <div class="cd-title">เปิดบ้านลูกเจ้าฟ้าวิชาการ</div>
+        <div class="cd-date">วันศุกร์ที่ 22 มกราคม 2570 • 08.00 น.</div>
+      </div>
+      <div class="cd-boxes" id="cdEventBoxes">
+        <div class="cd-box"><div class="cd-num" id="cdEvD">--</div><div class="cd-unit">วัน</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdEvH">--</div><div class="cd-unit">ชม.</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdEvM">--</div><div class="cd-unit">นาที</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdEvS">--</div><div class="cd-unit">วินาที</div></div>
+      </div>
+    </div>
+  </section>
+
   <!-- STATUS CHECK CTA BANNER -->
   <section class="status-cta-banner" onclick="openCheckRegistrationModal()">
     <div class="status-cta-left">
@@ -2209,6 +2302,7 @@ function applyRegistrationSystemConfig(cfg) {
     if (bannerText) bannerText.textContent = effMsg;
     if (banner) { banner.style.display = 'block'; banner.style.background = '#fff1f2'; banner.style.borderColor = '#fecdd3'; banner.style.color = '#9f1239'; }
   }
+  if (typeof updatePortalCountdowns === 'function') updatePortalCountdowns();
 }
 
 function applyBootstrapPayload(payload, fromCache) {
@@ -3804,6 +3898,77 @@ document.addEventListener('keydown', function(e) {
 });
 
 // Smooth scroll-reactive parallax light & shadow background
+(function initPortalCountdowns() {
+  var DEFAULT_REG_CLOSE_MS = new Date('2027-01-18T15:00:00+07:00').getTime();
+  var EVENT_DAY_START_MS = new Date('2027-01-22T08:00:00+07:00').getTime();
+  var EVENT_DAY_END_MS = new Date('2027-01-22T16:00:00+07:00').getTime();
+
+  function pad2(n) { return String(Math.max(0, n)).padStart(2, '0'); }
+
+  function renderParts(msLeft, prefix) {
+    var totalSec = Math.max(0, Math.floor(msLeft / 1000));
+    var d = Math.floor(totalSec / 86400);
+    var h = Math.floor((totalSec % 86400) / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    var elD = document.getElementById(prefix + 'D');
+    var elH = document.getElementById(prefix + 'H');
+    var elM = document.getElementById(prefix + 'M');
+    var elS = document.getElementById(prefix + 'S');
+    if (elD) elD.textContent = String(d);
+    if (elH) elH.textContent = pad2(h);
+    if (elM) elM.textContent = pad2(m);
+    if (elS) elS.textContent = pad2(s);
+  }
+
+  window.updatePortalCountdowns = function() {
+    var now = Date.now();
+    var regBoxes = document.getElementById('cdRegBoxes');
+    var regDateLbl = document.getElementById('cdRegDateLabel');
+    var evBoxes = document.getElementById('cdEventBoxes');
+
+    var targetRegMs = DEFAULT_REG_CLOSE_MS;
+    if (REG_SYSTEM_CONFIG && REG_SYSTEM_CONFIG.scheduleEnabled && REG_SYSTEM_CONFIG.closeAt) {
+      var parsedClose = new Date(String(REG_SYSTEM_CONFIG.closeAt).slice(0, 16) + ':00+07:00').getTime();
+      if (!isNaN(parsedClose)) {
+        targetRegMs = parsedClose;
+        if (regDateLbl && REG_SYSTEM_CONFIG.closeAtThai) {
+          regDateLbl.textContent = REG_SYSTEM_CONFIG.closeAtThai;
+        }
+      }
+    }
+
+    var isManuallyClosed = REG_SYSTEM_CONFIG && REG_SYSTEM_CONFIG.effectiveState === 'manual_closed';
+    if (regBoxes) {
+      if (isManuallyClosed || now >= targetRegMs) {
+        regBoxes.innerHTML = '<span class="cd-done-pill closed"><i class="fas fa-lock"></i> ปิดรับสมัครออนไลน์แล้ว</span>';
+      } else {
+        if (!document.getElementById('cdRegD')) {
+          regBoxes.innerHTML =
+            '<div class="cd-box"><div class="cd-num" id="cdRegD">--</div><div class="cd-unit">วัน</div></div>' +
+            '<div class="cd-box"><div class="cd-num" id="cdRegH">--</div><div class="cd-unit">ชม.</div></div>' +
+            '<div class="cd-box"><div class="cd-num" id="cdRegM">--</div><div class="cd-unit">นาที</div></div>' +
+            '<div class="cd-box"><div class="cd-num" id="cdRegS">--</div><div class="cd-unit">วินาที</div></div>';
+        }
+        renderParts(targetRegMs - now, 'cdReg');
+      }
+    }
+
+    if (evBoxes) {
+      if (now >= EVENT_DAY_START_MS && now <= EVENT_DAY_END_MS) {
+        evBoxes.innerHTML = '<span class="cd-done-pill live"><i class="fas fa-party-horn"></i> วันจัดงานมาถึงแล้ว!</span>';
+      } else if (now > EVENT_DAY_END_MS) {
+        evBoxes.innerHTML = '<span class="cd-done-pill live"><i class="fas fa-check-circle"></i> จัดงานเรียบร้อยแล้ว</span>';
+      } else {
+        renderParts(EVENT_DAY_START_MS - now, 'cdEv');
+      }
+    }
+  };
+
+  window.updatePortalCountdowns();
+  setInterval(window.updatePortalCountdowns, 1000);
+})();
+
 (function initScrollLightBackground() {
   var ticking = false;
   function updateScrollVars() {

@@ -328,8 +328,9 @@ function searchAllActivities(keyword) {
   if (!keyword || keyword.trim() === "") return [];
   keyword = keyword.toLowerCase().trim();
 
-  const activities = getActivities();
+  const activities = getActivities(true);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const emailLogMap = getEmailLogMap();
   const foundResults = [];
 
   const uniqueSheets = [...new Set(activities.map(a => a["ชื่อ Sheet ตอบกลับ"] ? a["ชื่อ Sheet ตอบกลับ"].trim() : "").filter(s => s))];
@@ -384,7 +385,21 @@ function searchAllActivities(keyword) {
         }
 
         let level = parsed.levelIdx !== -1 ? (data[i][parsed.levelIdx] || "").trim() : "";
-        let memberCount = parsed.nameIndices.filter(idx => (data[i][idx] || "").trim() !== "").length;
+        let timestamp = String(data[i][0] || "").trim();
+        let allStudents = [];
+        parsed.nameIndices.forEach(colIdx => {
+          let raw = (data[i][colIdx] || "").trim();
+          if (raw) {
+            let prefix = (colIdx - 1 >= 0 && (headers[colIdx - 1] || "").includes("คำนำหน้า")) ? (data[i][colIdx - 1] || "").trim() : "";
+            allStudents.push(prefix ? (prefix + " " + raw) : raw);
+          }
+        });
+        let allAdvisors = [];
+        parsed.advisorIndices.forEach(colIdx => {
+          let raw = (data[i][colIdx] || "").trim();
+          if (raw) allAdvisors.push(raw);
+        });
+        let memberCount = allStudents.length;
 
         let leaderPrefix = (parsed.nameIndices.length > 0 && parsed.nameIndices[0] - 1 >= 0 && (headers[parsed.nameIndices[0] - 1] || "").includes("คำนำหน้า")) ? (data[i][parsed.nameIndices[0] - 1] || "").trim() : "";
         let leaderRawName = parsed.nameIndices.length > 0 ? (data[i][parsed.nameIndices[0]] || "").trim() : "";
@@ -397,14 +412,22 @@ function searchAllActivities(keyword) {
           displayStudent = (team ? "ทีม " + team + " : " : "") + leaderFullName + (memberCount > 1 ? " (และทีม " + memberCount + " คน)" : "");
         }
 
+        let logKey = sheetName + "_" + (i + 1);
+        let logText = String(emailLogMap[logKey] || "");
+        let isConfirmed = logText.includes("ยืนยันแล้ว") || (logText.includes("ส่งสำเร็จ") && !logText.includes("รอตรวจสอบ"));
+
         foundResults.push({
           sheetName: sheetName,
           refNo: refNo,
+          timestamp: timestamp,
           activity: activityName,
           student: displayStudent,
+          members: allStudents,
+          advisors: allAdvisors,
           school: school || "-",
           level: level || "",
-          team: team || ""
+          team: team || "",
+          confirmed: isConfirmed
         });
       }
     }

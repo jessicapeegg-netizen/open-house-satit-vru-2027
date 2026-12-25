@@ -3553,24 +3553,63 @@ function executeCheckSearch() {
   }
 }
 
+var LAST_SEARCH_RESULTS = [];
+
 function renderSearchResults(results) {
+  LAST_SEARCH_RESULTS = Array.isArray(results) ? results : [];
   if (!results || results.length === 0) {
     document.getElementById('searchResultsList').innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)"><i class="fas fa-circle-xmark" style="font-size:2rem;opacity:0.35;margin-bottom:10px;display:block"></i>ไม่พบข้อมูลการสมัครที่ตรงกับคำค้นหา</div>';
     return;
   }
   document.getElementById('searchResultsList').innerHTML =
     '<div style="font-size:0.8rem;font-weight:700;color:var(--emerald);margin-bottom:10px;"><i class="fas fa-circle-check"></i> พบข้อมูลการสมัคร ' + results.length + ' รายการ</div>' +
-    results.map(function(r) {
+    results.map(function(r, idx) {
+      var badgeHtml = r.confirmed
+        ? '<span style="font-size:0.72rem;font-weight:700;background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:999px;"><i class="fas fa-circle-check"></i> ยืนยันสิทธิ์แล้ว</span>'
+        : '<span style="font-size:0.72rem;font-weight:700;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;"><i class="fas fa-hourglass-half"></i> ลงทะเบียนแล้ว (รอตรวจสอบ)</span>';
       return '<div class="search-result-item">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
-          '<span style="font-size:0.72rem;font-weight:700;background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:999px;"><i class="fas fa-check"></i> ลงทะเบียนเรียบร้อย</span>' +
+          badgeHtml +
           (r.refNo ? '<span style="font-size:0.72rem;font-family:monospace;color:var(--blue);background:#eff6ff;padding:2px 8px;border-radius:999px;">รหัส: ' + escapeHtml(r.refNo) + '</span>' : '') +
         '</div>' +
         '<div class="activity">' + escapeHtml(r.activity || '-') + '</div>' +
         '<div class="student"><i class="fas fa-user"></i> ' + escapeHtml(r.student || '-') + '</div>' +
         '<div class="school"><i class="fas fa-school"></i> ' + escapeHtml(r.school || '-') + (r.level ? ' • ' + escapeHtml(r.level) : '') + '</div>' +
+        '<div style="margin-top:9px;display:flex;justify-content:flex-end;">' +
+          '<button type="button" onclick="openReceiptFromSearchResult(' + idx + ')" style="display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:10px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;font-family:inherit;font-size:0.76rem;font-weight:700;cursor:pointer;">' +
+            '<i class="fas fa-receipt"></i> ดูใบหลักฐานการสมัคร' +
+          '</button>' +
+        '</div>' +
       '</div>';
     }).join('');
+}
+
+function openReceiptFromSearchResult(idx) {
+  var r = LAST_SEARCH_RESULTS[idx];
+  if (!r) return;
+  closeSearchPanel();
+  var members = Array.isArray(r.members) && r.members.length
+    ? r.members.map(function(name) { return { prefix: '', name: name }; })
+    : [{ prefix: '', name: r.student || '-' }];
+  var advisors = Array.isArray(r.advisors) && r.advisors.length
+    ? r.advisors.map(function(name) { return { name: name, phone: '' }; })
+    : [];
+  showRegistrationReceiptModal({
+    activityId: r.activity || '-',
+    school: r.school || '-',
+    province: '',
+    level: r.level || '-',
+    teamName: r.team || '',
+    email: '',
+    members: members,
+    advisors: advisors
+  }, {
+    success: true,
+    refNo: r.refNo || '-',
+    timestampText: r.timestamp || '',
+    confirmed: !!r.confirmed,
+    fromHistory: true
+  });
 }
 
 function closeSearchPanel() {
@@ -4077,8 +4116,11 @@ var LAST_RECEIPT_DATA = null;
 function showRegistrationReceiptModal(payload, res) {
   var now = new Date();
   var months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  var tsText = now.getDate() + ' ' + months[now.getMonth()] + ' ' + (now.getFullYear() + 543) +
-    ' เวลา ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' น.';
+  var tsText = (res && res.timestampText) ? res.timestampText : (
+    now.getDate() + ' ' + months[now.getMonth()] + ' ' + (now.getFullYear() + 543) +
+    ' เวลา ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' น.'
+  );
+  var isConfirmed = !!(res && res.confirmed);
 
   var memberLines = (payload.members || []).map(function(m, idx) {
     return (idx + 1) + '. ' + ((m.prefix ? m.prefix + ' ' : '') + m.name).trim();
@@ -4097,15 +4139,30 @@ function showRegistrationReceiptModal(payload, res) {
     teamName: payload.teamName || '',
     members: memberLines,
     advisors: advisorLines,
-    email: payload.email || ''
+    email: payload.email || '',
+    confirmed: isConfirmed
   };
 
   var refEl = document.getElementById('rcRefNo');
   var tsEl = document.getElementById('rcTimestamp');
   var gridEl = document.getElementById('rcDetailsGrid');
   var emailEl = document.getElementById('rcEmailNote');
+  var statusPill = document.querySelector('#regReceiptModal .receipt-status-pill');
   if (refEl) refEl.textContent = LAST_RECEIPT_DATA.refNo;
   if (tsEl) tsEl.textContent = 'วันที่สมัคร: ' + tsText;
+  if (statusPill) {
+    if (isConfirmed) {
+      statusPill.style.background = '#d1fae5';
+      statusPill.style.color = '#065f46';
+      statusPill.style.borderColor = '#6ee7b7';
+      statusPill.innerHTML = '<i class="fas fa-circle-check"></i> ยืนยันสิทธิ์แล้ว';
+    } else {
+      statusPill.style.background = '#fef3c7';
+      statusPill.style.color = '#92400e';
+      statusPill.style.borderColor = '#fcd34d';
+      statusPill.innerHTML = '<i class="fas fa-hourglass-half"></i> รอตรวจสอบข้อมูล';
+    }
+  }
 
   if (gridEl) {
     var rows = [
@@ -4125,7 +4182,11 @@ function showRegistrationReceiptModal(payload, res) {
   }
 
   if (emailEl) {
-    if (res && res.emailSent) {
+    if (res && res.fromHistory) {
+      emailEl.innerHTML = isConfirmed
+        ? '<i class="fas fa-circle-check" style="color:#059669;margin-right:5px;"></i>คณะกรรมการตรวจสอบและยืนยันสิทธิ์การเข้าร่วมกิจกรรมนี้เรียบร้อยแล้ว'
+        : '<i class="fas fa-hourglass-half" style="color:#d97706;margin-right:5px;"></i>ข้อมูลการสมัครอยู่ในระบบแล้ว ขณะนี้อยู่ระหว่างการตรวจสอบจากคณะกรรมการ';
+    } else if (res && res.emailSent) {
       emailEl.innerHTML = '<i class="fas fa-envelope-circle-check" style="color:#059669;margin-right:5px;"></i>ระบบส่งอีเมลแจ้งรับสมัครไปที่ <strong>' + escapeHtml(payload.email || '') + '</strong> แล้ว และจะส่งอีเมลยืนยันอีกครั้งเมื่อคณะกรรมการตรวจสอบเสร็จสิ้น';
     } else if (res && res.emailSkipped) {
       emailEl.innerHTML = '<i class="fas fa-circle-check" style="color:#0284c7;margin-right:5px;"></i>บันทึกข้อมูลเข้าระบบเรียบร้อยแล้ว กรุณาเก็บรหัสอ้างอิงนี้ไว้ตรวจสอบสถานะ';
@@ -4239,9 +4300,9 @@ function downloadRegistrationSlipPng() {
   ctx.fillStyle = '#475569';
   ctx.font = '600 17px "Kanit", sans-serif';
   ctx.fillText('วันที่สมัคร: ' + d.timestamp, W - 96, 266);
-  ctx.fillStyle = '#b45309';
+  ctx.fillStyle = d.confirmed ? '#059669' : '#b45309';
   ctx.font = 'bold 18px "Kanit", sans-serif';
-  ctx.fillText('สถานะ: รอตรวจสอบข้อมูล', W - 96, 298);
+  ctx.fillText(d.confirmed ? 'สถานะ: ยืนยันสิทธิ์แล้ว' : 'สถานะ: รอตรวจสอบข้อมูล', W - 96, 298);
 
   // Rows
   var y = 362;
